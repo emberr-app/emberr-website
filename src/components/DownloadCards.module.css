@@ -33,15 +33,14 @@
 }
 
 .cardTitle {
-  font-family: var(--font-sans);
+  font-family: var(--font-main);
   font-size: 1.5rem;
   font-weight: 500;
   line-height: 1.3;
-  letter-spacing: -0.025em;
 }
 
 .visitorBadge {
-  font-family: var(--font-sans);
+  font-family: var(--font-main);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -80,7 +79,7 @@
 }
 
 .optionTitle {
-  font-family: var(--font-sans);
+  font-family: var(--font-main);
   font-size: 0.9375rem;
   font-weight: 500;
 }
@@ -92,6 +91,7 @@
   background-color: var(--color-canvas);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
+  font-size-adjust: none;
   line-height: 1.7;
   overflow-x: auto;
 }
