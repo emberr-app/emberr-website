@@ -1,8 +1,8 @@
 :root {
   color-scheme: light;
-  --color-canvas: #f6f0e3;
+  --color-canvas: #f8f6f1;
   --color-card: #ffffff;
-  --color-oat: #ece3d0;
+  --color-oat: #ecebe6;
   --color-text: #0d0d0d;
   --color-text-secondary: #474747;
   --color-text-soft: color-mix(in srgb, var(--color-text) 55%, transparent);
@@ -16,7 +16,7 @@
   --color-on-inverse-muted: #c7c7c7;
   --color-inverse-border: #363636;
   --color-selection: rgba(13, 13, 13, 0.14);
-  --color-header-background: rgba(251, 248, 241, 0.82);
+  --color-header-background: rgba(252, 251, 248, 0.82);
   --color-light-button-background: #efefef;
   --color-light-button-hover: #d8d8d8;
   --color-light-button-text: #0d0d0d;
@@ -25,14 +25,16 @@
   --image-shadow: drop-shadow(rgba(0, 0, 0, 0.08) 0px 12px 24px);
   --shadow-compact: rgba(0, 0, 0, 0.06) 0px 3px 10px;
   --image-shadow-compact: drop-shadow(rgba(0, 0, 0, 0.07) 0px 3px 10px);
-  --tint-yellow: color-mix(in srgb, #fff176 30%, #fffaf4);
-  --tint-lime: color-mix(in srgb, #dce775 30%, #fffaf4);
-  --tint-red: color-mix(in srgb, #ffab91 30%, #fffaf4);
-  --tint-blue: color-mix(in srgb, #90caf9 30%, #fffaf4);
-  --tint-green: color-mix(in srgb, #a5d6a7 30%, #fffaf4);
-  --tint-orange: color-mix(in srgb, #ffcc80 30%, #fffaf4);
-  --tint-pink: color-mix(in srgb, #f8bbd0 30%, #fffaf4);
-  --tint-purple: color-mix(in srgb, #d1c4e9 30%, #fffaf4);
+  --tint-yellow: color-mix(in srgb, #fff176 30%, #fffefb);
+  --tint-lime: color-mix(in srgb, #dce775 30%, #fffefb);
+  --tint-red: color-mix(in srgb, #ffab91 30%, #fffefb);
+  --tint-blue: color-mix(in srgb, #90caf9 30%, #fffefb);
+  --tint-green: color-mix(in srgb, #a5d6a7 30%, #fffefb);
+  --tint-orange: color-mix(in srgb, #ffcc80 30%, #fffefb);
+  --tint-pink: color-mix(in srgb, #f8bbd0 30%, #fffefb);
+  --tint-purple: color-mix(in srgb, #d1c4e9 30%, #fffefb);
+  --hero-light-wall: #e9e3d6;
+  --hero-light-sun: #f8f6f1;
   --font-serif: var(--font-lora);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
@@ -68,6 +70,8 @@
   --tint-orange: color-mix(in srgb, #6b4415 40%, #1e1e1e);
   --tint-pink: color-mix(in srgb, #5e2740 40%, #1e1e1e);
   --tint-purple: color-mix(in srgb, #3e2c5a 40%, #1e1e1e);
+  --hero-light-wall: #0b0a09;
+  --hero-light-sun: #27231c;
 }
 
 @media (min-width: 640px) {

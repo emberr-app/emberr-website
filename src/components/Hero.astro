@@ -1,27 +1,31 @@
 ---
 import AppScreens from './AppScreens.astro';
+import HeroLight from './HeroLight.astro';
 import ButtonLink from './ButtonLink.astro';
 import TextLink from './TextLink.astro';
 import { siteLinks } from '../siteLinks';
 ---
 
-<section class="page-width hero" aria-labelledby="hero-title">
-	<p class="eyebrow hero-badge rise-in" style="animation-delay: 0.05s">Beta · Free and open source</p>
-	<h1 id="hero-title" class="hero-title rise-in" style="animation-delay: 0.16s">
-		<span class="heading-strong">Emberr</span>
-		<span class="heading-soft" data-typing-line>Private Workspace</span>
-	</h1>
-	<p class="hero-summary rise-in" style="animation-delay: 0.24s">
-		Block-based notes, daily pages and a calendar, with tasks and reminders built in. It works offline, needs no
-		account and keeps your notes on your own devices.
-	</p>
-	<div class="hero-actions rise-in" style="animation-delay: 0.3s">
-		<ButtonLink href="#download" variant="accent">Download</ButtonLink>
-		<TextLink href={siteLinks.github}>View on GitHub</TextLink>
-	</div>
-	<p class="hero-platforms rise-in" style="animation-delay: 0.3s">Android · Linux · Windows</p>
-	<div class="hero-screens rise-in" style="animation-delay: 0.4s">
-		<AppScreens />
+<section class="hero-band" aria-labelledby="hero-title">
+	<HeroLight />
+	<div class="page-width hero">
+		<p class="eyebrow hero-badge rise-in" style="animation-delay: 0.05s">Beta · Free and open source</p>
+		<h1 id="hero-title" class="hero-title rise-in" style="animation-delay: 0.16s">
+			<span class="heading-strong">Emberr</span>
+			<span class="heading-soft" data-typing-line>Private Workspace</span>
+		</h1>
+		<p class="hero-summary rise-in" style="animation-delay: 0.24s">
+			Block-based notes, daily pages and a calendar, with tasks and reminders built in. It works offline, needs no
+			account and keeps your notes on your own devices.
+		</p>
+		<div class="hero-actions rise-in" style="animation-delay: 0.3s">
+			<ButtonLink href="#download" variant="accent">Download</ButtonLink>
+			<TextLink href={siteLinks.github}>View on GitHub</TextLink>
+		</div>
+		<p class="hero-platforms rise-in" style="animation-delay: 0.3s">Android · Linux · Windows</p>
+		<div class="hero-screens rise-in" style="animation-delay: 0.4s">
+			<AppScreens />
+		</div>
 	</div>
 </section>
 
@@ -64,7 +68,15 @@ import { siteLinks } from '../siteLinks';
 </script>
 
 <style>
+	.hero-band {
+		position: relative;
+		margin-top: calc(-1 * var(--header-height));
+		padding-top: var(--header-height);
+		overflow: hidden;
+	}
+
 	.hero {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -149,6 +161,8 @@ import { siteLinks } from '../siteLinks';
 		}
 
 		.hero-screens {
+			width: min(1400px, calc(100vw - 2 * var(--page-gutter)));
+			max-width: none;
 			margin-top: 56px;
 		}
 
