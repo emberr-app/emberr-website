@@ -1,5 +1,5 @@
 :root {
-  --app-paper-background: #f6f0e3;
+  --app-paper-background: #fbf8f1;
 }
 
 :root[data-theme='dark'] {
@@ -9,13 +9,13 @@
 .app-theme {
   --app-background: var(--app-paper-background);
   --app-on-background: #000000;
-  --app-surface: #ece3d0;
+  --app-surface: #eee9e0;
   --app-on-surface: #0d0d0d;
   --app-primary: #0d0d0d;
   --app-on-primary: #efefef;
   --app-outline: #848484;
   --app-table-line: #dadada;
-  --app-surface-high: #ddd1b9;
+  --app-surface-high: #dbd5c9;
   --app-highlight-yellow: #fff176;
   --app-highlight-blue: #90caf9;
   --app-highlight-green: #a5d6a7;
