@@ -25,9 +25,13 @@
   --app-code-string: #0a3069;
   --app-code-comment: #6e7781;
   --app-shadow: 0 calc(6 * var(--dp)) calc(18 * var(--dp)) rgba(0, 0, 0, 0.06);
+  --app-border-width: calc(0.5 * var(--dp));
+  --app-border: rgba(132, 132, 132, 0.2);
+  --app-soft-border: rgba(132, 132, 132, 0.12);
   background-color: var(--app-background);
   color: var(--app-on-background);
   font-family: var(--font-poppins);
+  font-size-adjust: none;
   font-weight: 400;
   text-align: left;
   letter-spacing: 0;
@@ -51,6 +55,13 @@
   --app-code-string: #a5d6ff;
   --app-code-comment: #8b949e;
   --app-shadow: 0 calc(6 * var(--dp)) calc(14 * var(--dp)) rgba(0, 0, 0, 0.2), 0 0 calc(4 * var(--dp)) rgba(0, 0, 0, 0.1);
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-soft-border: rgba(255, 255, 255, 0.072);
+}
+
+:root[data-theme='dark'] .app-desktop {
+  --app-border: rgba(255, 255, 255, 0.15);
+  --app-soft-border: rgba(255, 255, 255, 0.09);
 }
 
 .app-theme svg {
@@ -69,6 +80,7 @@
   place-items: center;
   width: calc(44 * var(--dp));
   height: calc(44 * var(--dp));
+  border: var(--app-border-width) solid var(--app-border);
   border-radius: 50%;
   background-color: var(--app-background);
   box-shadow: var(--app-shadow);
@@ -85,6 +97,7 @@
   align-items: center;
   height: calc(44 * var(--dp));
   padding: 0 calc(6 * var(--dp));
+  border: var(--app-border-width) solid var(--app-border);
   border-radius: calc(22 * var(--dp));
   background-color: var(--app-background);
   box-shadow: var(--app-shadow);

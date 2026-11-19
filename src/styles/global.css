@@ -35,8 +35,7 @@
   --tint-purple: color-mix(in srgb, #d1c4e9 30%, #fffefb);
   --hero-light-wall: #e9e3d6;
   --hero-light-sun: #f8f6f1;
-  --font-serif: var(--font-lora);
-  --font-sans: var(--font-inter);
+  --font-main: var(--font-alegreya);
   --font-mono: var(--font-jetbrains-mono);
   --page-max-width: 1280px;
   --page-gutter: 20px;
@@ -108,10 +107,10 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-main);
+  font-size-adjust: 0.5;
   font-size: 1.0625rem;
   line-height: 1.55;
-  letter-spacing: -0.011em;
   color: var(--color-text);
   background-color: var(--color-canvas);
   -webkit-font-smoothing: antialiased;
@@ -166,11 +165,10 @@ img {
 }
 
 .section-heading {
-  font-family: var(--font-serif);
+  font-family: var(--font-main);
   font-size: clamp(2.25rem, 5vw, 3.5rem);
   font-weight: 400;
   line-height: 1.05;
-  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -214,7 +212,7 @@ img {
 }
 
 .eyebrow {
-  font-family: var(--font-sans);
+  font-family: var(--font-main);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.4;
@@ -227,10 +225,9 @@ img {
   align-items: center;
   justify-content: center;
   border: 1px solid transparent;
-  font-family: var(--font-sans);
+  font-family: var(--font-main);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
   transition:

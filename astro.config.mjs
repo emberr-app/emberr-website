@@ -9,26 +9,13 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      fallbacks: ['sans-serif'],
-      options: {
-        variants: [
-          { src: ['./src/assets/fonts/inter_regular.ttf'], weight: 400, style: 'normal', display: 'swap' },
-          { src: ['./src/assets/fonts/inter_medium.ttf'], weight: 500, style: 'normal', display: 'swap' },
-          { src: ['./src/assets/fonts/inter_bold.ttf'], weight: 700, style: 'normal', display: 'swap' }
-        ]
-      }
-    },
-    {
-      provider: fontProviders.local(),
-      name: 'Lora',
-      cssVariable: '--font-lora',
+      name: 'Alegreya',
+      cssVariable: '--font-alegreya',
       fallbacks: ['Georgia', 'serif'],
       options: {
         variants: [
-          { src: ['./src/assets/fonts/lora_regular.ttf'], weight: 400, style: 'normal', display: 'swap' },
-          { src: ['./src/assets/fonts/lora_bold.ttf'], weight: 700, style: 'normal', display: 'swap' }
+          { src: ['./src/assets/fonts/alegreya_latin_variable.woff2'], weight: '400 900', style: 'normal', display: 'swap' },
+          { src: ['./src/assets/fonts/alegreya_latin_italic_variable.woff2'], weight: '400 900', style: 'italic', display: 'swap' }
         ]
       }
     },
