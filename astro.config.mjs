@@ -34,6 +34,19 @@ export default defineConfig({
     },
     {
       provider: fontProviders.local(),
+      name: 'Poppins',
+      cssVariable: '--font-poppins',
+      fallbacks: ['sans-serif'],
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/poppins_regular.ttf'], weight: 400, style: 'normal', display: 'swap' },
+          { src: ['./src/assets/fonts/poppins_medium.ttf'], weight: 500, style: 'normal', display: 'swap' },
+          { src: ['./src/assets/fonts/poppins_bold.ttf'], weight: 700, style: 'normal', display: 'swap' }
+        ]
+      }
+    },
+    {
+      provider: fontProviders.local(),
       name: 'JetBrains Mono',
       cssVariable: '--font-jetbrains-mono',
       fallbacks: ['monospace'],

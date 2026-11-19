@@ -126,7 +126,7 @@ export default function DownloadCards() {
 			{platformOrder.map((platform) => {
 				const card = platformCards[platform];
 				return (
-					<li key={platform} className={styles.card}>
+					<li key={platform} className={`${styles.card} tint-${card.color}`}>
 						<div className={styles.cardHeader}>
 							<div className={styles.cardName}>
 								<PlatformIcon icon={card.icon} color={card.color} />

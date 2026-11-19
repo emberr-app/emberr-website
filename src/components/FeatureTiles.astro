@@ -1,66 +1,98 @@
 ---
 import IconTile from './IconTile.astro';
 import type { HighlightColorName, IconName } from './icons';
+import '../styles/app-preview.css';
+import CalendarWeekPreview from './CalendarWeekPreview.astro';
+import SlashMenuPreview from './SlashMenuPreview.astro';
 
 type FeatureGroup = 'Write' | 'Plan' | 'Private';
 
+type FeatureVisual = 'editor' | 'calendar' | 'sync';
+
 interface Feature {
-	group: FeatureGroup;
 	title: string;
 	description: string;
 	icon: IconName;
 	color: HighlightColorName;
 }
 
-const features: Feature[] = [
+interface FeatureRow extends Feature {
+	group: FeatureGroup;
+	visual: FeatureVisual;
+}
+
+interface SyncPathway {
+	title: string;
+	detail: string;
+	icon: IconName;
+	color: HighlightColorName;
+}
+
+const featureRows: FeatureRow[] = [
 	{
 		group: 'Write',
 		title: 'Block editor',
 		description:
-			'Build notes from more than 20 blocks: checklists, tables, databases, canvases, logins with a password generator, a movie and show watchlist, and more. Attach images, documents and voice notes, or start from a template.',
+			'Build each note from blocks: checklists, tables, databases, canvases, code, logins and even a movie watchlist. There are more than 20, and you add one by typing /. Attach photos, files and voice notes, or start from a template.',
 		icon: 'blocks',
-		color: 'purple'
+		color: 'purple',
+		visual: 'editor'
 	},
 	{
 		group: 'Plan',
 		title: 'Daily notes and calendar',
 		description:
-			'Every day gets its own page for your thoughts and tasks. A built-in calendar with reminders, color categories, and all-day and repeating events you can drag to move or resize.',
+			'Every day gets its own page for tasks and passing thoughts. Next to it sits a full calendar with reminders, color categories, and all-day and repeating events you can drag to move or resize. Already on Google Calendar? Bring it over with an .ics file.',
 		icon: 'calendar',
-		color: 'orange'
+		color: 'orange',
+		visual: 'calendar'
 	},
 	{
 		group: 'Private',
 		title: 'Sync on your terms',
 		description:
-			'Sync your phone and desktop over your own network, encrypted and signed even on public Wi-Fi. Or self-host on your own WebDAV server, encrypted on your device before upload.',
+			'Sync your phone and computer directly over your own network, encrypted and signed even on public Wi-Fi. Or use your own WebDAV server, with everything encrypted on your device before it leaves.',
 		icon: 'sync',
-		color: 'blue'
-	},
+		color: 'green',
+		visual: 'sync'
+	}
+];
+
+const moreFeatures: Feature[] = [
 	{
-		group: 'Write',
 		title: 'Make it yours',
 		description:
-			"13 color themes, or your wallpaper's colors on Android, plus paper texture, interface scale from 80% to 200% and 18 languages. Split view on desktop with up to 4 notes side by side. 11 home screen widgets and App Lock on Android.",
+			"13 color themes, or your wallpaper's colors on Android. Paper texture, interface scale from 80% to 200% and 18 languages. Split view with up to 4 notes side by side on desktop, and 11 home screen widgets and App Lock on Android.",
 		icon: 'themes',
 		color: 'pink'
 	},
 	{
-		group: 'Plan',
 		title: 'Spaces and people',
 		description:
-			'Keep work, personal and school apart in separate spaces. Keep track of people, their details and the tasks you assign them, imported from your phone or a .vcf file.',
+			'Keep work, home and school apart in separate spaces. Keep track of the people in your life, their details and the tasks you give them, imported from your phone or a .vcf file.',
 		icon: 'people',
-		color: 'green'
+		color: 'blue'
 	},
 	{
-		group: 'Private',
 		title: 'AI only if you want it',
 		description:
-			'AI is off by default. Turn it on to chat with your notes using a local model on your device, or your own OpenAI, Anthropic or Gemini key.',
+			'AI stays off until you turn it on. Then you can chat with your notes using a local model on your device, or your own OpenAI, Anthropic or Gemini key.',
 		icon: 'sparkle',
 		color: 'yellow'
+	},
+	{
+		title: 'Bring your notes with you',
+		description:
+			'Import Markdown and Obsidian notes, .ics calendars and .vcf contacts. Export a note to Markdown or PDF, or everything as a Markdown vault or an Emberr backup.',
+		icon: 'import',
+		color: 'lime'
 	}
+];
+
+const syncPathways: SyncPathway[] = [
+	{ title: 'Phone and desktop', detail: 'Over your own network, encrypted and signed', icon: 'devices', color: 'blue' },
+	{ title: 'Your WebDAV server', detail: 'Encrypted on your device before upload', icon: 'server', color: 'purple' },
+	{ title: 'Emberr Cloud', detail: 'End-to-end encrypted, coming soon', icon: 'cloud', color: 'orange' }
 ];
 ---
 
@@ -72,24 +104,58 @@ const features: Feature[] = [
 		</h2>
 		<p class="section-summary">Write, plan and keep it private, all in one app.</p>
 	</div>
-	<ul class="feature-grid">
+	<div class="feature-rows">
 		{
-			features.map((feature) => (
-				<li class="feature-tile">
-					<div class="feature-tile-top">
-						<IconTile icon={feature.icon} color={feature.color} />
-						<p class="eyebrow">{feature.group}</p>
+			featureRows.map((feature) => (
+				<article class="feature-row">
+					<div class="feature-text">
+						<div class="feature-label">
+							<IconTile icon={feature.icon} color={feature.color} />
+							<p class="eyebrow">{feature.group}</p>
+						</div>
+						<h3 class="feature-row-title">{feature.title}</h3>
+						<p class="feature-description">{feature.description}</p>
 					</div>
-					<h3 class="feature-title">{feature.title}</h3>
-					<p class="feature-description">{feature.description}</p>
+					{feature.visual === 'editor' && (
+						<div class="feature-visual feature-visual-editor">
+							<SlashMenuPreview />
+						</div>
+					)}
+					{feature.visual === 'calendar' && (
+						<div class="feature-visual feature-visual-calendar">
+							<CalendarWeekPreview />
+						</div>
+					)}
+					{feature.visual === 'sync' && (
+						<div class="feature-visual feature-visual-sync">
+							<ul class="sync-pathways">
+								{syncPathways.map((pathway) => (
+									<li class="sync-pathway">
+										<IconTile icon={pathway.icon} color={pathway.color} size="small" />
+										<div>
+											<p class="sync-pathway-title">{pathway.title}</p>
+											<p class="sync-pathway-detail">{pathway.detail}</p>
+										</div>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+				</article>
+			))
+		}
+	</div>
+	<ul class="more-features">
+		{
+			moreFeatures.map((feature) => (
+				<li class={`more-feature tint-${feature.color}`}>
+					<IconTile icon={feature.icon} color={feature.color} />
+					<h3 class="more-feature-title">{feature.title}</h3>
+					<p class="more-feature-description">{feature.description}</p>
 				</li>
 			))
 		}
 	</ul>
-	<p class="features-import">
-		<IconTile icon="import" color="lime" size="small" />
-		<span>Bring your notes with you: import from Markdown and Obsidian, and export to Markdown or PDF at any time.</span>
-	</p>
 </section>
 
 <style>
@@ -98,63 +164,138 @@ const features: Feature[] = [
 		border-top: 1px solid var(--color-border);
 	}
 
-	.feature-grid {
+	.feature-rows {
+		display: grid;
+		gap: 64px;
+		margin-top: 56px;
+	}
+
+	.feature-row {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 16px;
-		margin: 48px 0 0;
+		gap: 28px;
+	}
+
+	.feature-label {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.feature-label .eyebrow {
+		color: var(--color-text-secondary);
+	}
+
+	.feature-row-title {
+		margin-top: 24px;
+		font-family: var(--font-serif);
+		font-size: 2rem;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+	}
+
+	.feature-description {
+		max-width: 32rem;
+		margin-top: 16px;
+		color: var(--color-text-secondary);
+		text-wrap: pretty;
+	}
+
+	.feature-visual {
+		overflow: hidden;
+		border-radius: 24px;
+	}
+
+	.feature-visual-editor {
+		padding: 24px;
+		background-color: var(--tint-purple);
+	}
+
+	.feature-visual-calendar {
+		padding: 24px;
+		background-color: var(--tint-orange);
+	}
+
+	.feature-visual-sync {
+		display: grid;
+		place-items: center;
+		padding: 32px 24px;
+		background-color: var(--tint-green);
+	}
+
+	.sync-pathways {
+		display: grid;
+		gap: 12px;
+		width: 100%;
+		max-width: 26rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.feature-tile {
-		display: flex;
-		flex-direction: column;
-		min-height: 240px;
-		padding: 24px;
-		border: 1px solid var(--color-border);
-		border-radius: 24px;
-		background-color: var(--color-card);
-	}
-
-	.feature-tile-top {
+	.sync-pathway {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
+		gap: 14px;
+		padding: 14px 16px;
+		border-radius: 16px;
+		background-color: var(--app-paper-background);
+		box-shadow: var(--shadow-card);
 	}
 
-	.feature-tile .eyebrow {
-		color: var(--color-text-secondary);
-	}
-
-	.feature-title {
-		margin-top: auto;
-		padding-top: 40px;
-		font-family: var(--font-sans);
-		font-size: 1.5rem;
+	.sync-pathway-title {
+		font-size: 1rem;
 		font-weight: 500;
 		line-height: 1.3;
-		letter-spacing: -0.002em;
 	}
 
-	.feature-description {
-		margin-top: 12px;
+	.sync-pathway-detail {
+		margin-top: 2px;
 		color: var(--color-text-secondary);
-		font-size: 1.0625rem;
+		font-size: 0.875rem;
+		line-height: 1.4;
 	}
 
-	.features-import {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		margin-top: 32px;
+	.more-features {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 16px;
+		margin: 80px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.more-feature {
+		padding: 24px;
+		border-radius: 24px;
+		background-color: var(--card-tint, var(--color-card));
+		box-shadow: var(--shadow-card);
+	}
+
+	.more-feature-title {
+		margin-top: 24px;
+		font-family: var(--font-sans);
+		font-size: 1.25rem;
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: -0.02em;
+	}
+
+	.more-feature-description {
+		margin-top: 10px;
 		color: var(--color-text-secondary);
+		font-size: 1rem;
 	}
 
 	@media (min-width: 640px) {
-		.feature-grid {
+		.more-features {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1100px) {
+		.more-features {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 
@@ -163,18 +304,62 @@ const features: Feature[] = [
 			padding-block: 120px;
 		}
 
-		.feature-grid {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			margin-top: 64px;
+		.feature-rows {
+			gap: 96px;
+			margin-top: 80px;
 		}
 
-		.feature-tile {
-			min-height: 300px;
-			padding: 32px;
+		.feature-row {
+			grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+			align-items: center;
+			gap: 72px;
 		}
 
-		.feature-description {
-			font-size: 1.125rem;
+		.feature-row:nth-child(even) {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		}
+
+		.feature-row:nth-child(even) .feature-visual {
+			order: -1;
+		}
+
+		.feature-row-title {
+			font-size: 2.5rem;
+		}
+
+		.feature-visual-editor {
+			padding: 40px;
+		}
+
+		.feature-visual-calendar {
+			padding: 40px;
+		}
+
+		.feature-visual-sync {
+			min-height: 360px;
+			padding: 48px 40px;
+		}
+
+		.more-features {
+			margin-top: 120px;
+		}
+
+		.more-feature {
+			padding: 28px;
+		}
+	}
+
+	@media (max-width: 639px) {
+		.feature-visual-editor,
+		.feature-visual-calendar {
+			--shadow-card: var(--shadow-compact);
+			padding: 16px;
+			overflow-x: auto;
+		}
+
+		.feature-visual-editor > :global(*),
+		.feature-visual-calendar > :global(*) {
+			min-width: 460px;
 		}
 	}
 </style>

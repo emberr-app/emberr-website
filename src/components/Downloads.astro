@@ -5,14 +5,16 @@ import { siteLinks } from '../siteLinks';
 ---
 
 <section id="download" class="page-width downloads" aria-labelledby="download-title">
-	<h2 id="download-title" class="section-heading">
-		<span class="heading-strong">Try Emberr.</span>
-		<span class="heading-soft">On Android, Linux and Windows.</span>
-	</h2>
-	<p class="downloads-summary">
-		Emberr is in beta. It's free and open source, so expect some rough edges and tell us what could be better.
-		On Linux and Windows, Emberr updates itself from inside the app.
-	</p>
+	<div class="section-intro section-intro-centered">
+		<h2 id="download-title" class="section-heading">
+			<span class="heading-strong">Try Emberr.</span>
+			<span class="heading-soft">On Android, Linux and Windows.</span>
+		</h2>
+		<p class="downloads-summary">
+			Emberr is in beta. It's free and open source, so expect some rough edges and tell us what could be better.
+			On Linux and Windows, Emberr updates itself from inside the app.
+		</p>
+	</div>
 	<DownloadCards client:idle />
 	<div class="downloads-links">
 		<TextLink href={siteLinks.releases}>All releases on GitHub</TextLink>
@@ -26,16 +28,17 @@ import { siteLinks } from '../siteLinks';
 	}
 
 	.downloads-summary {
-		max-width: 32rem;
-		margin-top: 20px;
+		max-width: 34rem;
 		color: var(--color-text-secondary);
+		text-wrap: pretty;
 	}
 
 	.downloads-links {
 		display: flex;
 		flex-wrap: wrap;
+		justify-content: center;
 		gap: 4px 28px;
-		margin-top: 24px;
+		margin-top: 32px;
 	}
 
 	@media (min-width: 960px) {

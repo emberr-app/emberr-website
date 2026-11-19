@@ -1,7 +1,7 @@
 export const themeStorageKey = 'emberr-theme';
 
 export const browserBarColorByTheme = {
-	light: '#ffffff',
+	light: '#f6f0e3',
 	dark: '#080808'
 };
 

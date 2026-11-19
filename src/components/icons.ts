@@ -1,8 +1,10 @@
 import type { IconFunction } from 'reicon/createIcon';
+import { appScreenIcons } from './appScreenIcons';
 import Bell from 'reicon/icons/Bell';
 import Calendar from 'reicon/icons/Calendar';
 import CheckSquare from 'reicon/icons/CheckSquare';
 import ClapperboardPlay from 'reicon/icons/ClapperboardPlay';
+import Cloud from 'reicon/icons/Cloud';
 import Code from 'reicon/icons/Code';
 import Database from 'reicon/icons/Database';
 import EyeClosed from 'reicon/icons/EyeClosed';
@@ -11,15 +13,17 @@ import Globe from 'reicon/icons/Globe';
 import Grid from 'reicon/icons/Grid';
 import Import from 'reicon/icons/Import';
 import Key from 'reicon/icons/Key';
+import LaptopMobile from 'reicon/icons/LaptopMobile';
 import Link from 'reicon/icons/Link';
 import ListArrowDown from 'reicon/icons/ListArrowDown';
-import MagicStar from 'reicon/icons/MagicStar';
+import Menu from 'reicon/icons/Menu';
 import Microphone from 'reicon/icons/Microphone';
 import Mobile from 'reicon/icons/Mobile';
 import Moon from 'reicon/icons/Moon';
 import Notes from 'reicon/icons/Notes';
 import Palette from 'reicon/icons/Palette';
 import Refresh from 'reicon/icons/Refresh';
+import Server from 'reicon/icons/Server';
 import Shapes from 'reicon/icons/Shapes';
 import ShieldCheck from 'reicon/icons/ShieldCheck';
 import Sun from 'reicon/icons/Sun';
@@ -34,7 +38,6 @@ const reiconIcons = {
 	sync: Refresh,
 	themes: Palette,
 	people: Users,
-	sparkle: MagicStar,
 	text: Text,
 	checkbox: CheckSquare,
 	toggle: ListArrowDown,
@@ -56,13 +59,23 @@ const reiconIcons = {
 	bell: Bell,
 	notes: Notes,
 	sun: Sun,
-	moon: Moon
+	moon: Moon,
+	devices: LaptopMobile,
+	cloud: Cloud,
+	menu: Menu,
+	server: Server
 } satisfies Record<string, IconFunction>;
 
-export type IconName = keyof typeof reiconIcons;
+const iconsFromTheApp = {
+	sparkle: appScreenIcons.sparkle,
+	close: appScreenIcons.close
+};
+
+export type IconName = keyof typeof reiconIcons | keyof typeof iconsFromTheApp;
 
 export type HighlightColorName = 'yellow' | 'lime' | 'red' | 'blue' | 'green' | 'orange' | 'pink' | 'purple';
 
 export function outlineIconMarkup(icon: IconName): string {
-	return reiconIcons[icon].iconData.O ?? '';
+	if (icon in iconsFromTheApp) return iconsFromTheApp[icon as keyof typeof iconsFromTheApp];
+	return reiconIcons[icon as keyof typeof reiconIcons].iconData.O ?? '';
 }

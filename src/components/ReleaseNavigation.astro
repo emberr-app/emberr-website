@@ -1,0 +1,273 @@
+---
+import { getHeadings } from '../documents/whats-new.md';
+import releaseNotesSource from '../documents/whats-new.md?raw';
+
+interface ReleaseLink {
+	version: string;
+	slug: string;
+}
+
+interface ReleaseYear {
+	year: string;
+	releases: ReleaseLink[];
+}
+
+const releaseDatePattern = /^## (.+)\n\n\*[A-Za-z]+ \d{1,2}, (\d{4})\*/gm;
+const yearByVersion = new Map(
+	Array.from(releaseNotesSource.matchAll(releaseDatePattern), ([, version, year]) => [version.trim(), year])
+);
+
+const releaseYears: ReleaseYear[] = [];
+for (const heading of getHeadings().filter((heading) => heading.depth === 2)) {
+	const year = yearByVersion.get(heading.text) ?? '';
+	const releaseYear = releaseYears.find((existingYear) => existingYear.year === year);
+	const release = { version: heading.text, slug: heading.slug };
+	if (releaseYear) {
+		releaseYear.releases.push(release);
+	} else {
+		releaseYears.push({ year, releases: [release] });
+	}
+}
+---
+
+<nav class="release-navigation" aria-label="Releases">
+	{
+		releaseYears.map((releaseYear) => (
+			<details class="release-year" open>
+				<summary class="release-year-title">
+					{releaseYear.year}
+					<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+					</svg>
+				</summary>
+				<div class="release-list-area" data-release-list-area>
+					<span class="release-indicator" aria-hidden="true" data-release-indicator>
+						<span class="release-indicator-dot" />
+					</span>
+					<ol class="release-list">
+					{releaseYear.releases.map((release) => (
+						<li>
+							<a class="release-link" href={`#${release.slug}`} data-release-link={release.slug}>
+								<span class="release-dot" aria-hidden="true" />
+								{release.version}
+							</a>
+						</li>
+					))}
+					</ol>
+				</div>
+			</details>
+		))
+	}
+</nav>
+
+<script>
+	const releaseLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-release-link]'));
+	const releaseHeadings = releaseLinks.map((link) => document.getElementById(link.dataset.releaseLink ?? ''));
+	const releaseNotes = releaseHeadings[0]?.closest<HTMLElement>('.release-notes') ?? null;
+	const indicatorTrackHeightInPixels = 22;
+	const readingLineShareOfScreen = 0.3;
+	const releaseSwitchLengthInMilliseconds = 200;
+	let shownReleaseIndex = -1;
+	let switchEndTimer = 0;
+
+	function indicatorTopFor(link: HTMLAnchorElement): number {
+		return link.offsetTop + (link.offsetHeight - indicatorTrackHeightInPixels) / 2;
+	}
+
+	function listAreaOf(link: HTMLAnchorElement): HTMLElement | null {
+		return link.closest<HTMLElement>('[data-release-list-area]');
+	}
+
+	function showReadingPosition() {
+		const readingLine = window.innerHeight * readingLineShareOfScreen;
+		const isScrolledToBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+		let currentIndex = 0;
+		releaseHeadings.forEach((heading, index) => {
+			if (heading && heading.getBoundingClientRect().top <= readingLine) currentIndex = index;
+		});
+		if (isScrolledToBottom) currentIndex = releaseLinks.length - 1;
+
+		const currentLink = releaseLinks[currentIndex];
+		const currentHeading = releaseHeadings[currentIndex];
+		const sectionEnd = releaseHeadings[currentIndex + 1] ?? releaseNotes;
+		let readingProgress = 0;
+		if (isScrolledToBottom) {
+			readingProgress = 1;
+		} else if (currentHeading && sectionEnd) {
+			const sectionTop = currentHeading.getBoundingClientRect().top;
+			const sectionBottom = sectionEnd === releaseNotes ? sectionEnd.getBoundingClientRect().bottom : sectionEnd.getBoundingClientRect().top;
+			readingProgress = Math.min(Math.max((readingLine - sectionTop) / (sectionBottom - sectionTop), 0), 1);
+		}
+
+		document.querySelectorAll<HTMLElement>('[data-release-list-area]').forEach((listArea) => {
+			const indicator = listArea.querySelector<HTMLElement>('[data-release-indicator]');
+			if (!indicator) return;
+			const holdsCurrentRelease = listArea === listAreaOf(currentLink);
+			indicator.hidden = !holdsCurrentRelease;
+			if (!holdsCurrentRelease) return;
+			if (shownReleaseIndex !== -1 && shownReleaseIndex !== currentIndex) {
+				indicator.classList.add('release-indicator-switching');
+				window.clearTimeout(switchEndTimer);
+				switchEndTimer = window.setTimeout(
+					() => indicator.classList.remove('release-indicator-switching'),
+					releaseSwitchLengthInMilliseconds
+				);
+			}
+			indicator.style.transform = `translateY(${indicatorTopFor(currentLink)}px)`;
+			indicator.style.setProperty('--reading-progress', readingProgress.toFixed(3));
+		});
+
+		shownReleaseIndex = currentIndex;
+		releaseLinks.forEach((link, index) => {
+			if (index === currentIndex) {
+				link.setAttribute('aria-current', 'location');
+			} else {
+				link.removeAttribute('aria-current');
+			}
+		});
+	}
+
+	let updateIsScheduled = false;
+
+	function scheduleUpdate() {
+		if (updateIsScheduled) return;
+		updateIsScheduled = true;
+		requestAnimationFrame(() => {
+			updateIsScheduled = false;
+			showReadingPosition();
+		});
+	}
+
+	if (releaseLinks.length > 0) {
+		window.addEventListener('scroll', scheduleUpdate, { passive: true });
+		window.addEventListener('resize', scheduleUpdate);
+		document.querySelectorAll('details.release-year').forEach((year) => year.addEventListener('toggle', scheduleUpdate));
+		scheduleUpdate();
+	}
+</script>
+
+<style>
+	.release-navigation {
+		font-family: var(--font-sans);
+	}
+
+	.release-year-title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 20px;
+		font-size: 1.25rem;
+		font-weight: 500;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.release-year-title::-webkit-details-marker {
+		display: none;
+	}
+
+	.release-year-title svg {
+		width: 18px;
+		height: 18px;
+		transition: transform 200ms ease;
+	}
+
+	.release-year:not([open]) .release-year-title svg {
+		transform: rotate(180deg);
+	}
+
+	.release-list {
+		display: grid;
+		gap: 4px;
+		margin: 0 0 32px;
+		padding: 0;
+		list-style: none;
+	}
+
+	.release-link {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding-block: 6px;
+		color: var(--color-text-soft);
+		font-size: 1rem;
+		text-decoration: none;
+		transition: color 200ms ease;
+	}
+
+	.release-link:hover {
+		color: var(--color-text);
+	}
+
+	.release-dot {
+		display: grid;
+		flex: 0 0 8px;
+		place-items: center;
+		height: 22px;
+	}
+
+	.release-dot::before {
+		content: '';
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background-color: color-mix(in srgb, var(--color-text) 16%, transparent);
+		transition: opacity 200ms ease;
+	}
+
+	.release-link[aria-current] .release-dot::before {
+		opacity: 0;
+	}
+
+	.release-link[aria-current] {
+		color: var(--color-text);
+		font-weight: 500;
+	}
+
+	.release-list-area {
+		position: relative;
+	}
+
+	.release-indicator {
+		--reading-progress: 0;
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 1;
+		width: 8px;
+		height: 22px;
+		border-radius: 999px;
+		background-color: color-mix(in srgb, var(--color-text) 9%, transparent);
+		pointer-events: none;
+		transition: transform 200ms ease;
+	}
+
+	.release-indicator-dot {
+		position: absolute;
+		top: 1px;
+		left: 1px;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background-color: var(--color-text);
+		transform: translateY(calc(var(--reading-progress) * 14px));
+	}
+
+	.release-indicator-switching .release-indicator-dot {
+		transition: transform 200ms ease;
+	}
+
+	.release-indicator[hidden] {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.release-year-title svg,
+		.release-link,
+		.release-indicator,
+		.release-indicator-switching .release-indicator-dot,
+		.release-dot::before {
+			transition: none;
+		}
+	}
+</style>

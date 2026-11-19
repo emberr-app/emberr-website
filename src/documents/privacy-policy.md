@@ -21,7 +21,7 @@ Everything you create in Emberr stays on your device:
 * AI chat history and the AI search index built from your notes
 * Your settings
 
-On Android this data lives in the app's private storage. On Desktop it lives in the `.emberr` folder in your home folder. See [SECURITY.md](https://github.com/emberr-app/Emberr/blob/main/SECURITY.md) for how it is protected.
+On Android this data lives in the app's private storage. On Desktop it lives in the `.emberr` folder in your home folder. See the [security policy](/security) for how it is protected.
 
 Saved passwords and keys (sync credentials, AI provider API keys) are kept in your device's secure storage: the Android Keystore on Android, and your operating system's credential manager on Desktop where one is available.
 
