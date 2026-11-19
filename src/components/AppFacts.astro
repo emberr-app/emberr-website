@@ -1,20 +1,15 @@
 ---
-import IconTile from './IconTile.astro';
-import type { HighlightColorName, IconName } from './icons';
-
 interface AppFact {
 	value: string;
 	label: string;
-	icon: IconName;
-	color: HighlightColorName;
 }
 
 const appFacts: AppFact[] = [
-	{ value: '20+', label: 'block types', icon: 'blocks', color: 'purple' },
-	{ value: '13', label: 'color themes', icon: 'themes', color: 'pink' },
-	{ value: '18', label: 'languages', icon: 'globe', color: 'blue' },
-	{ value: '11', label: 'home screen widgets', icon: 'phone', color: 'orange' },
-	{ value: '0', label: 'trackers or ads', icon: 'shield', color: 'lime' }
+	{ value: '20+', label: 'block types' },
+	{ value: '13', label: 'color themes' },
+	{ value: '18', label: 'languages' },
+	{ value: '11', label: 'home screen widgets' },
+	{ value: '0', label: 'trackers or ads' }
 ];
 ---
 
@@ -23,7 +18,6 @@ const appFacts: AppFact[] = [
 		{
 			appFacts.map((fact) => (
 				<li class="fact">
-					<IconTile icon={fact.icon} color={fact.color} />
 					<p class="fact-value">{fact.value}</p>
 					<p class="fact-label">{fact.label}</p>
 				</li>
@@ -38,39 +32,37 @@ const appFacts: AppFact[] = [
 	}
 
 	.facts-list {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 32px 16px;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		row-gap: 32px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.fact {
-		padding-top: 20px;
-		border-top: 1px solid var(--color-border);
+		flex: 0 0 50%;
+		text-align: center;
 	}
 
 	.fact-value {
-		margin-top: 16px;
-		font-family: var(--font-sans);
-		font-size: 2.25rem;
-		font-weight: 700;
-		line-height: 1.1;
-		letter-spacing: -0.002em;
+		font-family: var(--font-serif);
+		font-size: 3rem;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: -0.03em;
 	}
 
 	.fact-label {
-		margin-top: 4px;
+		margin-top: 8px;
 		color: var(--color-text-secondary);
-		font-family: var(--font-sans);
 		font-size: 0.9375rem;
-		letter-spacing: -0.005em;
 	}
 
 	@media (min-width: 640px) {
-		.facts-list {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
+		.fact {
+			flex-basis: 33.333%;
 		}
 	}
 
@@ -79,9 +71,17 @@ const appFacts: AppFact[] = [
 			padding-bottom: 120px;
 		}
 
-		.facts-list {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
-			gap: 24px;
+		.fact {
+			flex-basis: 20%;
+			padding-inline: 16px;
+		}
+
+		.fact + .fact {
+			border-left: 1px solid var(--color-border);
+		}
+
+		.fact-value {
+			font-size: 3.5rem;
 		}
 	}
 </style>

@@ -1,0 +1,857 @@
+---
+import { Image } from 'astro:assets';
+import mountFujiCover from '../assets/covers/mount-fuji.jpg';
+import '../styles/app-preview.css';
+import { appScreenIcons, type AppScreenIconName } from './appScreenIcons';
+
+interface DateChip {
+	label: string;
+	weekday?: string;
+	isToday?: boolean;
+}
+
+interface OverviewRow {
+	label: string;
+	count: string;
+	icon: AppScreenIconName;
+}
+
+interface FolderRow {
+	name: string;
+	icon: AppScreenIconName;
+	isChild?: boolean;
+}
+
+interface ChecklistItem {
+	text: string;
+	isChecked?: boolean;
+}
+
+interface NavItem {
+	icon: AppScreenIconName;
+	isSelected?: boolean;
+	isMicrophone?: boolean;
+}
+
+const dateChips: DateChip[] = [
+	{ weekday: 'Sun', label: '4' },
+	{ label: 'Today', isToday: true },
+	{ weekday: 'Tue', label: '6' },
+	{ weekday: 'Wed', label: '7' },
+	{ weekday: 'Thu', label: '8' }
+];
+
+const overviewRows: OverviewRow[] = [
+	{ label: 'Tasks', count: '3 left', icon: 'tasks' },
+	{ label: 'Bookmarks', count: '3 saved', icon: 'bookmark' },
+	{ label: 'Images', count: '12 saved', icon: 'images' },
+	{ label: 'Documents', count: '2 attached', icon: 'documents' }
+];
+
+const folderRows: FolderRow[] = [
+	{ name: 'Work', icon: 'folder' },
+	{ name: 'Fitness', icon: 'folder' },
+	{ name: 'Gym plan', icon: 'note', isChild: true },
+	{ name: 'Finance', icon: 'folder' },
+	{ name: 'Travel', icon: 'folder' }
+];
+
+const navItems: NavItem[] = [
+	{ icon: 'daily', isSelected: true },
+	{ icon: 'home' },
+	{ icon: 'sparkle' },
+	{ icon: 'search' },
+	{ icon: 'microphone', isMicrophone: true }
+];
+
+const todayTasks: ChecklistItem[] = [
+	{ text: 'Send the Q3 report to Maya', isChecked: true },
+	{ text: 'Book the dentist', isChecked: true },
+	{ text: 'Groceries: oats, spinach, coffee' },
+	{ text: 'Call Mom at 7 pm' }
+];
+
+const workoutExercises = ['Squats, 3 × 8', 'Bench press, 3 × 8', 'Plank, 1 minute'];
+
+const voiceWaveformBarCount = 40;
+const voicePlayedBarCount = 14;
+const voiceWaveformBarHeights = Array.from({ length: voiceWaveformBarCount }, (_, barIndex) => {
+	const pseudoRandomFraction = Math.abs(Math.sin((barIndex + 1) * 12.9898) * 43758.5453) % 1;
+	return 0.3 + 0.7 * pseudoRandomFraction;
+});
+
+const tripChecklist: ChecklistItem[] = [
+	{ text: 'Book flights', isChecked: true },
+	{ text: 'Order yen at the bank', isChecked: true },
+	{ text: 'Buy the JR Pass' }
+];
+
+const routeTableRows = [
+	['City', 'Nights', 'Stay'],
+	['Tokyo', '5', 'Shinjuku'],
+	['Kyoto', '4', 'Gion'],
+	['Osaka', '3', 'Namba']
+];
+
+const mustEatPlaces = ['Ramen in Shinjuku', 'Kaiseki dinner in Kyoto', 'Takoyaki in Dotonbori'];
+
+const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
+---
+
+<div
+	class="app-screens"
+	role="img"
+	aria-label="Emberr on an Android phone showing today's daily page, and on a desktop computer showing the sidebar next to an open note called Japan trip."
+>
+	<div class="stage" aria-hidden="true">
+		<div class="phone">
+			<div class="phone-screen app-theme">
+				<div class="phone-header">
+					<p class="phone-title">Today</p>
+					<div class="header-buttons">
+						<span class="round-button blurred-button">
+							<svg viewBox="0 0 24 24" set:html={appScreenIcons.history} />
+						</span>
+						<span class="icon-pill blurred-button">
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.calendar} /></span>
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.more} /></span>
+						</span>
+					</div>
+				</div>
+				<div class="date-strip">
+					{
+						dateChips.map((chip) => (
+							<span class:list={['date-chip', { 'date-chip-today': chip.isToday }]}>
+								{chip.weekday && <span class="date-weekday">{chip.weekday}</span>}
+								<span>{chip.label}</span>
+							</span>
+						))
+					}
+				</div>
+				<div class="task-pills">
+					<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.pending} />2 Pending</span>
+					<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.done} />2 Done</span>
+				</div>
+				<div class="note-blocks">
+					<p class="block body-text">Slept well, short run by the river.</p>
+					<p class="block heading-2">To do</p>
+					{
+						todayTasks.map((item) => (
+							<div class:list={['block', 'list-row', { 'checked-row': item.isChecked }]}>
+								<span class="list-marker">
+									{item.isChecked ? (
+										<span class="checkbox checkbox-checked">
+											<svg viewBox="0 0 21 21">
+												<polyline points={checkmarkPoints} />
+											</svg>
+										</span>
+									) : (
+										<span class="checkbox" />
+									)}
+								</span>
+								<span>{item.text}</span>
+							</div>
+						))
+					}
+					<div class="voice-note">
+						<svg class="voice-play" viewBox="0 0 24 24" set:html={appScreenIcons.play} />
+						<span class="voice-waveform">
+							{
+								voiceWaveformBarHeights.map((barHeight, barIndex) => (
+									<span
+										class:list={['voice-bar', { 'voice-bar-played': barIndex < voicePlayedBarCount }]}
+										style={`--bar-height: ${barHeight}`}
+									/>
+								))
+							}
+						</span>
+						<span class="voice-duration">0:42</span>
+						<svg class="voice-remove" viewBox="0 0 24 24" set:html={appScreenIcons.removeVoice} />
+					</div>
+					<div class="divider"></div>
+					<p class="block heading-2">Workout</p>
+					{
+						workoutExercises.map((text, index) => (
+							<div class="block list-row">
+								<span class="list-marker number-marker">{index + 1}.</span>
+								<span>{text}</span>
+							</div>
+						))
+					}
+					<div class="block quote">
+						<p class="quote-text">Small steps, every day.</p>
+					</div>
+				</div>
+				<div class="bottom-nav blurred-button">
+					{
+						navItems.map((item) => (
+							<span
+								class:list={[
+									'nav-item',
+									{ 'nav-item-selected': item.isSelected, 'nav-item-microphone': item.isMicrophone }
+								]}
+							>
+								<svg viewBox="0 0 24 24" set:html={appScreenIcons[item.icon]} />
+							</span>
+						))
+					}
+				</div>
+				<span class="gesture-handle"></span>
+			</div>
+		</div>
+		<div class="laptop">
+			<div class="laptop-screen app-theme app-desktop">
+				<div class="sidebar">
+					<div class="sidebar-top-row">
+						<span class="sidebar-toggle"><svg viewBox="0 0 24 24" set:html={appScreenIcons.sidebar} /></span>
+						<div class="header-buttons">
+							<span class="round-button">
+								<svg viewBox="0 0 24 24" set:html={appScreenIcons.history} />
+							</span>
+							<span class="icon-pill">
+								<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.calendar} /></span>
+								<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.more} /></span>
+							</span>
+						</div>
+					</div>
+					<div class="search-field">
+						<svg viewBox="0 0 24 24" set:html={appScreenIcons.search} />
+						<span>Search anything</span>
+					</div>
+					<div class="date-strip">
+						{
+							dateChips.slice(0, 4).map((chip) => (
+								<span class:list={['date-chip', { 'date-chip-today': chip.isToday }]}>
+									{chip.weekday && <span class="date-weekday">{chip.weekday}</span>}
+									<span>{chip.label}</span>
+								</span>
+							))
+						}
+					</div>
+					{
+						overviewRows.map((row) => (
+							<div class="sidebar-row overview-row">
+								<span class="row-icon">
+									<svg viewBox="0 0 24 24" set:html={appScreenIcons[row.icon]} />
+								</span>
+								<span class="row-label">{row.label}</span>
+								<span class="row-count">{row.count}</span>
+							</div>
+						))
+					}
+					<div class="sidebar-separator"></div>
+					<p class="space-name">Personal</p>
+					<div class="section-header">
+						<span>Favorites</span>
+						<svg class="section-chevron" viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+					</div>
+					<div class="sidebar-row sidebar-row-active">
+						<span class="row-icon row-emoji">🗻</span>
+						<span class="row-label">Japan trip</span>
+						<svg class="row-star" viewBox="0 0 24 24" set:html={appScreenIcons.star} />
+					</div>
+					<div class="sidebar-row">
+						<span class="row-icon"><svg viewBox="0 0 24 24" set:html={appScreenIcons.canvas} /></span>
+						<span class="row-label">Project map</span>
+						<svg class="row-star" viewBox="0 0 24 24" set:html={appScreenIcons.star} />
+					</div>
+					<div class="section-header">
+						<span>Notes</span>
+						<svg class="section-chevron" viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+						<span class="icon-pill notes-pill">
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.sort} /></span>
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.newFolder} /></span>
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.newNote} /></span>
+						</span>
+					</div>
+					{
+						folderRows.map((row) => (
+							<div class:list={['sidebar-row', 'folder-row', { 'folder-row-child': row.isChild }]}>
+								<span class="row-icon">
+									<svg viewBox="0 0 24 24" set:html={appScreenIcons[row.icon]} />
+								</span>
+								<span class="row-label">{row.name}</span>
+							</div>
+						))
+					}
+					<span class="round-button sidebar-ai-button">
+						<svg viewBox="0 0 24 24" set:html={appScreenIcons.sparkle} />
+					</span>
+					<div class="space-bar">
+						<span class="space-dot"></span>
+						<span class="space-plus"><svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} /></span>
+					</div>
+				</div>
+				<div class="editor">
+					<div class="cover">
+						<Image src={mountFujiCover} alt="" widths={[880, 1760]} sizes="900px" loading="eager" />
+						<span class="round-button blurred-button cover-back">
+							<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+						</span>
+						<span class="round-button blurred-button cover-more">
+							<svg viewBox="0 0 24 24" set:html={appScreenIcons.more} />
+						</span>
+					</div>
+					<div class="note-content">
+						<span class="note-emoji">🗻</span>
+						<p class="note-title">Japan trip</p>
+						<div class="task-pills">
+							<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.pending} />1 Pending</span>
+							<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.done} />2 Done</span>
+						</div>
+						<div class="note-blocks">
+							<p class="block body-text">
+								Two weeks in April for the cherry blossoms. Everything to pack is in
+								<span class="note-mention">@Packing list</span>.
+							</p>
+							<div class="callout">
+								<div class="callout-header">
+									<span class="list-marker callout-icon"><svg viewBox="0 0 24 24" set:html={appScreenIcons.tip} /></span>
+									<span>Tip</span>
+								</div>
+								<p class="callout-body">Book the Ghibli Museum the day tickets open. They sell out fast.</p>
+							</div>
+							<p class="block heading-2">Route</p>
+							<div class="route-table">
+								{
+									routeTableRows.map((row, rowIndex) =>
+										[
+											...row.map((cell, columnIndex) => (
+												<span
+													class:list={[
+														'table-cell',
+														{ 'table-cell-first-row': rowIndex === 0, 'table-cell-first-column': columnIndex === 0 }
+													]}
+												>
+													{cell}
+												</span>
+											)),
+											<span class="table-gutter">
+												{rowIndex === 0 && <svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} />}
+											</span>
+										]
+									)
+								}
+							</div>
+							<p class="block heading-2">Before we go</p>
+							{
+								tripChecklist.map((item) => (
+									<div class:list={['block', 'list-row', { 'checked-row': item.isChecked }]}>
+										<span class="list-marker">
+											{item.isChecked ? (
+												<span class="checkbox checkbox-checked">
+													<svg viewBox="0 0 21 21">
+														<polyline points={checkmarkPoints} />
+													</svg>
+												</span>
+											) : (
+												<span class="checkbox" />
+											)}
+										</span>
+										<span>{item.text}</span>
+									</div>
+								))
+							}
+							<div class="block list-row">
+								<span class="list-marker toggle-marker">
+									<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronRight} />
+								</span>
+								<span>Phrases to learn</span>
+							</div>
+							<p class="block heading-2">Must eat</p>
+							{
+								mustEatPlaces.map((text, index) => (
+									<div class="block list-row">
+										<span class="list-marker number-marker">{index + 1}.</span>
+										<span>{text}</span>
+									</div>
+								))
+							}
+						</div>
+					</div>
+					<span class="word-count blurred-button">72 words</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+	.app-screens {
+		container-type: inline-size;
+		width: 100%;
+	}
+
+	.stage {
+		--u: calc(100cqw / 1672);
+		position: relative;
+		width: 100%;
+		aspect-ratio: 1672 / 840;
+		filter: var(--image-shadow);
+		user-select: none;
+		pointer-events: none;
+	}
+
+	.phone {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: calc(384 * var(--u));
+		height: calc(840 * var(--u));
+	}
+
+	.phone-screen {
+		--dp: calc(var(--u) * 0.932);
+		position: relative;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		border-radius: calc(24 * var(--u));
+	}
+
+	.phone-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(20 * var(--dp)) calc(16 * var(--dp)) calc(14 * var(--dp));
+	}
+
+	.phone-title {
+		padding: calc(10 * var(--dp)) 0 calc(8 * var(--dp));
+		font-size: calc(21 * var(--dp));
+		font-weight: 700;
+		line-height: calc(26.25 * var(--dp));
+	}
+
+	.date-strip {
+		display: flex;
+		gap: calc(8 * var(--dp));
+		padding: 0 calc(16 * var(--dp));
+		margin-bottom: calc(12 * var(--dp));
+		overflow: hidden;
+	}
+
+	.date-chip {
+		display: flex;
+		flex: 0 0 calc(74 * var(--dp));
+		align-items: center;
+		justify-content: center;
+		gap: calc(5 * var(--dp));
+		height: calc(32 * var(--dp));
+		padding: 0 calc(4 * var(--dp));
+		border-radius: calc(12 * var(--dp));
+		color: var(--app-on-surface);
+		font-size: calc(13 * var(--dp));
+		line-height: calc(19.5 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.date-weekday {
+		opacity: 0.5;
+	}
+
+	.phone-screen .date-chip-today {
+		font-weight: 600;
+	}
+
+	.bottom-nav {
+		position: absolute;
+		right: calc(28 * var(--dp));
+		bottom: calc(30 * var(--dp));
+		left: calc(28 * var(--dp));
+		display: flex;
+		gap: calc(6 * var(--dp));
+		height: calc(52 * var(--dp));
+		padding: calc(6 * var(--dp));
+		border-radius: calc(26 * var(--dp));
+		box-shadow: var(--app-shadow);
+	}
+
+	.nav-item {
+		display: grid;
+		flex: 1;
+		place-items: center;
+		height: calc(40 * var(--dp));
+		border-radius: calc(20 * var(--dp));
+		color: color-mix(in srgb, var(--app-primary) 60%, transparent);
+	}
+
+	.nav-item svg {
+		width: calc(20 * var(--dp));
+		height: calc(20 * var(--dp));
+	}
+
+	.nav-item-selected {
+		background-color: var(--app-surface);
+		color: var(--app-primary);
+	}
+
+	.nav-item-microphone {
+		color: color-mix(in srgb, var(--app-on-surface) 60%, transparent);
+	}
+
+	.gesture-handle {
+		position: absolute;
+		bottom: calc(10 * var(--dp));
+		left: 50%;
+		width: calc(120 * var(--dp));
+		height: calc(4 * var(--dp));
+		border-radius: calc(2 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-on-background) 45%, transparent);
+		transform: translateX(-50%);
+	}
+
+	.laptop {
+		position: absolute;
+		top: 0;
+		left: calc(432 * var(--u));
+		width: calc(1240 * var(--u));
+		height: calc(840 * var(--u));
+	}
+
+	.laptop-screen {
+		--dp: calc(var(--u) * 0.83);
+		display: flex;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		border-radius: calc(16 * var(--u));
+		background-color: var(--app-surface);
+	}
+
+	.sidebar {
+		position: relative;
+		display: flex;
+		flex: 0 0 calc(350 * var(--dp));
+		flex-direction: column;
+		padding: 0 calc(5 * var(--dp));
+		background-color: var(--app-surface);
+		color: var(--app-on-surface);
+	}
+
+	.sidebar-top-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(16 * var(--dp)) calc(8 * var(--dp)) 0;
+	}
+
+	.sidebar-toggle {
+		display: grid;
+		place-items: center;
+		width: calc(48 * var(--dp));
+		height: calc(48 * var(--dp));
+	}
+
+	.sidebar-toggle svg {
+		width: calc(24 * var(--dp));
+		height: calc(24 * var(--dp));
+		transform: scaleX(-1);
+	}
+
+	.search-field {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--dp));
+		height: calc(44 * var(--dp));
+		margin: calc(14 * var(--dp)) calc(8 * var(--dp)) 0;
+		padding: 0 calc(8 * var(--dp)) 0 calc(16 * var(--dp));
+		border-radius: calc(22 * var(--dp));
+		background-color: var(--app-background);
+		box-shadow: var(--app-shadow);
+		color: color-mix(in srgb, var(--app-on-surface) 45%, transparent);
+		font-family: Roboto, system-ui, sans-serif;
+		font-size: calc(14 * var(--dp));
+		line-height: calc(20 * var(--dp));
+		letter-spacing: calc(0.25 * var(--dp));
+	}
+
+	.search-field svg {
+		width: calc(16 * var(--dp));
+		height: calc(16 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 55%, transparent);
+	}
+
+	.laptop-screen .date-strip {
+		padding: calc(20 * var(--dp)) calc(8 * var(--dp)) calc(12 * var(--dp));
+		margin-bottom: 0;
+	}
+
+	.laptop-screen .date-chip {
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+	}
+
+	.laptop-screen .date-chip-today {
+		border-color: var(--app-primary);
+		background-color: var(--app-primary);
+		color: var(--app-on-primary);
+	}
+
+	.sidebar-row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--dp));
+		min-height: calc(40 * var(--dp));
+		margin: calc(2 * var(--dp)) calc(8 * var(--dp));
+		padding: 0 calc(12 * var(--dp));
+		border-radius: calc(12 * var(--dp));
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+	}
+
+	.row-icon {
+		display: grid;
+		flex: 0 0 calc(26 * var(--dp));
+		place-items: center;
+		color: color-mix(in srgb, var(--app-on-surface) 82%, transparent);
+	}
+
+	.row-icon svg {
+		width: calc(24 * var(--dp));
+		height: calc(24 * var(--dp));
+	}
+
+	.row-label {
+		color: color-mix(in srgb, var(--app-on-surface) 82%, transparent);
+	}
+
+	.overview-row .row-icon {
+		flex-basis: calc(24 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 55%, transparent);
+	}
+
+	.overview-row .row-icon svg {
+		width: calc(22 * var(--dp));
+		height: calc(22 * var(--dp));
+	}
+
+	.row-count {
+		margin-left: auto;
+		color: color-mix(in srgb, var(--app-on-surface) 45%, transparent);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.sidebar-separator {
+		height: calc(1 * var(--dp));
+		margin: calc(10 * var(--dp)) calc(12 * var(--dp)) 0;
+		background-color: color-mix(in srgb, var(--app-on-surface) 7%, transparent);
+	}
+
+	.space-name {
+		display: flex;
+		align-items: center;
+		height: calc(32 * var(--dp));
+		margin-top: calc(12 * var(--dp));
+		padding-left: calc(20 * var(--dp));
+		font-family: Roboto, system-ui, sans-serif;
+		font-size: calc(14 * var(--dp));
+		font-weight: 700;
+		line-height: calc(20 * var(--dp));
+		letter-spacing: calc(0.1 * var(--dp));
+	}
+
+	.section-header {
+		display: flex;
+		align-items: center;
+		gap: calc(2 * var(--dp));
+		padding: calc(26 * var(--dp)) calc(10 * var(--dp)) calc(4 * var(--dp)) calc(20 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 60%, transparent);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.section-chevron {
+		width: calc(22 * var(--dp));
+		height: calc(22 * var(--dp));
+	}
+
+	.notes-pill {
+		margin-left: auto;
+	}
+
+	.notes-pill svg {
+		width: calc(20 * var(--dp));
+		height: calc(20 * var(--dp));
+	}
+
+	.sidebar-row-active {
+		background-color: color-mix(in srgb, var(--app-on-surface) 11%, transparent);
+	}
+
+	.sidebar-row-active .row-label {
+		color: var(--app-on-surface);
+		font-weight: 500;
+	}
+
+	.row-emoji {
+		font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+		font-size: calc(18 * var(--dp));
+		line-height: calc(24 * var(--dp));
+	}
+
+	.row-star {
+		width: calc(14 * var(--dp));
+		height: calc(14 * var(--dp));
+		margin-left: auto;
+		margin-right: calc(6 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 40%, transparent);
+	}
+
+	.folder-row .row-icon,
+	.folder-row .row-label {
+		color: color-mix(in srgb, var(--app-on-surface) 92%, transparent);
+	}
+
+	.folder-row-child {
+		margin-left: calc(40 * var(--dp));
+	}
+
+	.folder-row-child::before {
+		content: '';
+		position: absolute;
+		top: calc(-10 * var(--dp));
+		left: calc(-7 * var(--dp));
+		width: calc(17 * var(--dp));
+		height: calc(30 * var(--dp));
+		border-bottom: calc(1.5 * var(--dp)) solid var(--app-outline);
+		border-left: calc(1.5 * var(--dp)) solid var(--app-outline);
+		border-bottom-left-radius: calc(6 * var(--dp));
+	}
+
+	.sidebar-ai-button {
+		position: absolute;
+		right: calc(21 * var(--dp));
+		bottom: calc(60 * var(--dp));
+	}
+
+	.space-bar {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: calc(44 * var(--dp));
+	}
+
+	.space-dot {
+		width: calc(22 * var(--dp));
+		height: calc(8 * var(--dp));
+		border-radius: calc(4 * var(--dp));
+		background-color: var(--app-on-surface);
+	}
+
+	.space-plus {
+		position: absolute;
+		right: calc(12 * var(--dp));
+		display: grid;
+		place-items: center;
+		width: calc(28 * var(--dp));
+		height: calc(28 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 75%, transparent);
+	}
+
+	.space-plus svg {
+		width: calc(16 * var(--dp));
+		height: calc(16 * var(--dp));
+	}
+
+	.editor {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		background-color: var(--app-background);
+	}
+
+	.cover {
+		position: relative;
+		height: calc(260 * var(--dp));
+	}
+
+	.cover :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.cover-back,
+	.cover-more {
+		position: absolute;
+		top: calc(16 * var(--dp));
+	}
+
+	.cover-back {
+		left: calc(16 * var(--dp));
+	}
+
+	.cover-back svg {
+		transform: rotate(90deg);
+	}
+
+	.cover-more {
+		right: calc(16 * var(--dp));
+	}
+
+	.note-content {
+		position: relative;
+		max-width: calc(1000 * var(--dp));
+		margin: 0 auto;
+	}
+
+	.note-emoji {
+		position: absolute;
+		top: calc(-44 * var(--dp));
+		left: calc(30 * var(--dp));
+		height: calc(80 * var(--dp));
+		font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+		font-size: calc(58 * var(--dp));
+		line-height: calc(80 * var(--dp));
+	}
+
+	.word-count {
+		position: absolute;
+		right: calc(16 * var(--dp));
+		bottom: calc(14 * var(--dp));
+		padding: calc(8 * var(--dp)) calc(14 * var(--dp));
+		border-radius: calc(20 * var(--dp));
+		color: var(--app-on-surface);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	@media (max-width: 639px) {
+		.app-screens {
+			width: auto;
+			margin-inline: calc(-1 * var(--page-gutter));
+			padding: 16px var(--page-gutter) 28px;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-padding-inline: var(--page-gutter);
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+		}
+
+		.app-screens::-webkit-scrollbar {
+			display: none;
+		}
+
+		.stage {
+			--u: calc(900px / 1672);
+			width: 900px;
+			filter: var(--image-shadow-compact);
+		}
+
+		.phone,
+		.laptop {
+			scroll-snap-align: start;
+		}
+	}
+</style>

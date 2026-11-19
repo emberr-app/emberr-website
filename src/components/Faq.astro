@@ -1,41 +1,7 @@
 ---
 import TextLink from './TextLink.astro';
+import { faqQuestions } from '../faqQuestions';
 import { siteLinks } from '../siteLinks';
-
-interface Question {
-	question: string;
-	answer: string;
-}
-
-const questions: Question[] = [
-	{
-		question: 'Is Emberr free?',
-		answer: 'Yes. Emberr is free and open source under the GNU AGPL-3.0 license. It has no ads and no tracking.'
-	},
-	{
-		question: 'Do I need an account?',
-		answer: 'No. There is nothing to sign up for. Install Emberr and start writing.'
-	},
-	{
-		question: 'Where is my data stored?',
-		answer:
-			"On your device. On Android it lives in the app's private storage, in an encrypted database. On Linux and Windows it lives in the .emberr folder in your home folder."
-	},
-	{
-		question: 'Is there an iPhone or Mac version?',
-		answer: 'Not yet. Emberr runs on Android, Linux and Windows for now.'
-	},
-	{
-		question: 'How does sync work?',
-		answer:
-			'Your phone and desktop can sync directly over your own network, encrypted and signed even on public Wi-Fi. Or you can sync through your own WebDAV server, and your data is encrypted on your device before it is uploaded. No Emberr server sits in between.'
-	},
-	{
-		question: 'Can I import my notes from Notion?',
-		answer:
-			'Not directly yet. Emberr imports Markdown files and Obsidian vaults. Notion can export your pages as Markdown, and Emberr can import those files.'
-	}
-];
 ---
 
 <section id="faq" class="page-width faq" aria-labelledby="faq-title">
@@ -52,7 +18,7 @@ const questions: Question[] = [
 	</div>
 	<div class="faq-list">
 		{
-			questions.map((item) => (
+			faqQuestions.map((item) => (
 				<details class="faq-item">
 					<summary class="faq-question">
 						<span>{item.question}</span>

@@ -1,0 +1,12 @@
+---
+import { Content as SecurityPolicy } from '../documents/security-policy.md';
+import DocumentPage from '../layouts/DocumentPage.astro';
+
+const pageTitle = 'Security · Emberr';
+const pageDescription =
+	'What Emberr encrypts today, how sync is protected, the known gaps, and how to report a security issue privately.';
+---
+
+<DocumentPage title={pageTitle} description={pageDescription} tint="red">
+	<SecurityPolicy />
+</DocumentPage>

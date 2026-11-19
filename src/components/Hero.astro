@@ -1,52 +1,27 @@
 ---
+import AppScreens from './AppScreens.astro';
 import ButtonLink from './ButtonLink.astro';
-import IconTile from './IconTile.astro';
-import type { HighlightColorName, IconName } from './icons';
 import TextLink from './TextLink.astro';
 import { siteLinks } from '../siteLinks';
-
-interface HeroHighlight {
-	label: string;
-	icon: IconName;
-	color: HighlightColorName;
-}
-
-const heroHighlights: HeroHighlight[] = [
-	{ label: 'Notes', icon: 'notes', color: 'purple' },
-	{ label: 'Tasks', icon: 'checkbox', color: 'green' },
-	{ label: 'Calendar', icon: 'calendar', color: 'orange' },
-	{ label: 'Reminders', icon: 'bell', color: 'yellow' }
-];
 ---
 
 <section class="page-width hero" aria-labelledby="hero-title">
-	<div class="hero-heading-column">
-		<p class="eyebrow hero-badge rise-in" style="animation-delay: 0.05s">Beta · Free and open source</p>
-		<h1 id="hero-title" class="hero-title rise-in" style="animation-delay: 0.16s">
-			<span class="heading-strong">Emberr</span>
-			<span class="heading-soft" data-typing-line>Private Workspace</span>
-		</h1>
-		<ul class="hero-highlights rise-in" style="animation-delay: 0.24s">
-			{
-				heroHighlights.map((highlight) => (
-					<li class="hero-highlight">
-						<IconTile icon={highlight.icon} color={highlight.color} size="small" />
-						<span>{highlight.label}</span>
-					</li>
-				))
-			}
-		</ul>
+	<p class="eyebrow hero-badge rise-in" style="animation-delay: 0.05s">Beta · Free and open source</p>
+	<h1 id="hero-title" class="hero-title rise-in" style="animation-delay: 0.16s">
+		<span class="heading-strong">Emberr</span>
+		<span class="heading-soft" data-typing-line>Private Workspace</span>
+	</h1>
+	<p class="hero-summary rise-in" style="animation-delay: 0.24s">
+		Block-based notes, daily pages and a calendar, with tasks and reminders built in. It works offline, needs no
+		account and keeps your notes on your own devices.
+	</p>
+	<div class="hero-actions rise-in" style="animation-delay: 0.3s">
+		<ButtonLink href="#download" variant="accent">Download</ButtonLink>
+		<TextLink href={siteLinks.github}>View on GitHub</TextLink>
 	</div>
-	<div class="hero-body-column rise-in" style="animation-delay: 0.3s">
-		<p class="hero-summary">
-			Notes, tasks, a calendar and reminders in one app. It works offline, needs no account and keeps your data
-			on your device.
-		</p>
-		<div class="hero-actions">
-			<ButtonLink href="#download" variant="accent">Download</ButtonLink>
-			<TextLink href={siteLinks.github}>View on GitHub</TextLink>
-		</div>
-		<p class="hero-platforms">Android · Linux · Windows</p>
+	<p class="hero-platforms rise-in" style="animation-delay: 0.3s">Android · Linux · Windows</p>
+	<div class="hero-screens rise-in" style="animation-delay: 0.4s">
+		<AppScreens />
 	</div>
 </section>
 
@@ -90,10 +65,11 @@ const heroHighlights: HeroHighlight[] = [
 
 <style>
 	.hero {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 32px;
-		padding-block: 64px 48px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding-block: 48px 72px;
+		text-align: center;
 	}
 
 	.hero-badge {
@@ -102,11 +78,11 @@ const heroHighlights: HeroHighlight[] = [
 	}
 
 	.hero-title {
-		font-family: var(--font-sans);
-		font-size: clamp(2.75rem, 11vw, 3.8125rem);
-		font-weight: 700;
-		line-height: 1.1;
-		letter-spacing: -0.002em;
+		font-family: var(--font-serif);
+		font-size: clamp(3rem, 12vw, 5rem);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: -0.035em;
 	}
 
 	.hero-title :global(.typed-letter) {
@@ -137,27 +113,10 @@ const heroHighlights: HeroHighlight[] = [
 		}
 	}
 
-	.hero-highlights {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px 24px;
-		margin: 32px 0 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.hero-highlight {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		font-family: var(--font-sans);
-		font-size: 0.9375rem;
-		font-weight: 500;
-		letter-spacing: -0.005em;
-	}
-
 	.hero-summary {
-		max-width: 30rem;
+		max-width: 34rem;
+		margin-top: 28px;
+		color: var(--color-text-secondary);
 		text-wrap: pretty;
 	}
 
@@ -165,24 +124,36 @@ const heroHighlights: HeroHighlight[] = [
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		justify-content: center;
 		gap: 12px 24px;
 		margin-top: 32px;
 	}
 
 	.hero-platforms {
-		margin-top: 24px;
+		margin-top: 20px;
 		color: var(--color-text-secondary);
 		font-family: var(--font-sans);
 		font-size: 0.75rem;
 		letter-spacing: 0.04em;
 	}
 
+	.hero-screens {
+		width: 100%;
+		max-width: 1100px;
+		margin-top: 40px;
+	}
+
 	@media (min-width: 960px) {
 		.hero {
-			grid-template-columns: 1.2fr 0.8fr;
-			align-items: end;
-			gap: 76px;
-			padding-block: 120px 76px;
+			padding-block: 96px 120px;
+		}
+
+		.hero-screens {
+			margin-top: 56px;
+		}
+
+		.hero-summary {
+			font-size: 1.25rem;
 		}
 	}
 </style>

@@ -1,32 +1,63 @@
 ---
-import { Image } from 'astro:assets';
-import emberrGhost from '../assets/emberr-ghost.png';
 import ButtonLink from './ButtonLink.astro';
+import EmberrCat from './EmberrCat.astro';
 import { outlineIconMarkup } from './icons';
 import { siteLinks } from '../siteLinks';
+
+interface NavigationLink {
+	label: string;
+	href: string;
+}
+
+const navigationLinks: NavigationLink[] = [
+	{ label: 'Features', href: '/#features' },
+	{ label: "What's New", href: '/whats-new' },
+	{ label: 'Privacy', href: '/#privacy' },
+	{ label: 'Security', href: '/security' },
+	{ label: 'FAQ', href: '/#faq' },
+	{ label: 'GitHub', href: siteLinks.github }
+];
 ---
 
 <header class="site-header">
-	<div class="page-width header-bar">
+	<div class="header-bar">
 		<a class="brand" href="/">
-			<Image src={emberrGhost} alt="" width={30} height={29} loading="eager" />
+			<EmberrCat size={30} />
 			<span class="brand-name">Emberr</span>
 		</a>
+		<span class="header-divider" aria-hidden="true"></span>
 		<div class="header-end">
 			<nav class="site-nav" aria-label="Main">
-				<a class="nav-link" href="/#features">Features</a>
-				<a class="nav-link" href="/#privacy">Privacy</a>
-				<a class="nav-link" href="/#faq">FAQ</a>
-				<a class="nav-link" href={siteLinks.github}>GitHub</a>
+				{navigationLinks.map((link) => <a class="nav-link" href={link.href}>{link.label}</a>)}
 			</nav>
+			<span class="nav-divider" aria-hidden="true"></span>
 			<button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
 				<svg class="theme-toggle-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('moon')} />
 				<svg class="theme-toggle-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('sun')} />
 			</button>
-			<ButtonLink href="/#download" size="small">Download</ButtonLink>
+			<span class="header-download">
+				<ButtonLink href="/#download" size="small">Download</ButtonLink>
+			</span>
+			<button
+				class="menu-toggle"
+				type="button"
+				aria-label="Menu"
+				aria-expanded="false"
+				aria-controls="site-menu"
+				data-menu-toggle
+			>
+				<svg class="menu-toggle-open" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('menu')} />
+				<svg class="menu-toggle-close" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('close')} />
+			</button>
 		</div>
 	</div>
+	<nav id="site-menu" class="site-menu" aria-label="Main" hidden data-site-menu>
+		{navigationLinks.map((link) => <a class="site-menu-link" href={link.href}>{link.label}</a>)}
+	</nav>
 </header>
+<div class="floating-download">
+	<ButtonLink href="/#download">Download</ButtonLink>
+</div>
 
 <script>
 	import { browserBarColorByTheme, themeStorageKey, type Theme } from '../theme';
@@ -47,6 +78,32 @@ import { siteLinks } from '../siteLinks';
 		} catch {}
 	}
 
+	const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+	const siteMenu = document.querySelector<HTMLElement>('[data-site-menu]');
+
+	function setMenuOpen(isOpen: boolean) {
+		if (!menuToggle || !siteMenu) return;
+		siteMenu.hidden = !isOpen;
+		menuToggle.setAttribute('aria-expanded', String(isOpen));
+	}
+
+	if (menuToggle && siteMenu) {
+		menuToggle.addEventListener('click', () => setMenuOpen(siteMenu.hidden));
+		siteMenu.addEventListener('click', (click) => {
+			if ((click.target as HTMLElement).closest('a')) setMenuOpen(false);
+		});
+		document.addEventListener('keydown', (keyPress) => {
+			if (keyPress.key === 'Escape' && !siteMenu.hidden) {
+				setMenuOpen(false);
+				menuToggle.focus();
+			}
+		});
+		document.addEventListener('click', (click) => {
+			const target = click.target as Node;
+			if (!siteMenu.hidden && !siteMenu.contains(target) && !menuToggle.contains(target)) setMenuOpen(false);
+		});
+	}
+
 	const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 	if (themeToggle) {
 		updateTogglePressedState(themeToggle);
@@ -62,59 +119,33 @@ import { siteLinks } from '../siteLinks';
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		border-bottom: 1px solid var(--color-border);
-		background-color: var(--color-header-background);
-		-webkit-backdrop-filter: blur(20px) saturate(1.6);
-		backdrop-filter: blur(20px) saturate(1.6);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 20px var(--page-gutter) 0;
+		pointer-events: none;
 	}
 
 	.header-bar {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		height: var(--header-height);
+		gap: 16px;
+		max-width: 100%;
+		height: 52px;
+		padding: 0 6px 0 14px;
+		border-radius: 14px;
+		background-color: var(--color-header-background);
+		-webkit-backdrop-filter: blur(20px) saturate(1.6);
+		backdrop-filter: blur(20px) saturate(1.6);
+		box-shadow: var(--shadow-raised);
+		pointer-events: auto;
 	}
 
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 10px;
+		gap: 8px;
 		text-decoration: none;
-	}
-
-	.brand :global(img) {
-		filter: invert(1);
-		animation: ghost-float 4s ease-in-out infinite;
-	}
-
-	@keyframes ghost-float {
-		0%,
-		100% {
-			transform: translateY(0) rotate(0deg);
-		}
-
-		25% {
-			transform: translateY(-2px) rotate(-3deg);
-		}
-
-		50% {
-			transform: translateY(-3px) rotate(0deg);
-		}
-
-		75% {
-			transform: translateY(-2px) rotate(3deg);
-		}
-	}
-
-	:global(:root[data-theme='dark']) .brand :global(img) {
-		filter: none;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.brand :global(img) {
-			animation: none;
-		}
 	}
 
 	.theme-toggle {
@@ -132,7 +163,7 @@ import { siteLinks } from '../siteLinks';
 	}
 
 	.theme-toggle:hover {
-		background-color: var(--color-card);
+		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 	}
 
 	.theme-toggle svg {
@@ -150,17 +181,24 @@ import { siteLinks } from '../siteLinks';
 	}
 
 	.brand-name {
-		font-family: var(--font-sans);
-		font-size: 0.8125rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-family: var(--font-serif);
+		font-size: 1.375rem;
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+
+	.header-divider {
+		flex-shrink: 0;
+		width: 1px;
+		height: 24px;
+		margin: 0 -8px 0 2px;
+		background-color: color-mix(in srgb, var(--color-text) 30%, transparent);
 	}
 
 	.header-end {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 4px;
 	}
 
 	.site-nav {
@@ -168,7 +206,7 @@ import { siteLinks } from '../siteLinks';
 	}
 
 	.nav-link {
-		padding: 8px 12px;
+		padding: 6px 10px;
 		color: var(--color-text-secondary);
 		font-family: var(--font-sans);
 		font-size: 0.9375rem;
@@ -183,11 +221,116 @@ import { siteLinks } from '../siteLinks';
 		text-underline-offset: 5px;
 	}
 
+	.menu-toggle {
+		display: inline-grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		padding: 0;
+		border: none;
+		border-radius: 8px;
+		background-color: transparent;
+		color: var(--color-text);
+		cursor: pointer;
+		transition: background-color 200ms ease;
+	}
+
+	.menu-toggle:hover {
+		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+	}
+
+	.menu-toggle svg {
+		width: 22px;
+		height: 22px;
+	}
+
+	.menu-toggle-close,
+	.menu-toggle[aria-expanded='true'] .menu-toggle-open {
+		display: none;
+	}
+
+	.menu-toggle[aria-expanded='true'] .menu-toggle-close {
+		display: block;
+	}
+
+	.site-menu {
+		position: absolute;
+		top: calc(100% + 8px);
+		left: 50%;
+		display: flex;
+		flex-direction: column;
+		width: min(320px, calc(100% - 2 * var(--page-gutter)));
+		padding: 8px;
+		transform: translateX(-50%);
+		border-radius: 14px;
+		background-color: var(--color-header-background);
+		-webkit-backdrop-filter: blur(20px) saturate(1.6);
+		backdrop-filter: blur(20px) saturate(1.6);
+		box-shadow: var(--shadow-raised);
+		pointer-events: auto;
+	}
+
+	.site-menu[hidden] {
+		display: none;
+	}
+
+	.site-menu-link {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 12px;
+		border-radius: 10px;
+		color: var(--color-text);
+		font-family: var(--font-sans);
+		font-size: 1rem;
+		text-decoration: none;
+	}
+
+	.site-menu-link:hover {
+		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+	}
+
+	.header-download {
+		display: none;
+	}
+
+	.nav-divider {
+		display: none;
+		flex-shrink: 0;
+		width: 1px;
+		height: 24px;
+		margin-inline: 4px;
+		background-color: color-mix(in srgb, var(--color-text) 30%, transparent);
+	}
+
+	.floating-download {
+		position: fixed;
+		bottom: calc(20px + env(safe-area-inset-bottom));
+		left: 50%;
+		z-index: 50;
+		border-radius: 8px;
+		box-shadow: var(--shadow-raised);
+		transform: translateX(-50%);
+	}
+
 	@media (min-width: 768px) {
 		.site-nav {
 			display: flex;
 			align-items: center;
-			margin-right: 8px;
+		}
+
+		.header-download {
+			display: contents;
+		}
+
+		.nav-divider {
+			display: block;
+		}
+
+		.menu-toggle,
+		.site-menu,
+		.floating-download {
+			display: none;
 		}
 	}
 </style>

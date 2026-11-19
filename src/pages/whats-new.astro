@@ -1,0 +1,45 @@
+---
+import ReleaseNavigation from '../components/ReleaseNavigation.astro';
+import { Content as ReleaseNotes } from '../documents/whats-new.md';
+import DocumentPage from '../layouts/DocumentPage.astro';
+
+const pageTitle = "What's New · Emberr";
+const pageDescription =
+	'Release notes for every Emberr version: new features, improvements and fixes in the private notes, calendar and reminders app.';
+---
+
+<DocumentPage title={pageTitle} description={pageDescription}>
+	<ReleaseNavigation slot="aside" />
+	<div class="release-notes">
+		<ReleaseNotes />
+	</div>
+</DocumentPage>
+
+<style>
+	:global(.document) .release-notes :global(h2) {
+		margin-top: 56px;
+		padding-top: 48px;
+		border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
+		font-size: 2rem;
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	:global(.document) .release-notes :global(h2 + p) {
+		margin-top: 6px;
+	}
+
+	:global(.document) .release-notes :global(h3) {
+		margin-top: 28px;
+		color: var(--color-text-secondary);
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	:global(.document) .release-notes :global(h3 + ul) {
+		margin-top: 10px;
+	}
+</style>

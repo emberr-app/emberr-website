@@ -35,13 +35,13 @@ const privacyPromises: PrivacyPromise[] = [
 ---
 
 <section id="privacy" class="page-width privacy" aria-labelledby="privacy-title">
-	<div class="privacy-panel">
-		<div class="privacy-intro">
+	<div class="privacy-panel tint-red">
+		<div class="section-intro section-intro-centered">
 			<h2 id="privacy-title" class="section-heading">
 				<span class="heading-strong">Your notes stay yours.</span>
 				<span class="heading-soft">No account, no tracking.</span>
 			</h2>
-			<p class="privacy-summary">Emberr works fully offline. This is the short version of the privacy policy.</p>
+			<p class="section-summary">Emberr works fully offline. This is the short version of the privacy policy.</p>
 			<TextLink href="/privacy">Read the full privacy policy</TextLink>
 		</div>
 		<ul class="privacy-list">
@@ -63,21 +63,19 @@ const privacyPromises: PrivacyPromise[] = [
 	}
 
 	.privacy-panel {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 32px;
-		padding: 32px 20px;
+		padding: 48px 20px;
 		border-radius: 24px;
-		background-color: var(--color-card);
+		background-color: var(--card-tint, var(--color-card));
+		box-shadow: var(--shadow-card);
 	}
 
-	.privacy-summary {
-		margin: 20px 0 8px;
-		color: var(--color-text-secondary);
+	.privacy-panel .section-intro {
+		gap: 16px;
 	}
 
 	.privacy-list {
-		margin: 0;
+		max-width: 42rem;
+		margin: 48px auto 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -87,7 +85,7 @@ const privacyPromises: PrivacyPromise[] = [
 		align-items: flex-start;
 		gap: 16px;
 		padding-block: 16px;
-		border-bottom: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
 	}
 
 	.privacy-item:first-child {
@@ -105,9 +103,11 @@ const privacyPromises: PrivacyPromise[] = [
 		}
 
 		.privacy-panel {
-			grid-template-columns: 0.9fr 1.1fr;
-			gap: 76px;
-			padding: 64px;
+			padding: 96px 64px;
+		}
+
+		.privacy-list {
+			margin-top: 64px;
 		}
 	}
 </style>

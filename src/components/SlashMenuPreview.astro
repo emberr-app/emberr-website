@@ -1,0 +1,430 @@
+---
+import '../styles/app-preview.css';
+import { appScreenIcons, type AppScreenIconName } from './appScreenIcons';
+
+interface SlashMenuItem {
+	label: string;
+	icon?: AppScreenIconName;
+	iconSize?: number;
+	headingLabel?: string;
+}
+
+interface SlashMenuSection {
+	title: string;
+	items: SlashMenuItem[];
+}
+
+const slashMenuSections: SlashMenuSection[] = [
+	{
+		title: 'Basic Blocks',
+		items: [
+			{ label: 'Text', icon: 'textBlock', iconSize: 18 },
+			{ label: 'Heading 1', headingLabel: 'H1' },
+			{ label: 'Heading 2', headingLabel: 'H2' },
+			{ label: 'Heading 3', headingLabel: 'H3' },
+			{ label: 'Heading 4', headingLabel: 'H4' },
+			{ label: 'To-do List', icon: 'tasks' },
+			{ label: 'Bulleted List', icon: 'bulletedList', iconSize: 15 },
+			{ label: 'Numbered List', icon: 'numberedList', iconSize: 14 },
+			{ label: 'Toggle List', icon: 'toggleList' },
+			{ label: 'Quote', icon: 'quoteBlock', iconSize: 14 },
+			{ label: 'Callout', icon: 'calloutBlock' },
+			{ label: 'Code Block', icon: 'codeBlock' }
+		]
+	},
+	{
+		title: 'Media & Links',
+		items: [
+			{ label: 'Link to Note', icon: 'linkNote' },
+			{ label: 'Link to Canvas', icon: 'canvas' },
+			{ label: 'Link to Database', icon: 'databaseBlock' }
+		]
+	},
+	{
+		title: 'Advanced Blocks',
+		items: [
+			{ label: 'Simple Table', icon: 'tableBlock' },
+			{ label: 'Database', icon: 'databaseBlock' }
+		]
+	}
+];
+
+const shoppingTableRows = [
+	['Item', 'Price'],
+	['Monitor arm', '$89'],
+	['Desk lamp', '$45']
+];
+
+const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
+---
+
+<div
+	class="slash-preview"
+	role="img"
+	aria-label="Adding blocks to an Emberr note on desktop: typing a slash opens the block menu, and a few letters narrow it down to a to-do, a table, a callout, a quote or a toggle."
+>
+	<div class="slash-window app-theme app-desktop" aria-hidden="true" data-slash-preview>
+		<div class="slash-note" data-slash-note>
+			<p class="note-title">Home office</p>
+			<div class="note-blocks">
+				<p class="block body-text">Small upgrades before the new job starts in March.</p>
+				<div class="block list-row inserted-block" data-inserted-block>
+					<span class="list-marker"><span class="checkbox"></span></span>
+					<span>Order the desk lamp</span>
+				</div>
+				<div class="route-table inserted-block" data-inserted-block>
+					{
+						shoppingTableRows.map((row, rowIndex) =>
+							[
+								...row.map((cell, columnIndex) => (
+									<span
+										class:list={[
+											'table-cell',
+											{ 'table-cell-first-row': rowIndex === 0, 'table-cell-first-column': columnIndex === 0 }
+										]}
+									>
+										{cell}
+									</span>
+								)),
+								<span class="table-gutter">
+									{rowIndex === 0 && <svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} />}
+								</span>
+							]
+						)
+					}
+				</div>
+				<div class="callout callout-note inserted-block" data-inserted-block>
+					<div class="callout-header">
+						<span class="list-marker callout-icon"><svg viewBox="0 0 24 24" set:html={appScreenIcons.noteCallout} /></span>
+						<span>Note</span>
+					</div>
+					<p class="callout-body">Measure the desk before ordering the monitor arm.</p>
+				</div>
+				<div class="block quote inserted-block" data-inserted-block>
+					<p class="quote-text">A clear desk is a clear mind.</p>
+				</div>
+				<div class="block list-row inserted-block" data-inserted-block>
+					<span class="list-marker toggle-marker">
+						<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronRight} />
+					</span>
+					<span>Cable management ideas</span>
+				</div>
+				<p class="block body-text typing-line" data-typing-line>
+					<span data-typed-text>/</span><span class="typing-caret"></span>
+				</p>
+			</div>
+			<div class="slash-menu slash-menu-open" data-slash-menu>
+				{
+					slashMenuSections.map((section) => (
+						<div class="slash-section" data-slash-section>
+							<p class="slash-section-title">{section.title}</p>
+							{section.items.map((item) => (
+								<div class="slash-row" data-slash-row data-label={item.label.toLowerCase()}>
+									<span class="slash-icon">
+										{item.headingLabel ? (
+											<span class="slash-heading-label">{item.headingLabel}</span>
+										) : (
+											<svg
+												viewBox="0 0 24 24"
+												style={`--icon-size: ${item.iconSize ?? 16}`}
+												set:html={appScreenIcons[item.icon ?? 'textBlock']}
+											/>
+										)}
+									</span>
+									<span class="slash-label">{item.label}</span>
+								</div>
+							))}
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	const typingDelayInMilliseconds = 180;
+	const pauseAfterSlashInMilliseconds = 1100;
+	const pauseAfterQueryInMilliseconds = 1300;
+	const pauseAfterBlockInMilliseconds = 1400;
+	const pauseBeforeRestartInMilliseconds = 2400;
+	const pauseAfterResetInMilliseconds = 900;
+	const slashQueriesInBlockOrder = ['to', 'table', 'call', 'quo', 'tog'];
+	const windowWidthInDp = 820;
+	const menuGapToLineInDp = 4;
+	const menuGapToWindowEdgeInDp = 8;
+
+	function startSlashPreview(preview: HTMLElement, shouldAnimate: boolean) {
+		const note = preview.querySelector<HTMLElement>('[data-slash-note]');
+		const typingLine = preview.querySelector<HTMLElement>('[data-typing-line]');
+		const typedText = preview.querySelector<HTMLElement>('[data-typed-text]');
+		const menu = preview.querySelector<HTMLElement>('[data-slash-menu]');
+		const insertedBlocks = Array.from(preview.querySelectorAll<HTMLElement>('[data-inserted-block]'));
+		const menuSections = Array.from(preview.querySelectorAll<HTMLElement>('[data-slash-section]'));
+		if (!note || !typingLine || !typedText || !menu) return;
+
+		let isOnScreen = false;
+		let resumeWhenOnScreen: (() => void) | null = null;
+
+		new IntersectionObserver((entries) => {
+			isOnScreen = entries.some((entry) => entry.isIntersecting);
+			if (isOnScreen && resumeWhenOnScreen) {
+				resumeWhenOnScreen();
+				resumeWhenOnScreen = null;
+			}
+		}).observe(preview);
+
+		async function wait(milliseconds: number) {
+			await new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+			if (!isOnScreen) await new Promise<void>((resolve) => (resumeWhenOnScreen = resolve));
+		}
+
+		function showMenuFor(query: string) {
+			let firstVisibleRowFound = false;
+			menuSections.forEach((section) => {
+				let sectionHasVisibleRow = false;
+				section.querySelectorAll<HTMLElement>('[data-slash-row]').forEach((row) => {
+					const matches = (row.dataset.label ?? '').includes(query);
+					row.hidden = !matches;
+					row.classList.toggle('slash-row-selected', matches && !firstVisibleRowFound);
+					if (matches) {
+						firstVisibleRowFound = true;
+						sectionHasVisibleRow = true;
+					}
+				});
+				section.hidden = !sectionHasVisibleRow;
+			});
+			placeMenuNextToTypingLine();
+			menu.classList.add('slash-menu-open');
+		}
+
+		function placeMenuNextToTypingLine() {
+			const pixelsPerDp = preview.clientWidth / windowWidthInDp;
+			const gapToLine = menuGapToLineInDp * pixelsPerDp;
+			const gapToWindowEdge = menuGapToWindowEdgeInDp * pixelsPerDp;
+			const lineTop = typingLine.offsetTop;
+			const lineBottom = lineTop + typingLine.offsetHeight;
+			menu.style.maxHeight = '';
+			const fullMenuHeight = menu.offsetHeight;
+			const spaceBelow = preview.clientHeight - lineBottom - gapToLine - gapToWindowEdge;
+			const spaceAbove = lineTop - gapToLine - gapToWindowEdge;
+			const opensBelow = fullMenuHeight <= spaceBelow || spaceBelow >= spaceAbove;
+			const shownMenuHeight = Math.min(fullMenuHeight, opensBelow ? spaceBelow : spaceAbove);
+			menu.style.maxHeight = `${shownMenuHeight}px`;
+			menu.style.top = `${opensBelow ? lineBottom + gapToLine : lineTop - gapToLine - shownMenuHeight}px`;
+			menu.style.left = `${typedText.offsetLeft}px`;
+			menu.style.transformOrigin = opensBelow ? 'top left' : 'bottom left';
+		}
+
+		function hideMenu() {
+			menu.classList.remove('slash-menu-open');
+		}
+
+		function resetNote() {
+			insertedBlocks.forEach((block) => block.classList.add('inserted-block-hidden'));
+			typedText.textContent = '';
+			hideMenu();
+		}
+
+		async function typeQuery(query: string) {
+			for (const character of query) {
+				typedText.textContent += character;
+				showMenuFor(typedText.textContent.slice(1));
+				await wait(typingDelayInMilliseconds);
+			}
+		}
+
+		async function playForever() {
+			while (true) {
+				resetNote();
+				await wait(pauseAfterResetInMilliseconds);
+				for (const [blockIndex, query] of slashQueriesInBlockOrder.entries()) {
+					typedText.textContent = '/';
+					showMenuFor('');
+					await wait(pauseAfterSlashInMilliseconds);
+					await typeQuery(query);
+					await wait(pauseAfterQueryInMilliseconds);
+					hideMenu();
+					typedText.textContent = '';
+					insertedBlocks[blockIndex]?.classList.remove('inserted-block-hidden');
+					await wait(pauseAfterBlockInMilliseconds);
+				}
+				await wait(pauseBeforeRestartInMilliseconds);
+			}
+		}
+
+		if (shouldAnimate) {
+			playForever();
+		} else {
+			showMenuFor('');
+		}
+	}
+
+	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	document
+		.querySelectorAll<HTMLElement>('[data-slash-preview]')
+		.forEach((preview) => startSlashPreview(preview, !prefersReducedMotion));
+</script>
+
+<style>
+	.slash-preview {
+		container-type: inline-size;
+		width: 100%;
+	}
+
+	.slash-window {
+		--dp: calc(100cqw / 820);
+		width: 100%;
+		aspect-ratio: 820 / 540;
+		overflow: hidden;
+		border-radius: calc(12 * var(--dp));
+		box-shadow: var(--shadow-card);
+		user-select: none;
+	}
+
+	.slash-note {
+		position: relative;
+		padding: calc(8 * var(--dp)) 0;
+	}
+
+	.slash-note .callout-note {
+		background-color: var(--app-surface);
+	}
+
+	.slash-note .callout-note .callout-header {
+		color: #9e9e9e;
+	}
+
+	.slash-note .route-table {
+		grid-template-columns: repeat(2, calc(140 * var(--dp))) calc(44 * var(--dp));
+	}
+
+	.inserted-block {
+		animation: block-appear 200ms ease-out both;
+	}
+
+	.slash-note .inserted-block-hidden {
+		display: none;
+	}
+
+	@keyframes block-appear {
+		from {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+
+	.typing-line {
+		display: flex;
+		align-items: center;
+		min-height: calc(32 * var(--dp));
+	}
+
+	.typing-caret {
+		width: calc(1.5 * var(--dp));
+		height: calc(22 * var(--dp));
+		margin-left: calc(1 * var(--dp));
+		background-color: var(--app-on-background);
+		animation: caret-blink 1s step-end infinite;
+	}
+
+	@keyframes caret-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.slash-menu {
+		position: absolute;
+		top: calc(147 * var(--dp));
+		left: calc(36 * var(--dp));
+		width: calc(290 * var(--dp));
+		max-height: calc(336 * var(--dp));
+		padding: calc(12 * var(--dp)) calc(6 * var(--dp));
+		overflow: hidden;
+		border-radius: calc(18 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-surface) 82%, transparent);
+		-webkit-backdrop-filter: blur(calc(40 * var(--dp)));
+		backdrop-filter: blur(calc(40 * var(--dp)));
+		opacity: 0;
+		transform: scale(0.96);
+		transition:
+			opacity 120ms ease-out,
+			transform 120ms ease-out;
+	}
+
+	.slash-menu-open {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	.slash-section + .slash-section {
+		margin-top: calc(12 * var(--dp));
+	}
+
+	.slash-section-title {
+		padding: calc(6 * var(--dp)) calc(20 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 50%, transparent);
+		font-size: calc(14 * var(--dp));
+		font-weight: 600;
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.slash-row {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--dp));
+		margin: calc(2 * var(--dp)) calc(8 * var(--dp));
+		padding: calc(7 * var(--dp)) calc(12 * var(--dp));
+		border-radius: calc(10 * var(--dp));
+		color: var(--app-on-surface);
+	}
+
+	.slash-row[hidden],
+	.slash-section[hidden] {
+		display: none;
+	}
+
+	.slash-row-selected {
+		background-color: color-mix(in srgb, var(--app-on-surface) 8%, transparent);
+	}
+
+	.slash-icon {
+		display: grid;
+		flex: 0 0 calc(18 * var(--dp));
+		place-items: center;
+		height: calc(18 * var(--dp));
+	}
+
+	.slash-icon svg {
+		width: calc(var(--icon-size) * calc(1 * var(--dp)));
+		height: calc(var(--icon-size) * calc(1 * var(--dp)));
+	}
+
+	.slash-heading-label {
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.slash-label {
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.inserted-block,
+		.typing-caret {
+			animation: none;
+		}
+
+		.slash-menu {
+			transition: none;
+		}
+	}
+</style>

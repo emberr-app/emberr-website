@@ -9,26 +9,39 @@ import Faq from '../components/Faq.astro';
 import FeatureTiles from '../components/FeatureTiles.astro';
 import Hero from '../components/Hero.astro';
 import Privacy from '../components/Privacy.astro';
-import ProductShowcase from '../components/ProductShowcase.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Layout from '../layouts/Layout.astro';
+import { faqQuestions } from '../faqQuestions';
 import { siteLinks } from '../siteLinks';
 
-const pageTitle = 'Emberr: Private Workspace';
+const appName = 'Emberr: Private Workspace';
+const pageTitle = 'Emberr: Private Workspace · Offline notes, tasks and calendar';
 const pageDescription =
-	'Emberr is a free, open-source, offline-first notes, calendar and reminder app for Android, Linux and Windows. Your data stays on your device.';
+	'A free, open-source notes app with tasks, a calendar and reminders. Works offline, needs no account and keeps your notes on your device. Android, Linux, Windows.';
 
 const softwareApplicationData = {
 	'@context': 'https://schema.org',
 	'@type': 'SoftwareApplication',
 	name: 'Emberr',
-	alternateName: pageTitle,
+	alternateName: appName,
 	description: pageDescription,
 	url: new URL('/', Astro.site).href,
 	applicationCategory: 'ProductivityApplication',
+	applicationSubCategory: 'Note-taking',
 	operatingSystem: 'Android, Linux, Windows',
 	isAccessibleForFree: true,
+	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+	featureList: [
+		'Block editor with more than 20 block types, including to-do lists, tables, databases, canvases, code and voice notes',
+		'Daily notes and a calendar with reminders, categories, and all-day and repeating events',
+		'Works fully offline with no account',
+		'Sync over your own network or your own WebDAV server, encrypted on your device',
+		'Import Markdown and Obsidian notes, .ics calendars and .vcf contacts',
+		'Export notes to Markdown or PDF, or everything as a Markdown vault or backup',
+		'13 color themes and 18 languages',
+		'Optional AI chat with a local model or your own API key'
+	],
 	license: 'https://www.gnu.org/licenses/agpl-3.0.html',
 	image: new URL(emberrIcon.src, Astro.site).href,
 	screenshot: new URL(screenshots.src, Astro.site).href,
@@ -40,17 +53,27 @@ const softwareApplicationData = {
 	},
 	sameAs: [siteLinks.github, siteLinks.x, siteLinks.reddit]
 };
+
+const frequentlyAskedQuestionsData = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: faqQuestions.map((item) => ({
+		'@type': 'Question',
+		name: item.question,
+		acceptedAnswer: { '@type': 'Answer', text: item.answer }
+	}))
+};
 ---
 
 <Layout title={pageTitle} description={pageDescription}>
 	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(softwareApplicationData)} />
+	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(frequentlyAskedQuestionsData)} />
 	<SiteHeader />
 	<main>
 		<Hero />
-		<ProductShowcase />
 		<AppFacts />
-		<BlockGallery />
 		<FeatureTiles />
+		<BlockGallery />
 		<Privacy />
 		<Faq />
 		<Downloads />
