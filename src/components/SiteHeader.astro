@@ -2,6 +2,7 @@
 import ButtonLink from './ButtonLink.astro';
 import EmberrCat from './EmberrCat.astro';
 import { outlineIconMarkup } from './icons';
+import SlashJumpMenu from './SlashJumpMenu.astro';
 import { siteLinks } from '../siteLinks';
 
 interface NavigationLink {
@@ -58,6 +59,7 @@ const navigationLinks: NavigationLink[] = [
 <div class="floating-download">
 	<ButtonLink href="/#download">Download</ButtonLink>
 </div>
+<SlashJumpMenu />
 
 <script>
 	import { browserBarColorByTheme, themeStorageKey, type Theme } from '../theme';
