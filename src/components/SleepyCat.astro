@@ -1,0 +1,217 @@
+---
+interface Props {
+	size: number;
+	alwaysAwake?: boolean;
+}
+
+const { size, alwaysAwake = false } = Astro.props;
+---
+
+<span class:list={['sleepy-cat', { 'sleepy-cat-asleep': !alwaysAwake }]} data-sleepy-cat data-always-awake={String(alwaysAwake)} aria-hidden="true">
+	{
+		!alwaysAwake && (
+			<span class="sleepy-cat-snore">
+				<span>z</span>
+				<span>z</span>
+				<span>z</span>
+			</span>
+		)
+	}
+	<svg viewBox="0 0 24 24" width={size} height={size}>
+		<path
+			fill="currentColor"
+			d="M7.68,16.2L5.78,20.38Q5.28,21.48 6.36,20.95L6.82,20.71Q7.68,20.28 8.28,21.02L8.86,21.74Q9.6,22.68 10.54,21.94L11.26,21.36Q12,20.76 12.65,21.48L13.13,22.03Q13.92,22.92 14.66,21.98L15.24,21.26Q15.84,20.52 16.73,20.88L17.62,21.26Q18.72,21.72 18.24,20.62L16.32,16.2Z"
+		/>
+		<path fill="currentColor" d="M5.04,11.4L4.8,3.24Q5.04,1.8 6.48,2.52L11.28,7.08ZM18.96,11.4L19.2,3.24Q18.96,1.8 17.52,2.52L12.72,7.08Z" />
+		<path
+			fill="currentColor"
+			d="M4.08,12.36C4.08,8.52 7.2,6.6 12,6.6C16.8,6.6 19.92,8.52 19.92,12.36C19.92,15.72 16.8,17.64 12,17.64C7.2,17.64 4.08,15.72 4.08,12.36Z"
+		/>
+		<ellipse class="sleepy-cat-eye" cx="9.12" cy="12.6" rx="1.92" ry="2.4" />
+		<ellipse class="sleepy-cat-eye" cx="14.88" cy="12.6" rx="1.92" ry="2.4" />
+		<circle class="sleepy-cat-pupil" cx="9.12" cy="12.6" r="0.95" data-pupil-center-x="9.12" data-pupil-center-y="12.6" />
+		<circle class="sleepy-cat-pupil" cx="14.88" cy="12.6" r="0.95" data-pupil-center-x="14.88" data-pupil-center-y="12.6" />
+		<path class="sleepy-cat-closed-eye" d="M7.7,12.7 Q9.12,13.9 10.54,12.7" />
+		<path class="sleepy-cat-closed-eye" d="M13.46,12.7 Q14.88,13.9 16.3,12.7" />
+	</svg>
+</span>
+
+<script>
+	const wakeUpDistanceInPixels = 220;
+	const fallAsleepDistanceInPixels = 480;
+	const pupilReachX = 0.75;
+	const pupilReachY = 1.1;
+
+	interface Cat {
+		element: HTMLElement;
+		svg: SVGSVGElement;
+		pupils: SVGCircleElement[];
+		alwaysAwake: boolean;
+	}
+
+	function isAwake(cat: Cat): boolean {
+		return !cat.element.classList.contains('sleepy-cat-asleep');
+	}
+
+	function centerPupils(cat: Cat) {
+		cat.pupils.forEach((pupil) => {
+			pupil.setAttribute('cx', pupil.dataset.pupilCenterX ?? '');
+			pupil.setAttribute('cy', pupil.dataset.pupilCenterY ?? '');
+		});
+	}
+
+	function setAwake(cat: Cat, awake: boolean) {
+		if (cat.alwaysAwake || isAwake(cat) === awake) return;
+		cat.element.classList.toggle('sleepy-cat-asleep', !awake);
+		if (!awake) centerPupils(cat);
+	}
+
+	function lookAt(cat: Cat, pointerX: number, pointerY: number) {
+		const box = cat.svg.getBoundingClientRect();
+		const pixelsPerUnit = box.width / 24;
+		cat.pupils.forEach((pupil) => {
+			const centerX = Number(pupil.dataset.pupilCenterX);
+			const centerY = Number(pupil.dataset.pupilCenterY);
+			const deltaX = pointerX - (box.left + centerX * pixelsPerUnit);
+			const deltaY = pointerY - (box.top + centerY * pixelsPerUnit);
+			const distance = Math.hypot(deltaX, deltaY) || 1;
+			const reach = Math.min(1, distance / 120);
+			pupil.setAttribute('cx', (centerX + (deltaX / distance) * pupilReachX * reach).toFixed(2));
+			pupil.setAttribute('cy', (centerY + (deltaY / distance) * pupilReachY * reach).toFixed(2));
+		});
+	}
+
+	function reactToPointer(cat: Cat, pointerX: number, pointerY: number) {
+		const box = cat.svg.getBoundingClientRect();
+		const distance = Math.hypot(pointerX - (box.left + box.width / 2), pointerY - (box.top + box.height / 2));
+		if (distance < wakeUpDistanceInPixels) setAwake(cat, true);
+		if (distance > fallAsleepDistanceInPixels) setAwake(cat, false);
+		if (isAwake(cat)) lookAt(cat, pointerX, pointerY);
+	}
+
+	const cats: Cat[] = Array.from(document.querySelectorAll<HTMLElement>('[data-sleepy-cat]')).flatMap((element) => {
+		const svg = element.querySelector('svg');
+		if (!svg) return [];
+		return [
+			{
+				element,
+				svg,
+				pupils: Array.from(svg.querySelectorAll<SVGCircleElement>('.sleepy-cat-pupil')),
+				alwaysAwake: element.dataset.alwaysAwake === 'true'
+			}
+		];
+	});
+
+	let latestPointer: { x: number; y: number } | null = null;
+	let isFrameRequested = false;
+
+	window.addEventListener(
+		'pointermove',
+		(pointerEvent) => {
+			if (pointerEvent.pointerType !== 'mouse') return;
+			latestPointer = { x: pointerEvent.clientX, y: pointerEvent.clientY };
+			if (isFrameRequested) return;
+			isFrameRequested = true;
+			requestAnimationFrame(() => {
+				isFrameRequested = false;
+				if (latestPointer) cats.forEach((cat) => reactToPointer(cat, latestPointer!.x, latestPointer!.y));
+			});
+		},
+		{ passive: true }
+	);
+
+	cats.forEach((cat) => {
+		cat.element.addEventListener('click', () => setAwake(cat, !isAwake(cat)));
+	});
+</script>
+
+<style>
+	.sleepy-cat {
+		--cat-eye-color: var(--color-canvas);
+		position: relative;
+		display: inline-flex;
+		color: var(--color-text);
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.sleepy-cat svg {
+		display: block;
+		overflow: visible;
+	}
+
+	.sleepy-cat-eye {
+		fill: var(--cat-eye-color);
+	}
+
+	.sleepy-cat-pupil {
+		fill: currentColor;
+	}
+
+	.sleepy-cat-closed-eye {
+		fill: none;
+		stroke: var(--cat-eye-color);
+		stroke-width: 0.7;
+		stroke-linecap: round;
+		opacity: 0;
+	}
+
+	.sleepy-cat-eye,
+	.sleepy-cat-pupil,
+	.sleepy-cat-closed-eye,
+	.sleepy-cat-snore {
+		transition: opacity 200ms ease;
+	}
+
+	.sleepy-cat-asleep .sleepy-cat-eye,
+	.sleepy-cat-asleep .sleepy-cat-pupil {
+		opacity: 0;
+	}
+
+	.sleepy-cat-asleep .sleepy-cat-closed-eye {
+		opacity: 1;
+	}
+
+	.sleepy-cat-snore {
+		position: absolute;
+		bottom: 90%;
+		left: 74%;
+		color: var(--color-text-secondary);
+		font-family: var(--font-hand);
+		line-height: 1;
+		opacity: 0;
+	}
+
+	.sleepy-cat-snore span {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+	}
+
+	.sleepy-cat-snore span:nth-child(1) {
+		font-size: 0.75rem;
+	}
+
+	.sleepy-cat-snore span:nth-child(2) {
+		font-size: 0.9375rem;
+		transform: translate(9px, -12px);
+	}
+
+	.sleepy-cat-snore span:nth-child(3) {
+		font-size: 1.125rem;
+		transform: translate(20px, -27px);
+	}
+
+	.sleepy-cat-asleep .sleepy-cat-snore {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.sleepy-cat-eye,
+		.sleepy-cat-pupil,
+		.sleepy-cat-closed-eye,
+		.sleepy-cat-snore {
+			transition: none;
+		}
+	}
+</style>
