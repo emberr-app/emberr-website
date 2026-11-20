@@ -85,6 +85,23 @@ function startCopyButtons(root: ParentNode) {
 	});
 }
 
+function refreshTodoSummary(todoPreview: HTMLElement) {
+	const toggles = Array.from(todoPreview.querySelectorAll<HTMLButtonElement>('[data-todo-toggle]'));
+	const doneCount = toggles.filter((toggle) => toggle.getAttribute('aria-pressed') === 'true').length;
+	const pendingCount = toggles.length - doneCount;
+	const pendingLabel = todoPreview.querySelector<HTMLElement>('[data-todo-pending-count]');
+	const doneLabel = todoPreview.querySelector<HTMLElement>('[data-todo-done-count]');
+	if (pendingLabel) pendingLabel.textContent = `${pendingCount} Pending`;
+	if (doneLabel) doneLabel.textContent = `${doneCount} Done`;
+
+	const hint = todoPreview.closest('[data-block-item]')?.querySelector<HTMLElement>('[data-block-hint]');
+	if (!hint?.dataset.doneHint) return;
+	hint.dataset.originalHint ??= hint.textContent ?? '';
+	const isAllDone = pendingCount === 0;
+	hint.textContent = isAllDone ? hint.dataset.doneHint : hint.dataset.originalHint;
+	hint.classList.toggle('block-hint-handwritten', isAllDone);
+}
+
 function startTodoPreviews(root: ParentNode) {
 	root.querySelectorAll<HTMLButtonElement>('[data-todo-toggle]').forEach((button) => {
 		button.addEventListener('click', () => {
@@ -92,6 +109,23 @@ function startTodoPreviews(root: ParentNode) {
 			button.setAttribute('aria-pressed', String(isChecked));
 			button.querySelector('.checkbox')?.classList.toggle('checkbox-checked', isChecked);
 			button.closest('[data-todo-row]')?.classList.toggle('checked-row', isChecked);
+			const todoPreview = button.closest<HTMLElement>('[data-todo-preview]');
+			if (todoPreview) refreshTodoSummary(todoPreview);
+		});
+	});
+}
+
+function wordCountText(text: string): string {
+	const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+	return `${wordCount} ${wordCount === 1 ? 'word' : 'words'}`;
+}
+
+function startWordCountPreviews(root: ParentNode) {
+	root.querySelectorAll<HTMLElement>('[data-word-count-source]').forEach((source) => {
+		const counter = source.parentElement?.querySelector<HTMLElement>('[data-word-count]');
+		if (!counter) return;
+		source.addEventListener('input', () => {
+			counter.textContent = wordCountText(source.innerText);
 		});
 	});
 }
@@ -516,6 +550,7 @@ function startDatabasePreviews(root: ParentNode) {
 export function startBlockPreviews(root: ParentNode = document) {
 	startCopyButtons(root);
 	startTodoPreviews(root);
+	startWordCountPreviews(root);
 	startTogglePreviews(root);
 	startTablePreviews(root);
 	startCodePreviews(root);
