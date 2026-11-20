@@ -10,6 +10,7 @@ interface DateChip {
 	label: string;
 	weekday?: string;
 	isToday?: boolean;
+	dayOffset: number;
 }
 
 interface OverviewRow {
@@ -36,11 +37,11 @@ interface NavItem {
 }
 
 const dateChips: DateChip[] = [
-	{ weekday: 'Sun', label: '4' },
-	{ label: 'Today', isToday: true },
-	{ weekday: 'Tue', label: '6' },
-	{ weekday: 'Wed', label: '7' },
-	{ weekday: 'Thu', label: '8' }
+	{ weekday: 'Sun', label: '4', dayOffset: -1 },
+	{ label: 'Today', isToday: true, dayOffset: 0 },
+	{ weekday: 'Tue', label: '6', dayOffset: 1 },
+	{ weekday: 'Wed', label: '7', dayOffset: 2 },
+	{ weekday: 'Thu', label: '8', dayOffset: 3 }
 ];
 
 const overviewRows: OverviewRow[] = [
@@ -120,9 +121,9 @@ const mustEatPlaces = ['Ramen in Shinjuku', 'Kaiseki dinner in Kyoto', 'Takoyaki
 				<div class="date-strip">
 					{
 						dateChips.map((chip) => (
-							<span class:list={['date-chip', { 'date-chip-today': chip.isToday }]}>
-								{chip.weekday && <span class="date-weekday">{chip.weekday}</span>}
-								<span>{chip.label}</span>
+							<span class:list={['date-chip', { 'date-chip-today': chip.isToday }]} data-day-offset={chip.dayOffset}>
+								{chip.weekday && <span class="date-weekday" data-day-weekday>{chip.weekday}</span>}
+								<span data-day-number={chip.isToday ? undefined : ''}>{chip.label}</span>
 							</span>
 						))
 					}
@@ -203,9 +204,9 @@ const mustEatPlaces = ['Ramen in Shinjuku', 'Kaiseki dinner in Kyoto', 'Takoyaki
 					<div class="date-strip">
 						{
 							dateChips.slice(0, 4).map((chip) => (
-								<span class:list={['date-chip', { 'date-chip-today': chip.isToday }]}>
-									{chip.weekday && <span class="date-weekday">{chip.weekday}</span>}
-									<span>{chip.label}</span>
+								<span class:list={['date-chip', { 'date-chip-today': chip.isToday }]} data-day-offset={chip.dayOffset}>
+									{chip.weekday && <span class="date-weekday" data-day-weekday>{chip.weekday}</span>}
+									<span data-day-number={chip.isToday ? undefined : ''}>{chip.label}</span>
 								</span>
 							))
 						}
@@ -320,6 +321,23 @@ const mustEatPlaces = ['Ramen in Shinjuku', 'Kaiseki dinner in Kyoto', 'Takoyaki
 		</div>
 	</div>
 </div>
+
+<script>
+	const englishShortWeekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
+
+	function showDatesAroundToday() {
+		const today = new Date();
+		document.querySelectorAll<HTMLElement>('.app-screens [data-day-offset]').forEach((chip) => {
+			const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + Number(chip.dataset.dayOffset));
+			const weekdayLabel = chip.querySelector<HTMLElement>('[data-day-weekday]');
+			const numberLabel = chip.querySelector<HTMLElement>('[data-day-number]');
+			if (weekdayLabel) weekdayLabel.textContent = englishShortWeekday.format(day);
+			if (numberLabel) numberLabel.textContent = String(day.getDate());
+		});
+	}
+
+	showDatesAroundToday();
+</script>
 
 <style>
 	.app-screens {

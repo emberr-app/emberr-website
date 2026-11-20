@@ -133,8 +133,8 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 				<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronLeft} />
 			</span>
 			<div class="calendar-title">
-				<span class="calendar-date">November 19, 2026</span>
-				<span class="calendar-weekday">Thursday</span>
+				<span class="calendar-date" data-calendar-date>November 19, 2026</span>
+				<span class="calendar-weekday" data-calendar-weekday>Thursday</span>
 			</div>
 			<div class="calendar-actions">
 				<span class="view-switcher">
@@ -154,7 +154,7 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 				<span class="gutter-space"></span>
 				{
 					weekDays.map((day) => (
-						<span class:list={['day-label', { 'day-label-sunday': day.isSunday }]}>
+						<span class:list={['day-label', { 'day-label-sunday': day.isSunday }]} data-calendar-day-label data-weekday-letter={day.weekdayLetter}>
 							{day.weekdayLetter} {day.dayNumber}
 						</span>
 					))
@@ -195,12 +195,10 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 									)}
 								</div>
 							))}
-							{day.isToday && (
-								<div class="current-time" style={`--current-time-top: ${currentTimeTopInDp}`}>
-									<span class="current-time-dot" />
-									<span class="current-time-line" />
-								</div>
-							)}
+							<div class="current-time" style={`--current-time-top: ${currentTimeTopInDp}`} hidden={!day.isToday} data-current-time>
+								<span class="current-time-dot" />
+								<span class="current-time-line" />
+							</div>
 						</div>
 					))
 				}
@@ -208,6 +206,34 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 		</div>
 	</div>
 </div>
+
+<script define:vars={{ firstVisibleHour, visibleHourCount, hourHeightInDp }}>
+	function showThisWeek() {
+		const now = new Date();
+		const sundayOfThisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+
+		document.querySelector('[data-calendar-date]').textContent = now.toLocaleDateString('en-US', {
+			month: 'long',
+			day: 'numeric',
+			year: 'numeric'
+		});
+		document.querySelector('[data-calendar-weekday]').textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
+
+		document.querySelectorAll('[data-calendar-day-label]').forEach((label, dayIndex) => {
+			const day = new Date(sundayOfThisWeek.getFullYear(), sundayOfThisWeek.getMonth(), sundayOfThisWeek.getDate() + dayIndex);
+			label.textContent = `${label.dataset.weekdayLetter} ${day.getDate()}`;
+		});
+
+		const hoursNow = now.getHours() + now.getMinutes() / 60;
+		const isInsideVisibleHours = hoursNow >= firstVisibleHour && hoursNow < firstVisibleHour + visibleHourCount;
+		document.querySelectorAll('[data-current-time]').forEach((currentTime, dayIndex) => {
+			currentTime.hidden = !isInsideVisibleHours || dayIndex !== now.getDay();
+			currentTime.style.setProperty('--current-time-top', String((hoursNow - firstVisibleHour) * hourHeightInDp));
+		});
+	}
+
+	showThisWeek();
+</script>
 
 <style>
 	.calendar-preview {
@@ -449,6 +475,10 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 		left: 0;
 		display: flex;
 		align-items: center;
+	}
+
+	.current-time[hidden] {
+		display: none;
 	}
 
 	.current-time-dot {
