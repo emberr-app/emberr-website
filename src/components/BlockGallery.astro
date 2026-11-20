@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import '../styles/app-preview.css';
 import mountFujiCover from '../assets/covers/mount-fuji.jpg';
 import { appScreenIcons } from './appScreenIcons';
+import HandNote from './HandNote.astro';
 import IconTile from './IconTile.astro';
 import type { HighlightColorName, IconName } from './icons';
 import PreviewCheckbox from './PreviewCheckbox.astro';
@@ -31,11 +32,20 @@ interface BlockType {
 	color: HighlightColorName;
 	preview: BlockPreviewKind;
 	previewWidthInDp: number;
+	doneHint?: string;
 }
 
 const blockTypes: BlockType[] = [
 	{ name: 'Text and headings', hint: 'Click to edit', icon: 'text', color: 'blue', preview: 'text', previewWidthInDp: 360 },
-	{ name: 'To-do lists', hint: 'Tick a task', icon: 'checkbox', color: 'green', preview: 'todo', previewWidthInDp: 360 },
+	{
+		name: 'To-do lists',
+		hint: 'Tick a task',
+		icon: 'checkbox',
+		color: 'green',
+		preview: 'todo',
+		previewWidthInDp: 360,
+		doneHint: 'All done. Nice.'
+	},
 	{ name: 'Toggles', hint: 'Fold it away', icon: 'toggle', color: 'purple', preview: 'toggle', previewWidthInDp: 360 },
 	{ name: 'Tables', hint: 'Edit cells, add a column', icon: 'table', color: 'orange', preview: 'table', previewWidthInDp: 380 },
 	{
@@ -60,6 +70,8 @@ const todoItems = [
 	{ text: 'Call the landlord', isChecked: false },
 	{ text: 'Pick up the dry cleaning', isChecked: false }
 ];
+const doneTodoCount = todoItems.filter((item) => item.isChecked).length;
+const pendingTodoCount = todoItems.length - doneTodoCount;
 
 const bookTableRows = [
 	['Book', 'Rating'],
@@ -95,18 +107,21 @@ const voiceWaveformBarHeights = [
 <section id="blocks" class="page-width blocks" aria-labelledby="blocks-title">
 	<div class="section-intro section-intro-centered">
 		<h2 id="blocks-title" class="section-heading">
-			<span class="heading-strong">A block for everything.</span>
-			<span class="heading-soft">Mix them on one page.</span>
+			<span class="heading-strong">More than twenty blocks.</span>
+			<span class="heading-soft">Stack them however you think.</span>
 		</h2>
 		<p class="section-summary">
 			Every note is built from blocks, so text, lists, tables, drawings and media can share one page, in any order. Press / in
-			any note to add one. Try the ones below: they work like in the app.
+			any note to add one.
+		</p>
+		<p class="blocks-hand-note">
+			<HandNote arrow="down-right">they all work. go on, click one</HandNote>
 		</p>
 	</div>
 	<ul class="block-grid">
 		{
 			blockTypes.map((blockType) => (
-				<li class:list={['block-item', `tint-${blockType.color}`]}>
+				<li class:list={['block-item', `tint-${blockType.color}`]} data-block-item>
 					<div class="block-preview">
 						<div
 							class:list={['block-preview-window', 'app-theme', 'app-desktop', `block-preview-${blockType.preview}`]}
@@ -115,15 +130,30 @@ const voiceWaveformBarHeights = [
 							aria-label={`${blockType.name} example`}
 						>
 							{blockType.preview === 'text' && (
-								<div class="preview-content">
+								<div class="preview-content" data-word-count-source>
 									<p class="block heading-2" contenteditable="true" spellcheck="false" role="textbox" aria-label="Heading">Weekend</p>
 									<p class="block body-text" contenteditable="true" spellcheck="false" role="textbox" aria-label="Text">
 										Farmers market in the morning, then a long walk by the river with <strong>Sam</strong>.
 									</p>
 								</div>
 							)}
+							{blockType.preview === 'text' && (
+								<span class="preview-word-count blurred-button" data-word-count aria-live="polite">
+									15 words
+								</span>
+							)}
 							{blockType.preview === 'todo' && (
-								<div class="preview-content">
+								<div class="preview-content" data-todo-preview>
+									<div class="task-pills preview-task-pills">
+										<span class="task-pill">
+											<svg viewBox="0 0 24 24" set:html={appScreenIcons.pending} />
+											<span data-todo-pending-count>{pendingTodoCount} Pending</span>
+										</span>
+										<span class="task-pill">
+											<svg viewBox="0 0 24 24" set:html={appScreenIcons.done} />
+											<span data-todo-done-count>{doneTodoCount} Done</span>
+										</span>
+									</div>
 									{todoItems.map((item) => (
 										<div class:list={['block', 'list-row', { 'checked-row': item.isChecked }]} data-todo-row>
 											<span class="list-marker">
@@ -405,7 +435,9 @@ const voiceWaveformBarHeights = [
 						<IconTile icon={blockType.icon} color={blockType.color} size="small" />
 						<span class="block-name-text">
 							<span class="block-name">{blockType.name}</span>
-							<span class="block-hint">{blockType.hint}</span>
+							<span class="block-hint" data-block-hint data-done-hint={blockType.doneHint}>
+								{blockType.hint}
+							</span>
 						</span>
 					</div>
 				</li>
@@ -468,6 +500,13 @@ const voiceWaveformBarHeights = [
 		color: var(--color-text-secondary);
 		font-size: 0.875rem;
 		line-height: 1.4;
+	}
+
+	.block-hint-handwritten {
+		color: var(--color-text);
+		font-family: var(--font-hand);
+		font-size: 1rem;
+		line-height: 1.225;
 	}
 
 	@media (min-width: 560px) {
@@ -550,6 +589,24 @@ const voiceWaveformBarHeights = [
 
 	.block-preview-window.app-desktop .heading-2 {
 		margin-top: 0;
+	}
+
+	.block-preview-window .preview-task-pills {
+		padding: 0 0 calc(10 * var(--dp));
+	}
+
+	.preview-word-count {
+		position: absolute;
+		right: calc(12 * var(--dp));
+		bottom: calc(12 * var(--dp));
+		padding: calc(8 * var(--dp)) calc(14 * var(--dp));
+		border: var(--app-border-width) solid var(--app-border);
+		border-radius: calc(20 * var(--dp));
+		color: var(--app-on-surface);
+		font-size: calc(14 * var(--dp));
+		font-variant-numeric: tabular-nums;
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
 	}
 
 	.block-preview-window.app-desktop .nested-row {
