@@ -1,6 +1,8 @@
 ---
 import '../styles/app-preview.css';
 import { appScreenIcons, type AppScreenIconName } from './appScreenIcons';
+import PreviewCheckbox from './PreviewCheckbox.astro';
+import PreviewTable from './PreviewTable.astro';
 
 interface SlashMenuItem {
 	label: string;
@@ -54,8 +56,6 @@ const shoppingTableRows = [
 	['Monitor arm', '$89'],
 	['Desk lamp', '$45']
 ];
-
-const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 ---
 
 <div
@@ -64,35 +64,15 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 	aria-label="Adding blocks to an Emberr note on desktop: typing a slash opens the block menu, and a few letters narrow it down to a to-do, a table, a callout, a quote or a toggle."
 >
 	<div class="slash-window app-theme app-desktop" aria-hidden="true" data-slash-preview>
-		<div class="slash-note" data-slash-note>
+		<div class="slash-note">
 			<p class="note-title">Home office</p>
 			<div class="note-blocks">
 				<p class="block body-text">Small upgrades before the new job starts in March.</p>
 				<div class="block list-row inserted-block" data-inserted-block>
-					<span class="list-marker"><span class="checkbox"></span></span>
+					<span class="list-marker"><PreviewCheckbox isChecked={false} /></span>
 					<span>Order the desk lamp</span>
 				</div>
-				<div class="route-table inserted-block" data-inserted-block>
-					{
-						shoppingTableRows.map((row, rowIndex) =>
-							[
-								...row.map((cell, columnIndex) => (
-									<span
-										class:list={[
-											'table-cell',
-											{ 'table-cell-first-row': rowIndex === 0, 'table-cell-first-column': columnIndex === 0 }
-										]}
-									>
-										{cell}
-									</span>
-								)),
-								<span class="table-gutter">
-									{rowIndex === 0 && <svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} />}
-								</span>
-							]
-						)
-					}
-				</div>
+				<PreviewTable rows={shoppingTableRows} class="inserted-block" data-inserted-block />
 				<div class="callout callout-note inserted-block" data-inserted-block>
 					<div class="callout-header">
 						<span class="list-marker callout-icon"><svg viewBox="0 0 24 24" set:html={appScreenIcons.noteCallout} /></span>
@@ -155,13 +135,12 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 	const menuGapToWindowEdgeInDp = 8;
 
 	function startSlashPreview(preview: HTMLElement, shouldAnimate: boolean) {
-		const note = preview.querySelector<HTMLElement>('[data-slash-note]');
 		const typingLine = preview.querySelector<HTMLElement>('[data-typing-line]');
 		const typedText = preview.querySelector<HTMLElement>('[data-typed-text]');
 		const menu = preview.querySelector<HTMLElement>('[data-slash-menu]');
 		const insertedBlocks = Array.from(preview.querySelectorAll<HTMLElement>('[data-inserted-block]'));
 		const menuSections = Array.from(preview.querySelectorAll<HTMLElement>('[data-slash-section]'));
-		if (!note || !typingLine || !typedText || !menu) return;
+		if (!typingLine || !typedText || !menu) return;
 
 		let isOnScreen = false;
 		let resumeWhenOnScreen: (() => void) | null = null;
@@ -253,6 +232,8 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 			}
 		}
 
+		new ResizeObserver(() => placeMenuNextToTypingLine()).observe(preview);
+
 		if (shouldAnimate) {
 			playForever();
 		} else {
@@ -292,11 +273,7 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 	}
 
 	.slash-note .callout-note .callout-header {
-		color: #9e9e9e;
-	}
-
-	.slash-note .route-table {
-		grid-template-columns: repeat(2, calc(140 * var(--dp))) calc(44 * var(--dp));
+		color: var(--app-callout-gray);
 	}
 
 	.inserted-block {
@@ -402,8 +379,8 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 	}
 
 	.slash-icon svg {
-		width: calc(var(--icon-size) * calc(1 * var(--dp)));
-		height: calc(var(--icon-size) * calc(1 * var(--dp)));
+		width: calc(var(--icon-size) * var(--dp));
+		height: calc(var(--icon-size) * var(--dp));
 	}
 
 	.slash-heading-label {

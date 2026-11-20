@@ -165,7 +165,11 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 				{
 					weekDays.map((_, dayIndex) => (
 						<span class="all-day-cell">
-							{dayIndex === allDayEventDayIndex && <span class="all-day-event">Mom's birthday</span>}
+							{dayIndex === allDayEventDayIndex && (
+								<span class="all-day-event" style={`--event-color: ${birthdays.color}`}>
+									Mom's birthday
+								</span>
+							)}
 						</span>
 					))
 				}
@@ -215,6 +219,7 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 		--dp: calc(100cqw / 920);
 		--calendar-line: color-mix(in srgb, var(--app-outline) 20%, transparent);
 		--calendar-error: #b3261e;
+		--calendar-event-text: #1a1a1a;
 		display: flex;
 		flex-direction: column;
 		width: 100%;
@@ -280,7 +285,7 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 		border-radius: calc(22 * var(--dp));
 		box-shadow: var(--app-shadow);
 		color: var(--app-primary);
-		font-family: Roboto, system-ui, sans-serif;
+		font-family: var(--app-default-font);
 		font-size: calc(14 * var(--dp));
 		font-weight: 500;
 		line-height: calc(20 * var(--dp));
@@ -347,8 +352,8 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 		padding: 0 calc(6 * var(--dp));
 		overflow: hidden;
 		border-radius: calc(6 * var(--dp));
-		background-color: #ffc6ff;
-		color: #1a1a1a;
+		background-color: var(--event-color);
+		color: var(--calendar-event-text);
 		font-size: calc(14 * var(--dp));
 		font-weight: 500;
 		line-height: calc(28 * var(--dp));
@@ -403,18 +408,18 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 
 	.event-card {
 		position: absolute;
-		top: calc(var(--event-top) * calc(1 * var(--dp)));
+		top: calc(var(--event-top) * var(--dp));
 		left: calc(calc(6 * var(--dp)) + (100% - calc(12 * var(--dp)) + calc(4 * var(--dp))) * var(--event-index) / var(--event-count));
 		display: flex;
 		flex-direction: column;
 		gap: calc(4 * var(--dp));
 		width: calc((100% - calc(12 * var(--dp)) - calc(4 * var(--dp)) * (var(--event-count) - 1)) / var(--event-count));
-		height: calc(var(--event-height) * calc(1 * var(--dp)));
+		height: calc(var(--event-height) * var(--dp));
 		padding: calc(4 * var(--dp)) calc(8 * var(--dp));
 		overflow: hidden;
 		border-radius: calc(8 * var(--dp));
 		background-color: var(--event-color);
-		color: #1a1a1a;
+		color: var(--calendar-event-text);
 	}
 
 	.event-title,
@@ -431,7 +436,7 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 	}
 
 	.event-time {
-		color: rgba(26, 26, 26, 0.7);
+		color: color-mix(in srgb, var(--calendar-event-text) 70%, transparent);
 		font-size: calc(14 * var(--dp));
 		line-height: calc(21 * var(--dp));
 		letter-spacing: calc(0.5 * var(--dp));
@@ -439,7 +444,7 @@ const currentTimeTopInDp = (currentTimeInHours - firstVisibleHour) * hourHeightI
 
 	.current-time {
 		position: absolute;
-		top: calc(var(--current-time-top) * calc(1 * var(--dp)));
+		top: calc(var(--current-time-top) * var(--dp));
 		right: 0;
 		left: 0;
 		display: flex;

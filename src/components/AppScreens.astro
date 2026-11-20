@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import mountFujiCover from '../assets/covers/mount-fuji.jpg';
 import '../styles/app-preview.css';
 import { appScreenIcons, type AppScreenIconName } from './appScreenIcons';
+import PreviewChecklist from './PreviewChecklist.astro';
+import PreviewTable from './PreviewTable.astro';
 
 interface DateChip {
 	label: string;
@@ -73,12 +75,11 @@ const todayTasks: ChecklistItem[] = [
 
 const workoutExercises = ['Squats, 3 × 8', 'Bench press, 3 × 8', 'Plank, 1 minute'];
 
-const voiceWaveformBarCount = 40;
 const voicePlayedBarCount = 14;
-const voiceWaveformBarHeights = Array.from({ length: voiceWaveformBarCount }, (_, barIndex) => {
-	const pseudoRandomFraction = Math.abs(Math.sin((barIndex + 1) * 12.9898) * 43758.5453) % 1;
-	return 0.3 + 0.7 * pseudoRandomFraction;
-});
+const voiceWaveformBarHeights = [
+	0.95, 0.34, 0.69, 0.56, 0.62, 0.74, 0.42, 0.77, 0.62, 0.32, 0.43, 0.87, 0.3, 0.43, 0.61, 0.95, 0.6, 0.75, 0.53, 0.83,
+	0.69, 0.76, 0.71, 0.9, 0.77, 0.65, 1, 0.89, 0.71, 0.99, 0.81, 0.5, 0.59, 0.44, 0.7, 0.99, 0.94, 0.67, 0.46, 0.58
+];
 
 const tripChecklist: ChecklistItem[] = [
 	{ text: 'Book flights', isChecked: true },
@@ -94,8 +95,6 @@ const routeTableRows = [
 ];
 
 const mustEatPlaces = ['Ramen in Shinjuku', 'Kaiseki dinner in Kyoto', 'Takoyaki in Dotonbori'];
-
-const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 ---
 
 <div
@@ -135,24 +134,7 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 				<div class="note-blocks">
 					<p class="block body-text">Slept well, short run by the river.</p>
 					<p class="block heading-2">To do</p>
-					{
-						todayTasks.map((item) => (
-							<div class:list={['block', 'list-row', { 'checked-row': item.isChecked }]}>
-								<span class="list-marker">
-									{item.isChecked ? (
-										<span class="checkbox checkbox-checked">
-											<svg viewBox="0 0 21 21">
-												<polyline points={checkmarkPoints} />
-											</svg>
-										</span>
-									) : (
-										<span class="checkbox" />
-									)}
-								</span>
-								<span>{item.text}</span>
-							</div>
-						))
-					}
+					<PreviewChecklist items={todayTasks} />
 					<div class="voice-note">
 						<svg class="voice-play" viewBox="0 0 24 24" set:html={appScreenIcons.play} />
 						<span class="voice-waveform">
@@ -312,46 +294,9 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 								<p class="callout-body">Book the Ghibli Museum the day tickets open. They sell out fast.</p>
 							</div>
 							<p class="block heading-2">Route</p>
-							<div class="route-table">
-								{
-									routeTableRows.map((row, rowIndex) =>
-										[
-											...row.map((cell, columnIndex) => (
-												<span
-													class:list={[
-														'table-cell',
-														{ 'table-cell-first-row': rowIndex === 0, 'table-cell-first-column': columnIndex === 0 }
-													]}
-												>
-													{cell}
-												</span>
-											)),
-											<span class="table-gutter">
-												{rowIndex === 0 && <svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} />}
-											</span>
-										]
-									)
-								}
-							</div>
+							<PreviewTable rows={routeTableRows} />
 							<p class="block heading-2">Before we go</p>
-							{
-								tripChecklist.map((item) => (
-									<div class:list={['block', 'list-row', { 'checked-row': item.isChecked }]}>
-										<span class="list-marker">
-											{item.isChecked ? (
-												<span class="checkbox checkbox-checked">
-													<svg viewBox="0 0 21 21">
-														<polyline points={checkmarkPoints} />
-													</svg>
-												</span>
-											) : (
-												<span class="checkbox" />
-											)}
-										</span>
-										<span>{item.text}</span>
-									</div>
-								))
-							}
+							<PreviewChecklist items={tripChecklist} />
 							<div class="block list-row">
 								<span class="list-marker toggle-marker">
 									<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronRight} />
@@ -383,7 +328,7 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 	}
 
 	.stage {
-		--u: calc(100cqw / 1672);
+		--stage-unit: calc(100cqw / 1672);
 		position: relative;
 		width: 100%;
 		aspect-ratio: 1672 / 840;
@@ -396,17 +341,17 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 		position: absolute;
 		top: 0;
 		left: 0;
-		width: calc(384 * var(--u));
-		height: calc(840 * var(--u));
+		width: calc(384 * var(--stage-unit));
+		height: calc(840 * var(--stage-unit));
 	}
 
 	.phone-screen {
-		--dp: calc(var(--u) * 0.932);
+		--dp: calc(var(--stage-unit) * 0.932);
 		position: relative;
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
-		border-radius: calc(24 * var(--u));
+		border-radius: calc(24 * var(--stage-unit));
 	}
 
 	.phone-header {
@@ -506,18 +451,18 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 	.laptop {
 		position: absolute;
 		top: 0;
-		left: calc(432 * var(--u));
-		width: calc(1240 * var(--u));
-		height: calc(840 * var(--u));
+		left: calc(432 * var(--stage-unit));
+		width: calc(1240 * var(--stage-unit));
+		height: calc(840 * var(--stage-unit));
 	}
 
 	.laptop-screen {
-		--dp: calc(var(--u) * 0.83);
+		--dp: calc(var(--stage-unit) * 0.83);
 		display: flex;
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
-		border-radius: calc(16 * var(--u));
+		border-radius: calc(16 * var(--stage-unit));
 		background-color: var(--app-surface);
 	}
 
@@ -562,7 +507,7 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 		background-color: var(--app-background);
 		box-shadow: var(--app-shadow);
 		color: color-mix(in srgb, var(--app-on-surface) 45%, transparent);
-		font-family: Roboto, system-ui, sans-serif;
+		font-family: var(--app-default-font);
 		font-size: calc(14 * var(--dp));
 		line-height: calc(20 * var(--dp));
 		letter-spacing: calc(0.25 * var(--dp));
@@ -648,7 +593,7 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 		height: calc(32 * var(--dp));
 		margin-top: calc(12 * var(--dp));
 		padding-left: calc(20 * var(--dp));
-		font-family: Roboto, system-ui, sans-serif;
+		font-family: var(--app-default-font);
 		font-size: calc(14 * var(--dp));
 		font-weight: 700;
 		line-height: calc(20 * var(--dp));
@@ -846,7 +791,7 @@ const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
 		}
 
 		.stage {
-			--u: calc(900px / 1672);
+			--stage-unit: calc(900px / 1672);
 			width: 900px;
 			filter: var(--image-shadow-compact);
 		}

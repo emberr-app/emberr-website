@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { appScreenIcons } from './appScreenIcons';
+
+interface Props extends HTMLAttributes<'div'> {
+	rows: string[][];
+	isEditable?: boolean;
+}
+
+const { rows, isEditable = false, class: extraClass, ...attributes } = Astro.props;
+const columnCount = rows[0]?.length ?? 0;
+---
+
+<div
+	class:list={['preview-table', extraClass]}
+	style={`--table-columns: ${columnCount}`}
+	data-column-count={columnCount}
+	{...attributes}
+>
+	{
+		rows.map((row, rowIndex) => [
+			...row.map((cell, columnIndex) => (
+				<span
+					class:list={['table-cell', { 'table-cell-first-row': rowIndex === 0, 'table-cell-first-column': columnIndex === 0 }]}
+					contenteditable={isEditable ? 'true' : undefined}
+					spellcheck={isEditable ? 'false' : undefined}
+				>
+					{cell}
+				</span>
+			)),
+			<span class="table-gutter" data-table-gutter={isEditable ? true : undefined}>
+				{rowIndex === 0 &&
+					(isEditable ? (
+						<button type="button" class="preview-button" aria-label="Add a column" data-add-column>
+							<svg viewBox="0 0 24 24" aria-hidden="true" set:html={appScreenIcons.plus} />
+						</button>
+					) : (
+						<svg viewBox="0 0 24 24" aria-hidden="true" set:html={appScreenIcons.plus} />
+					))}
+			</span>
+		])
+	}
+</div>

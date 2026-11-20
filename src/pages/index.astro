@@ -15,7 +15,7 @@ import Layout from '../layouts/Layout.astro';
 import { faqQuestions } from '../faqQuestions';
 import { siteLinks } from '../siteLinks';
 
-const appName = 'Emberr: Private Workspace';
+const alternateAppName = 'Emberr: Private Workspace';
 const pageTitle = 'Emberr: Private Workspace · Offline notes, tasks and calendar';
 const pageDescription =
 	'A free, open-source notes app with tasks, a calendar and reminders. Works offline, needs no account and keeps your notes on your device. Android, Linux, Windows.';
@@ -24,7 +24,7 @@ const softwareApplicationData = {
 	'@context': 'https://schema.org',
 	'@type': 'SoftwareApplication',
 	name: 'Emberr',
-	alternateName: appName,
+	alternateName: alternateAppName,
 	description: pageDescription,
 	url: new URL('/', Astro.site).href,
 	applicationCategory: 'ProductivityApplication',

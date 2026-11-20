@@ -63,49 +63,53 @@ for (const heading of getHeadings().filter((heading) => heading.depth === 2)) {
 <script>
 	const releaseLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-release-link]'));
 	const releaseHeadings = releaseLinks.map((link) => document.getElementById(link.dataset.releaseLink ?? ''));
-	const releaseNotes = releaseHeadings[0]?.closest<HTMLElement>('.release-notes') ?? null;
-	const indicatorTrackHeightInPixels = 22;
+	const releaseNotes = document.querySelector<HTMLElement>('[data-release-notes]');
 	const readingLineShareOfScreen = 0.3;
 	const releaseSwitchLengthInMilliseconds = 200;
 	let shownReleaseIndex = -1;
 	let switchEndTimer = 0;
 
-	function indicatorTopFor(link: HTMLAnchorElement): number {
-		return link.offsetTop + (link.offsetHeight - indicatorTrackHeightInPixels) / 2;
+	function readingLine(): number {
+		return window.innerHeight * readingLineShareOfScreen;
 	}
 
-	function listAreaOf(link: HTMLAnchorElement): HTMLElement | null {
-		return link.closest<HTMLElement>('[data-release-list-area]');
+	function isScrolledToBottom(): boolean {
+		return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
 	}
 
-	function showReadingPosition() {
-		const readingLine = window.innerHeight * readingLineShareOfScreen;
-		const isScrolledToBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+	function currentReleaseIndex(): number {
+		if (isScrolledToBottom()) return releaseLinks.length - 1;
 		let currentIndex = 0;
 		releaseHeadings.forEach((heading, index) => {
-			if (heading && heading.getBoundingClientRect().top <= readingLine) currentIndex = index;
+			if (heading && heading.getBoundingClientRect().top <= readingLine()) currentIndex = index;
 		});
-		if (isScrolledToBottom) currentIndex = releaseLinks.length - 1;
+		return currentIndex;
+	}
 
-		const currentLink = releaseLinks[currentIndex];
-		const currentHeading = releaseHeadings[currentIndex];
-		const sectionEnd = releaseHeadings[currentIndex + 1] ?? releaseNotes;
-		let readingProgress = 0;
-		if (isScrolledToBottom) {
-			readingProgress = 1;
-		} else if (currentHeading && sectionEnd) {
-			const sectionTop = currentHeading.getBoundingClientRect().top;
-			const sectionBottom = sectionEnd === releaseNotes ? sectionEnd.getBoundingClientRect().bottom : sectionEnd.getBoundingClientRect().top;
-			readingProgress = Math.min(Math.max((readingLine - sectionTop) / (sectionBottom - sectionTop), 0), 1);
-		}
+	function sectionBottomOf(releaseIndex: number): number | null {
+		const nextHeading = releaseHeadings[releaseIndex + 1];
+		if (nextHeading) return nextHeading.getBoundingClientRect().top;
+		return releaseNotes ? releaseNotes.getBoundingClientRect().bottom : null;
+	}
 
+	function readingProgressIn(releaseIndex: number): number {
+		if (isScrolledToBottom()) return 1;
+		const heading = releaseHeadings[releaseIndex];
+		const sectionBottom = sectionBottomOf(releaseIndex);
+		if (!heading || sectionBottom === null) return 0;
+		const sectionTop = heading.getBoundingClientRect().top;
+		return Math.min(Math.max((readingLine() - sectionTop) / (sectionBottom - sectionTop), 0), 1);
+	}
+
+	function moveIndicatorTo(releaseIndex: number, readingProgress: number) {
+		const currentLink = releaseLinks[releaseIndex];
+		const currentListArea = currentLink.closest<HTMLElement>('[data-release-list-area]');
 		document.querySelectorAll<HTMLElement>('[data-release-list-area]').forEach((listArea) => {
 			const indicator = listArea.querySelector<HTMLElement>('[data-release-indicator]');
 			if (!indicator) return;
-			const holdsCurrentRelease = listArea === listAreaOf(currentLink);
-			indicator.hidden = !holdsCurrentRelease;
-			if (!holdsCurrentRelease) return;
-			if (shownReleaseIndex !== -1 && shownReleaseIndex !== currentIndex) {
+			indicator.hidden = listArea !== currentListArea;
+			if (indicator.hidden) return;
+			if (shownReleaseIndex !== -1 && shownReleaseIndex !== releaseIndex) {
 				indicator.classList.add('release-indicator-switching');
 				window.clearTimeout(switchEndTimer);
 				switchEndTimer = window.setTimeout(
@@ -113,18 +117,27 @@ for (const heading of getHeadings().filter((heading) => heading.depth === 2)) {
 					releaseSwitchLengthInMilliseconds
 				);
 			}
-			indicator.style.transform = `translateY(${indicatorTopFor(currentLink)}px)`;
+			const indicatorTop = currentLink.offsetTop + (currentLink.offsetHeight - indicator.offsetHeight) / 2;
+			indicator.style.transform = `translateY(${indicatorTop}px)`;
 			indicator.style.setProperty('--reading-progress', readingProgress.toFixed(3));
 		});
+		shownReleaseIndex = releaseIndex;
+	}
 
-		shownReleaseIndex = currentIndex;
+	function markCurrentLink(releaseIndex: number) {
 		releaseLinks.forEach((link, index) => {
-			if (index === currentIndex) {
+			if (index === releaseIndex) {
 				link.setAttribute('aria-current', 'location');
 			} else {
 				link.removeAttribute('aria-current');
 			}
 		});
+	}
+
+	function showReadingPosition() {
+		const releaseIndex = currentReleaseIndex();
+		moveIndicatorTo(releaseIndex, readingProgressIn(releaseIndex));
+		markCurrentLink(releaseIndex);
 	}
 
 	let updateIsScheduled = false;
