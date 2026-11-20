@@ -2,20 +2,24 @@ import type { IconFunction } from 'reicon/createIcon';
 import { appScreenIcons } from './appScreenIcons';
 import Bell from 'reicon/icons/Bell';
 import Calendar from 'reicon/icons/Calendar';
+import ChatRoundDots from 'reicon/icons/ChatRoundDots';
 import CheckSquare from 'reicon/icons/CheckSquare';
 import ClapperboardPlay from 'reicon/icons/ClapperboardPlay';
 import Cloud from 'reicon/icons/Cloud';
 import Code from 'reicon/icons/Code';
 import Database from 'reicon/icons/Database';
+import Download from 'reicon/icons/Download';
 import EyeClosed from 'reicon/icons/EyeClosed';
 import Gallery from 'reicon/icons/Gallery';
 import Globe from 'reicon/icons/Globe';
 import Grid from 'reicon/icons/Grid';
+import History from 'reicon/icons/History';
 import Import from 'reicon/icons/Import';
 import Key from 'reicon/icons/Key';
 import LaptopMobile from 'reicon/icons/LaptopMobile';
 import Link from 'reicon/icons/Link';
 import ListArrowDown from 'reicon/icons/ListArrowDown';
+import Lock from 'reicon/icons/Lock';
 import Menu from 'reicon/icons/Menu';
 import Microphone from 'reicon/icons/Microphone';
 import Mobile from 'reicon/icons/Mobile';
@@ -63,7 +67,11 @@ const reiconIcons = {
 	devices: LaptopMobile,
 	cloud: Cloud,
 	menu: Menu,
-	server: Server
+	server: Server,
+	chat: ChatRoundDots,
+	download: Download,
+	history: History,
+	lock: Lock
 } satisfies Record<string, IconFunction>;
 
 const iconsFromTheApp = {
