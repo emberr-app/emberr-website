@@ -1,7 +1,10 @@
 ---
+import HandCircle from './HandCircle.astro';
+
 interface AppFact {
 	value: string;
 	label: string;
+	circleNote?: string;
 }
 
 const appFacts: AppFact[] = [
@@ -9,7 +12,7 @@ const appFacts: AppFact[] = [
 	{ value: '13', label: 'color themes' },
 	{ value: '18', label: 'languages' },
 	{ value: '11', label: 'home screen widgets' },
-	{ value: '0', label: 'trackers or ads' }
+	{ value: '0', label: 'trackers or ads', circleNote: 'not a single one' }
 ];
 ---
 
@@ -18,7 +21,9 @@ const appFacts: AppFact[] = [
 		{
 			appFacts.map((fact) => (
 				<li class="fact">
-					<p class="fact-value">{fact.value}</p>
+					<p class="fact-value">
+						{fact.circleNote ? <HandCircle note={fact.circleNote} notePosition="above-left" around="number" arrowShape="squiggle">{fact.value}</HandCircle> : fact.value}
+					</p>
 					<p class="fact-label">{fact.label}</p>
 				</li>
 			))
@@ -54,7 +59,7 @@ const appFacts: AppFact[] = [
 	}
 
 	.fact-label {
-		margin-top: 8px;
+		margin-top: 16px;
 		color: var(--color-text-secondary);
 		font-size: 0.9375rem;
 	}
