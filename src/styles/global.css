@@ -33,6 +33,8 @@
   --tint-orange: color-mix(in srgb, #ffcc80 30%, #fffefb);
   --tint-pink: color-mix(in srgb, #f8bbd0 30%, #fffefb);
   --tint-purple: color-mix(in srgb, #d1c4e9 30%, #fffefb);
+  --marker-yellow: #fff176;
+  --marker-green: #a5d6a7;
   --hero-light-wall: #e9e3d6;
   --hero-light-sun: #f8f6f1;
   --font-main: var(--font-alegreya);
@@ -69,6 +71,8 @@
   --tint-orange: color-mix(in srgb, #6b4415 40%, #1e1e1e);
   --tint-pink: color-mix(in srgb, #5e2740 40%, #1e1e1e);
   --tint-purple: color-mix(in srgb, #3e2c5a 40%, #1e1e1e);
+  --marker-yellow: #6b5f10;
+  --marker-green: #1f4a26;
   --hero-light-wall: #0b0a09;
   --hero-light-sun: #27231c;
 }
