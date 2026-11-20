@@ -1,0 +1,25 @@
+---
+import PreviewCheckbox from './PreviewCheckbox.astro';
+
+interface ChecklistItem {
+	text: string;
+	isChecked?: boolean;
+}
+
+interface Props {
+	items: ChecklistItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+	items.map((item) => (
+		<div class:list={['block', 'list-row', { 'checked-row': item.isChecked }]}>
+			<span class="list-marker">
+				<PreviewCheckbox isChecked={item.isChecked ?? false} />
+			</span>
+			<span>{item.text}</span>
+		</div>
+	))
+}

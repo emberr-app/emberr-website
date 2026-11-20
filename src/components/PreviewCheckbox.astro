@@ -1,0 +1,13 @@
+---
+interface Props {
+	isChecked: boolean;
+}
+
+const { isChecked } = Astro.props;
+---
+
+<span class:list={['checkbox', { 'checkbox-checked': isChecked }]}>
+	<svg viewBox="0 0 21 21" aria-hidden="true">
+		<polyline points="6.51,10.92 9.24,13.65 14.7,7.77" />
+	</svg>
+</span>

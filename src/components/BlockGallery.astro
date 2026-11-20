@@ -5,6 +5,9 @@ import mountFujiCover from '../assets/covers/mount-fuji.jpg';
 import { appScreenIcons } from './appScreenIcons';
 import IconTile from './IconTile.astro';
 import type { HighlightColorName, IconName } from './icons';
+import PreviewCheckbox from './PreviewCheckbox.astro';
+import PreviewTable from './PreviewTable.astro';
+import { databaseTableMarkup, type DatabaseRow } from '../scripts/blockPreviews';
 import { siteLinks } from '../siteLinks';
 
 type BlockPreviewKind =
@@ -52,8 +55,6 @@ const blockTypes: BlockType[] = [
 	{ name: 'Movies and shows', hint: 'Change the status', icon: 'film', color: 'red', preview: 'movie', previewWidthInDp: 600 }
 ];
 
-const checkmarkPoints = '6.51,10.92 9.24,13.65 14.7,7.77';
-
 const todoItems = [
 	{ text: 'Water the plants', isChecked: true },
 	{ text: 'Call the landlord', isChecked: false },
@@ -68,22 +69,27 @@ const bookTableRows = [
 
 const pythonExample = 'def greet(name):\n    return f"Hi, {name}!"\n\nprint(greet("Sam"))';
 
-const readingListRows = [
+const readingListRows: DatabaseRow[] = [
 	{ title: 'Project Hail Mary', status: 'Doing' },
 	{ title: 'Piranesi', status: 'To do' },
 	{ title: 'Dune', status: 'Done' }
 ];
-const tagColorByStatus: Record<string, string> = { 'To do': 'green', Doing: 'pink', Done: 'green' };
+const readingListTableMarkup = databaseTableMarkup(
+	readingListRows.map((row, index) => ({ row, index })),
+	true
+);
+
+const demoPassword = 'sunny-kettle-42';
 
 const canvasCards = [
 	{ text: 'Weekend market stall', color: 'yellow', x: 24, y: 78 },
 	{ text: 'Bake 40 cookies', color: 'blue', x: 180, y: 158 }
 ];
 
-const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
-	const pseudoRandomFraction = Math.abs(Math.sin((barIndex + 7) * 12.9898) * 43758.5453) % 1;
-	return 0.3 + 0.7 * pseudoRandomFraction;
-});
+const voiceWaveformBarHeights = [
+	0.42, 0.77, 0.62, 0.32, 0.43, 0.87, 0.3, 0.43, 0.61, 0.95, 0.6, 0.75, 0.53, 0.83, 0.69, 0.76, 0.71, 0.9, 0.77, 0.65,
+	1, 0.89, 0.71, 0.99, 0.81, 0.5, 0.59, 0.44, 0.7, 0.99, 0.94, 0.67, 0.46, 0.58, 0.35, 0.68, 0.85, 0.51, 0.86, 0.5
+];
 ---
 
 <section id="blocks" class="page-width blocks" aria-labelledby="blocks-title">
@@ -110,8 +116,8 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 						>
 							{blockType.preview === 'text' && (
 								<div class="preview-content">
-									<p class="block heading-2" contenteditable="true" spellcheck="false" aria-label="Heading">Weekend</p>
-									<p class="block body-text" contenteditable="true" spellcheck="false" aria-label="Text">
+									<p class="block heading-2" contenteditable="true" spellcheck="false" role="textbox" aria-label="Heading">Weekend</p>
+									<p class="block body-text" contenteditable="true" spellcheck="false" role="textbox" aria-label="Text">
 										Farmers market in the morning, then a long walk by the river with <strong>Sam</strong>.
 									</p>
 								</div>
@@ -124,18 +130,14 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 												<button
 													type="button"
 													class="preview-button"
-													aria-label="Done"
+													aria-label={`Done: ${item.text}`}
 													aria-pressed={String(item.isChecked)}
 													data-todo-toggle
 												>
-													<span class:list={['checkbox', { 'checkbox-checked': item.isChecked }]}>
-														<svg viewBox="0 0 21 21">
-															<polyline points={checkmarkPoints} />
-														</svg>
-													</span>
+													<PreviewCheckbox isChecked={item.isChecked} />
 												</button>
 											</span>
-											<span contenteditable="true" spellcheck="false" aria-label="Task">{item.text}</span>
+											<span contenteditable="true" spellcheck="false" role="textbox" aria-label="Task">{item.text}</span>
 										</div>
 									))}
 								</div>
@@ -154,7 +156,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 												<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronRight} />
 											</button>
 										</span>
-										<span contenteditable="true" spellcheck="false" aria-label="Toggle title">Packing list</span>
+										<span contenteditable="true" spellcheck="false" role="textbox" aria-label="Toggle title">Packing list</span>
 									</div>
 									<div data-toggle-children>
 										{['Passport', 'Phone charger', 'Rain jacket'].map((item) => (
@@ -162,7 +164,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 												<span class="list-marker">
 													<span class="bullet" />
 												</span>
-												<span contenteditable="true" spellcheck="false" aria-label="Item">{item}</span>
+												<span contenteditable="true" spellcheck="false" role="textbox" aria-label="Item">{item}</span>
 											</div>
 										))}
 									</div>
@@ -170,29 +172,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 							)}
 							{blockType.preview === 'table' && (
 								<div class="preview-content preview-scrolls-sideways">
-									<div class="route-table preview-table" data-table data-column-count="2" style="--table-columns: 2">
-										{bookTableRows.map((row, rowIndex) => [
-											...row.map((cell, columnIndex) => (
-												<span
-													class:list={[
-														'table-cell',
-														{ 'table-cell-first-row': rowIndex === 0, 'table-cell-first-column': columnIndex === 0 }
-													]}
-													contenteditable="true"
-													spellcheck="false"
-												>
-													{cell}
-												</span>
-											)),
-											<span class="table-gutter" data-table-gutter>
-												{rowIndex === 0 && (
-													<button type="button" class="preview-button" aria-label="Add a column" data-add-column>
-														<svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} />
-													</button>
-												)}
-											</span>
-										])}
-									</div>
+									<PreviewTable rows={bookTableRows} isEditable data-table />
 								</div>
 							)}
 							{blockType.preview === 'code' && (
@@ -243,7 +223,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 							)}
 							{blockType.preview === 'database' && (
 								<div class="database-block" data-database data-rows={JSON.stringify(readingListRows)}>
-									<p class="database-name" contenteditable="true" spellcheck="false" aria-label="Database title">
+									<p class="database-name" contenteditable="true" spellcheck="false" role="textbox" aria-label="Database title">
 										Reading list
 									</p>
 									<div class="database-toolbar">
@@ -285,34 +265,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 										</span>
 									</div>
 									<input class="database-search" type="search" placeholder="Search" aria-label="Search rows" data-database-search hidden />
-									<div data-database-body>
-										<div class="database-table">
-											<span class="table-cell table-cell-first-row table-cell-first-column database-header-cell">
-												<svg viewBox="0 0 24 24" set:html={appScreenIcons.note} />
-												Notes
-											</span>
-											<span class="table-cell table-cell-first-row database-header-cell">
-												<svg viewBox="0 0 24 24" set:html={appScreenIcons.statusProperty} />
-												Status
-											</span>
-											<span class="table-gutter database-gutter">
-												<svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} />
-											</span>
-											{readingListRows.map((row) => [
-												<span class="table-cell table-cell-first-column database-title-cell">
-													<svg class="database-row-icon" viewBox="0 0 24 24" set:html={appScreenIcons.note} />
-													<span class="database-row-title">{row.title}</span>
-													<svg class="database-open" viewBox="0 0 24 24" set:html={appScreenIcons.openExternal} />
-												</span>,
-												<span class="table-cell">
-													<span class={`tag-chip tag-chip-${tagColorByStatus[row.status]}`}>{row.status}</span>
-												</span>,
-												<span class="table-gutter database-gutter">
-													<svg class="database-row-more" viewBox="0 0 24 24" set:html={appScreenIcons.more} />
-												</span>
-											])}
-										</div>
-									</div>
+									<div data-database-body set:html={readingListTableMarkup} />
 								</div>
 							)}
 							{blockType.preview === 'media' && (
@@ -329,7 +282,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 							)}
 							{blockType.preview === 'voice' && (
 								<div class="preview-content">
-									<p class="block body-text" contenteditable="true" spellcheck="false" aria-label="Text">Idea from the walk</p>
+									<p class="block body-text" contenteditable="true" spellcheck="false" role="textbox" aria-label="Text">Idea from the walk</p>
 									<div class="voice-note" data-voice>
 										<button type="button" class="preview-button voice-play" aria-label="Play voice note" data-voice-play>
 											<svg viewBox="0 0 24 24" set:html={appScreenIcons.play} />
@@ -390,14 +343,14 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 											</div>
 											<div class="login-row">
 												<span class="login-label">Password</span>
-												<span class="login-value login-password" data-password-value data-password="sunny-kettle-42">
+												<span class="login-value login-password" data-password-value data-password={demoPassword}>
 													••••••••••••
 												</span>
 												<span class="login-actions">
 													<button type="button" class="preview-button login-action" aria-label="Show password" aria-pressed="false" data-reveal-password>
 														<svg viewBox="0 0 24 24" set:html={appScreenIcons.eyeOpen} />
 													</button>
-													<button type="button" class="preview-button login-action" aria-label="Copy password" data-copy-text="sunny-kettle-42">
+													<button type="button" class="preview-button login-action" aria-label="Copy password" data-copy-text={demoPassword}>
 														<svg viewBox="0 0 24 24" set:html={appScreenIcons.copy} />
 													</button>
 												</span>
@@ -433,7 +386,12 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 										<div class="movie-stub">
 											<span class="movie-rating">7.8</span>
 											<span class="spaced-label">TMDB rating</span>
-											<button type="button" class="preview-button movie-status" aria-label="Change the watch status" data-movie-status>
+											<button
+												type="button"
+												class="preview-button movie-status"
+												aria-label="Watch status: Watching. Change status"
+												data-movie-status
+											>
 												<span class="movie-status-dot" />
 												<span data-movie-status-label>Watching</span>
 											</button>
@@ -575,7 +533,6 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 	.block-preview-window .preview-button:focus-visible {
 		outline: calc(2 * var(--dp)) solid var(--app-primary);
 		outline-offset: calc(2 * var(--dp));
-		border-radius: calc(4 * var(--dp));
 	}
 
 	.block-preview-window .preview-content {
@@ -586,21 +543,17 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 		overflow-x: auto;
 	}
 
-	.block-preview-window .block,
-	.block-preview-window .list-row {
+	.block-preview-window.app-desktop .block,
+	.block-preview-window.app-desktop .list-row {
 		margin-left: 0;
 	}
 
-	.block-preview-window .heading-2 {
+	.block-preview-window.app-desktop .heading-2 {
 		margin-top: 0;
 	}
 
-	.block-preview-window .nested-row {
+	.block-preview-window.app-desktop .nested-row {
 		margin-left: calc(28 * var(--dp));
-	}
-
-	.block-preview-window .checkbox:not(.checkbox-checked) svg {
-		display: none;
 	}
 
 	.block-preview-window .toggle-button svg {
@@ -613,13 +566,12 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 		transform: rotate(90deg);
 	}
 
-	.block-preview-window .preview-table {
-		grid-template-columns: repeat(var(--table-columns), calc(140 * var(--dp))) calc(44 * var(--dp));
+	.block-preview-window.app-desktop .preview-table {
 		width: max-content;
 		margin: 0;
 	}
 
-	.block-preview-window .preview-table .table-gutter button {
+	.block-preview-window .preview-table .table-gutter button:not([hidden]) {
 		display: grid;
 		place-items: center;
 	}
@@ -753,7 +705,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 		backdrop-filter: blur(calc(32 * var(--dp)));
 		box-shadow: var(--app-shadow);
 		color: var(--app-primary);
-		font-family: Roboto, system-ui, sans-serif;
+		font-family: var(--app-default-font);
 		font-size: calc(14 * var(--dp));
 		font-weight: 500;
 		line-height: calc(20 * var(--dp));
@@ -762,8 +714,8 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 
 	.block-preview-window .canvas-card {
 		position: absolute;
-		top: calc(var(--card-y) * calc(1 * var(--dp)));
-		left: calc(var(--card-x) * calc(1 * var(--dp)));
+		top: calc(var(--card-y) * var(--dp));
+		left: calc(var(--card-x) * var(--dp));
 		width: calc(175 * var(--dp));
 		height: calc(56 * var(--dp));
 		padding: calc(7 * var(--dp)) calc(8.4 * var(--dp));
@@ -805,13 +757,13 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 
 	.block-preview-window .canvas-edge-label {
 		position: absolute;
-		top: calc(var(--label-y) * calc(1 * var(--dp)));
-		left: calc(var(--label-x) * calc(1 * var(--dp)));
+		top: calc(var(--label-y) * var(--dp));
+		left: calc(var(--label-x) * var(--dp));
 		padding: calc(1.4 * var(--dp)) calc(4.2 * var(--dp));
 		border-radius: calc(2.8 * var(--dp));
 		background-color: var(--app-background);
 		color: color-mix(in srgb, var(--app-on-surface) 80%, transparent);
-		font-family: Roboto, system-ui, sans-serif;
+		font-family: var(--app-default-font);
 		font-size: calc(9.8 * var(--dp));
 		line-height: calc(14 * var(--dp));
 		transform: translate(-50%, -50%);
@@ -821,26 +773,6 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 	.block-preview-database {
 		justify-content: flex-start;
 		overflow-x: auto;
-	}
-
-	@media (max-width: 559px) {
-		.block-preview-window {
-			box-shadow: var(--shadow-compact);
-		}
-
-		.block-preview-database {
-			--preview-width: 480 !important;
-		}
-
-		.block-preview-movie {
-			--preview-width: 440 !important;
-			justify-content: flex-start;
-			overflow-x: auto;
-		}
-
-		.block-preview-window .movie-ticket {
-			min-width: calc(560 * var(--dp));
-		}
 	}
 
 	.block-preview-window .database-block {
@@ -913,8 +845,8 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 		align-items: center;
 		margin-left: calc(8 * var(--dp));
 		border-radius: calc(8 * var(--dp));
-		background-color: #4f5b8a;
-		color: #ffffff;
+		background-color: var(--app-new-item-button);
+		color: var(--app-on-new-item-button);
 	}
 
 	.block-preview-window .database-new-plus {
@@ -1051,7 +983,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 	}
 
 	.block-preview-window .board-chip {
-		font-family: Roboto, system-ui, sans-serif;
+		font-family: var(--app-default-font);
 		font-size: calc(14 * var(--dp));
 		line-height: calc(20 * var(--dp));
 		letter-spacing: calc(0.25 * var(--dp));
@@ -1097,10 +1029,6 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, calc(260 * var(--dp)));
 		gap: calc(12 * var(--dp));
-	}
-
-	.block-preview-window .media-preview {
-		position: relative;
 	}
 
 	.block-preview-window .image-block {
@@ -1166,7 +1094,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 		color: var(--app-outline);
 	}
 
-	.block-preview-window .voice-note {
+	.block-preview-window.app-desktop .voice-note {
 		margin: calc(8 * var(--dp)) 0 0;
 	}
 
@@ -1374,6 +1302,7 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 	}
 
 	.block-preview-window .movie-ticket {
+		--movie-status-color: var(--app-watching);
 		position: relative;
 		display: flex;
 		min-height: calc(164 * var(--dp));
@@ -1514,28 +1443,31 @@ const voiceWaveformBarHeights = Array.from({ length: 40 }, (_, barIndex) => {
 		background-color: var(--movie-status-color);
 	}
 
-	.block-preview-window .movie-ticket {
-		--movie-status-color: #cb912f;
-	}
-
 	.block-preview-window .movie-ticket[data-status='not-watched'] {
-		--movie-status-color: #2383e2;
+		--movie-status-color: var(--app-not-watched);
 	}
 
 	.block-preview-window .movie-ticket[data-status='watched'] {
-		--movie-status-color: #448361;
+		--movie-status-color: var(--app-watched);
 	}
 
-	:root[data-theme='dark'] .block-preview-window .movie-ticket {
-		--movie-status-color: #d9a347;
-	}
+	@media (max-width: 559px) {
+		.block-preview-window {
+			box-shadow: var(--shadow-compact);
+		}
 
-	:root[data-theme='dark'] .block-preview-window .movie-ticket[data-status='not-watched'] {
-		--movie-status-color: #529cca;
-	}
+		.block-preview-database {
+			--preview-width: 480 !important;
+		}
 
-	:root[data-theme='dark'] .block-preview-window .movie-ticket[data-status='watched'] {
-		--movie-status-color: #5fa37e;
-	}
+		.block-preview-movie {
+			--preview-width: 440 !important;
+			justify-content: flex-start;
+			overflow-x: auto;
+		}
 
+		.block-preview-window .movie-ticket {
+			min-width: calc(560 * var(--dp));
+		}
+	}
 </style>

@@ -4,7 +4,7 @@ type DatabaseStatus = 'To do' | 'Doing' | 'Done';
 type DatabaseView = 'table' | 'board' | 'gallery';
 type DatabaseTool = 'search' | 'sort' | 'filter' | 'settings';
 
-interface DatabaseRow {
+export interface DatabaseRow {
 	title: string;
 	status: DatabaseStatus;
 }
@@ -52,10 +52,6 @@ function svgIcon(markup: string, className = ''): string {
 
 function escapeHtml(text: string): string {
 	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function escapeCodeText(text: string): string {
-	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function clockText(totalSeconds: number): string {
@@ -144,11 +140,11 @@ function highlightedPython(code: string): string {
 				: keywordToken
 					? 'code-keyword'
 					: 'code-function';
-		highlighted += escapeCodeText(code.slice(lastIndex, tokenStart));
-		highlighted += `<span class="${tokenClass}">${escapeCodeText(token)}</span>`;
+		highlighted += escapeHtml(code.slice(lastIndex, tokenStart));
+		highlighted += `<span class="${tokenClass}">${escapeHtml(token)}</span>`;
 		lastIndex = tokenStart + token.length;
 	}
-	return `${highlighted}${escapeCodeText(code.slice(lastIndex))}\n`;
+	return `${highlighted}${escapeHtml(code.slice(lastIndex))}\n`;
 }
 
 function startCodePreviews(root: ParentNode) {
@@ -350,6 +346,7 @@ function startMoviePreviews(root: ParentNode) {
 			const nextStatus = watchStatuses[(currentIndex + 1) % watchStatuses.length];
 			ticket.dataset.status = nextStatus.name;
 			statusLabel.textContent = nextStatus.label;
+			statusButton.setAttribute('aria-label', `Watch status: ${nextStatus.label}. Change status`);
 		});
 	});
 }
@@ -367,7 +364,7 @@ function newRowButtonMarkup(status?: DatabaseStatus): string {
 	return `<button type="button" class="preview-button database-new-row" data-database-new${statusAttribute}>${svgIcon(appScreenIcons.plus)}New</button>`;
 }
 
-function databaseTableMarkup(rows: IndexedDatabaseRow[], showsIcons: boolean): string {
+export function databaseTableMarkup(rows: IndexedDatabaseRow[], showsIcons: boolean): string {
 	const headerCells =
 		`<span class="table-cell table-cell-first-row table-cell-first-column database-header-cell">${svgIcon(appScreenIcons.note)}Notes</span>` +
 		`<span class="table-cell table-cell-first-row database-header-cell">${svgIcon(appScreenIcons.statusProperty)}Status</span>` +
