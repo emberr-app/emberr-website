@@ -1,0 +1,89 @@
+---
+import AppScreens from '../../components/AppScreens.astro';
+import EmberrCat from '../../components/EmberrCat.astro';
+import HeroLight from '../../components/HeroLight.astro';
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+	return import.meta.env.DEV ? [{ params: { page: 'social-card' } }] : [];
+}
+---
+
+<Layout title="Social card" description="The link preview image, drawn at 1200 by 630 for capturing.">
+	<script is:inline>
+		document.documentElement.dataset.theme = 'light';
+	</script>
+	<main class="social-card-page">
+		<div class="social-card">
+			<HeroLight />
+			<div class="social-card-text">
+				<p class="social-card-brand">
+					<EmberrCat size={34} />
+					<span>Emberr</span>
+				</p>
+				<h1 class="social-card-title">
+					<span class="heading-strong">Private Workspace</span>
+				</h1>
+				<p class="social-card-summary">Block-based notes, daily pages and a calendar. Works offline, no account.</p>
+			</div>
+			<div class="social-card-screens">
+				<AppScreens />
+			</div>
+		</div>
+	</main>
+</Layout>
+
+<style>
+	.social-card-page {
+		padding: 40px;
+	}
+
+	.social-card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 1200px;
+		height: 630px;
+		overflow: hidden;
+		background-color: var(--color-canvas);
+	}
+
+	.social-card-text {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding-top: 44px;
+		text-align: center;
+	}
+
+	.social-card-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-family: var(--font-main);
+		font-size: 1.75rem;
+		line-height: 1;
+	}
+
+	.social-card-title {
+		margin-top: 18px;
+		font-family: var(--font-main);
+		font-size: 4rem;
+		font-weight: 400;
+		line-height: 1.05;
+	}
+
+	.social-card-summary {
+		margin-top: 14px;
+		color: var(--color-text-secondary);
+		font-size: 1.375rem;
+	}
+
+	.social-card-screens {
+		position: relative;
+		width: 1080px;
+		margin-top: 36px;
+	}
+</style>
