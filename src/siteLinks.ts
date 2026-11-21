@@ -17,9 +17,7 @@ export const siteLinks = {
 
 export const latestReleaseManifestUrl = `${latestReleaseDownloadUrl}/latest.json`;
 
-export function versionDownloadUrl(version: string, fileName: string): string {
-	return `${downloadsServer}/v${version}/${fileName}`;
-}
+export const obtainiumVersionPattern = String.raw`Version (\d+\.\d+\.\d+)`;
 
 const obtainiumAppSettings = {
 	id: 'com.emberr',
@@ -27,8 +25,10 @@ const obtainiumAppSettings = {
 	author: 'Emberr',
 	name: 'Emberr',
 	additionalSettings: JSON.stringify({
-		customLinkFilterRegex: String.raw`/v\d+\.\d+\.\d+/Emberr-android\.apk$`,
-		versionExtractionRegEx: String.raw`\d+\.\d+\.\d+`,
+		customLinkFilterRegex: String.raw`Emberr-android\.apk$`,
+		versionExtractWholePage: true,
+		versionExtractionRegEx: obtainiumVersionPattern,
+		matchGroupToUse: '1',
 		versionDetection: true
 	})
 };
