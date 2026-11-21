@@ -1,4 +1,5 @@
 import { appScreenIcons } from '../components/appScreenIcons';
+import { edgeDrawingBetween, type Point } from './canvasEdges';
 
 type DatabaseStatus = 'To do' | 'Doing' | 'Done';
 type DatabaseView = 'table' | 'board' | 'gallery';
@@ -14,18 +15,11 @@ interface IndexedDatabaseRow {
 	index: number;
 }
 
-interface Point {
-	x: number;
-	y: number;
-}
-
 const copiedFeedbackInMilliseconds = 1500;
 const largestTableColumnCount = 4;
 const canvasZoom = 0.7;
 const canvasCardWidthInDp = 175;
 const canvasCardHeightInDp = 56;
-const canvasArrowWingLengthInDp = 9 * canvasZoom;
-const canvasArrowWingAngleInRadians = Math.PI / 6;
 const voicePlaybackLengthInMilliseconds = 8000;
 const voiceDurationInSeconds = 78;
 const hiddenPassword = '••••••••••••';
@@ -226,45 +220,12 @@ function startCanvasPreviews(root: ParentNode) {
 		}
 
 		function redrawEdge() {
-			const fromCard = cardPosition(cards[0]);
-			const toCard = cardPosition(cards[1]);
-			const fromCenter = { x: fromCard.x + canvasCardWidthInDp / 2, y: fromCard.y + canvasCardHeightInDp / 2 };
-			const toCenter = { x: toCard.x + canvasCardWidthInDp / 2, y: toCard.y + canvasCardHeightInDp / 2 };
-			const isSideBySide = Math.abs(toCenter.x - fromCenter.x) > Math.abs(toCenter.y - fromCenter.y);
-			const sign = Math.sign(isSideBySide ? toCenter.x - fromCenter.x : toCenter.y - fromCenter.y) || 1;
-			const startDirection = isSideBySide ? { x: sign, y: 0 } : { x: 0, y: sign };
-			const start = {
-				x: fromCenter.x + startDirection.x * (canvasCardWidthInDp / 2),
-				y: fromCenter.y + startDirection.y * (canvasCardHeightInDp / 2)
-			};
-			const end = {
-				x: toCenter.x - startDirection.x * (canvasCardWidthInDp / 2),
-				y: toCenter.y - startDirection.y * (canvasCardHeightInDp / 2)
-			};
-			const distanceInWorldUnits = Math.hypot(end.x - start.x, end.y - start.y) / canvasZoom;
-			const reach = Math.min(Math.max(distanceInWorldUnits / 2, 30), 150) * canvasZoom;
-			const firstControl = { x: start.x + startDirection.x * reach, y: start.y + startDirection.y * reach };
-			const secondControl = { x: end.x - startDirection.x * reach, y: end.y - startDirection.y * reach };
-			edge.setAttribute(
-				'd',
-				`M${start.x} ${start.y} C${firstControl.x} ${firstControl.y} ${secondControl.x} ${secondControl.y} ${end.x} ${end.y}`
-			);
-
-			const backAngle = Math.atan2(secondControl.y - end.y, secondControl.x - end.x);
-			const wingPoint = (angle: number) => ({
-				x: end.x + Math.cos(angle) * canvasArrowWingLengthInDp,
-				y: end.y + Math.sin(angle) * canvasArrowWingLengthInDp
-			});
-			const firstWing = wingPoint(backAngle + canvasArrowWingAngleInRadians);
-			const secondWing = wingPoint(backAngle - canvasArrowWingAngleInRadians);
-			arrowhead.setAttribute('d', `M${firstWing.x} ${firstWing.y} L${end.x} ${end.y} L${secondWing.x} ${secondWing.y}`);
-
-			const middle = {
-				x: 0.125 * start.x + 0.375 * firstControl.x + 0.375 * secondControl.x + 0.125 * end.x,
-				y: 0.125 * start.y + 0.375 * firstControl.y + 0.375 * secondControl.y + 0.125 * end.y
-			};
-			edgeLabel.style.setProperty('--label-x', String(middle.x));
-			edgeLabel.style.setProperty('--label-y', String(middle.y));
+			const cardBox = (card: HTMLElement) => ({ ...cardPosition(card), width: canvasCardWidthInDp, height: canvasCardHeightInDp });
+			const drawing = edgeDrawingBetween(cardBox(cards[0]), cardBox(cards[1]), canvasZoom);
+			edge.setAttribute('d', drawing.edgePath);
+			arrowhead.setAttribute('d', drawing.arrowheadPath);
+			edgeLabel.style.setProperty('--label-x', String(drawing.labelPoint.x));
+			edgeLabel.style.setProperty('--label-y', String(drawing.labelPoint.y));
 		}
 
 		cards.forEach((card) => {
