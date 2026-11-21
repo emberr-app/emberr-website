@@ -161,8 +161,10 @@ const footerGroups: FooterGroup[] = [
 		transition: color 250ms ease;
 	}
 
-	.footer-links a:hover {
-		color: var(--color-text);
+	@media (hover: hover) {
+		.footer-links a:hover {
+			color: var(--color-text);
+		}
 	}
 
 	.footer-bottom {
@@ -177,8 +179,10 @@ const footerGroups: FooterGroup[] = [
 		font-size: 0.8125rem;
 	}
 
-	.footer-bottom a:hover {
-		color: var(--color-text);
+	@media (hover: hover) {
+		.footer-bottom a:hover {
+			color: var(--color-text);
+		}
 	}
 
 	@media (min-width: 640px) {

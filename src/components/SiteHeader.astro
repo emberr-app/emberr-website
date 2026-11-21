@@ -162,8 +162,10 @@ const navigationLinks: NavigationLink[] = [
 		transition: background-color 200ms ease;
 	}
 
-	.header-icon-button:hover {
-		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+	@media (hover: hover) {
+		.header-icon-button:hover {
+			background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+		}
 	}
 
 	.theme-toggle svg {
@@ -213,10 +215,12 @@ const navigationLinks: NavigationLink[] = [
 		transition: color 200ms ease;
 	}
 
-	.nav-link:hover {
-		color: var(--color-text);
-		text-decoration: underline;
-		text-underline-offset: 5px;
+	@media (hover: hover) {
+		.nav-link:hover {
+			color: var(--color-text);
+			text-decoration: underline;
+			text-underline-offset: 5px;
+		}
 	}
 
 	.menu-toggle svg {
@@ -266,8 +270,10 @@ const navigationLinks: NavigationLink[] = [
 		text-decoration: none;
 	}
 
-	.site-menu-link:hover {
-		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+	@media (hover: hover) {
+		.site-menu-link:hover {
+			background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+		}
 	}
 
 	.header-download {
