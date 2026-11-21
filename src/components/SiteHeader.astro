@@ -38,6 +38,9 @@ const navigationLinks: NavigationLink[] = [
 			<span class="header-download">
 				<ButtonLink href="/#download" size="small">Download</ButtonLink>
 			</span>
+			<a class="header-icon-button header-download-icon" href="/#download" aria-label="Download">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('download')} />
+			</a>
 			<button
 				class="header-icon-button menu-toggle"
 				type="button"
@@ -55,9 +58,6 @@ const navigationLinks: NavigationLink[] = [
 		{navigationLinks.map((link) => <a class="site-menu-link" href={link.href}>{link.label}</a>)}
 	</nav>
 </header>
-<div class="floating-download">
-	<ButtonLink href="/#download">Download</ButtonLink>
-</div>
 
 <script>
 	import { browserBarColorByTheme, themeStorageKey, type Theme } from '../theme';
@@ -283,14 +283,9 @@ const navigationLinks: NavigationLink[] = [
 		background-color: color-mix(in srgb, var(--color-text) 30%, transparent);
 	}
 
-	.floating-download {
-		position: fixed;
-		bottom: calc(20px + env(safe-area-inset-bottom));
-		left: 50%;
-		z-index: 50;
-		border-radius: 8px;
-		box-shadow: var(--shadow-raised);
-		transform: translateX(-50%);
+	.header-download-icon svg {
+		width: 20px;
+		height: 20px;
 	}
 
 	@media (min-width: 768px) {
@@ -309,7 +304,7 @@ const navigationLinks: NavigationLink[] = [
 
 		.menu-toggle,
 		.site-menu,
-		.floating-download {
+		.header-download-icon {
 			display: none;
 		}
 	}
