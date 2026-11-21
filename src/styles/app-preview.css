@@ -2,6 +2,14 @@
   --app-preview-background: #ffffff;
 }
 
+.app-preview-light-text {
+  color-scheme: light;
+  --color-text: #0d0d0d;
+  --color-text-secondary: #474747;
+  --color-card: #ffffff;
+  color: var(--color-text);
+}
+
 .app-theme {
   --app-background: var(--app-preview-background);
   --app-on-background: #000000;

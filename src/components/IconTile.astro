@@ -4,12 +4,11 @@ import { outlineIconMarkup, type HighlightColorName, type IconName } from './ico
 interface Props {
 	icon: IconName;
 	color: HighlightColorName;
-	size?: 'small' | 'regular';
 }
 
-const { icon, color, size = 'regular' } = Astro.props;
+const { icon, color } = Astro.props;
 ---
 
-<span class:list={['icon-tile', `icon-tile-${size}`, `icon-tile-${color}`]} aria-hidden="true">
+<span class:list={['icon-tile', 'icon-tile-small', `icon-tile-${color}`]} aria-hidden="true">
 	<svg viewBox="0 0 24 24" fill="none" set:html={outlineIconMarkup(icon)} />
 </span>

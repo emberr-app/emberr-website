@@ -21,7 +21,7 @@ export interface BlockType {
 	color: HighlightColorName;
 	preview: BlockPreviewKind;
 	previewWidthInDp: number;
-	isOnShortList?: boolean;
+	isAlwaysShown?: boolean;
 }
 
 export const blockTypes: BlockType[] = [
@@ -35,7 +35,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'To-do lists',
-		isOnShortList: true,
+		isAlwaysShown: true,
 		summary: 'checkboxes for tasks inside any note.',
 		icon: 'checkbox',
 		color: 'green',
@@ -52,7 +52,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Tables',
-		isOnShortList: true,
+		isAlwaysShown: true,
 		summary: 'rows and columns with cell colors, right in the note.',
 		icon: 'table',
 		color: 'orange',
@@ -61,7 +61,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Databases',
-		isOnShortList: true,
+		isAlwaysShown: true,
 		summary: 'table, board and gallery views, with filters and formulas.',
 		icon: 'database',
 		color: 'yellow',
@@ -70,7 +70,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Code',
-		isOnShortList: true,
+		isAlwaysShown: true,
 		summary: 'code blocks for snippets and commands.',
 		icon: 'code',
 		color: 'lime',
@@ -79,7 +79,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Canvas',
-		isOnShortList: true,
+		isAlwaysShown: true,
 		summary: 'draw freehand and connect ideas with arrows.',
 		icon: 'canvas',
 		color: 'pink',
@@ -96,7 +96,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Voice notes',
-		isOnShortList: true,
+		isAlwaysShown: true,
 		summary: 'record audio straight into a note.',
 		icon: 'voice',
 		color: 'orange',

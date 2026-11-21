@@ -50,8 +50,8 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 						<div class="feature-visual feature-visual-sync">
 							<ul class="sync-pathways">
 								{syncPathways.map((pathway) => (
-									<li class="sync-pathway">
-										<IconTile icon={pathway.icon} color={pathway.color} size="small" />
+									<li class="sync-pathway app-preview-light-text">
+										<IconTile icon={pathway.icon} color={pathway.color} />
 										<div>
 											<p class="sync-pathway-title">{pathway.title}</p>
 											<p class="sync-pathway-detail">{pathway.detail}</p>
@@ -160,11 +160,6 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 		border-radius: 16px;
 		background-color: var(--app-preview-background);
 		box-shadow: var(--shadow-card);
-		color-scheme: light;
-		--color-text: #0d0d0d;
-		--color-text-secondary: #474747;
-		--color-card: #ffffff;
-		color: var(--color-text);
 	}
 
 	.sync-pathway-title {

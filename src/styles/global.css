@@ -308,17 +308,6 @@ img {
   color: var(--icon-tile-ink);
 }
 
-.icon-tile-regular {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-
-.icon-tile-regular svg {
-  width: 24px;
-  height: 24px;
-}
-
 .icon-tile-small {
   width: 36px;
   height: 36px;

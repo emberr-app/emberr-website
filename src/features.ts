@@ -2,17 +2,17 @@ import type { HighlightColorName, IconName } from './components/icons';
 
 export type FeatureVisual = 'editor' | 'canvas' | 'calendar' | 'sync' | 'themes';
 
-export interface Feature {
+interface FeatureCopy {
 	title: string;
 	description: string;
 	icon: IconName;
+}
+
+export interface Feature extends FeatureCopy {
 	color: HighlightColorName;
 }
 
-export interface FeatureRow {
-	title: string;
-	description: string;
-	icon: IconName;
+export interface FeatureRow extends FeatureCopy {
 	visual: FeatureVisual;
 }
 
