@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import '../styles/app-preview.css';
 import mountFujiCover from '../assets/covers/mount-fuji.jpg';
 import { appScreenIcons } from './appScreenIcons';
-import IconTile from './IconTile.astro';
+import PlainIcon from './PlainIcon.astro';
 import PreviewCheckbox from './PreviewCheckbox.astro';
 import PreviewTable from './PreviewTable.astro';
 import { databaseTableMarkup, type DatabaseRow } from '../scripts/blockPreviews';
@@ -373,13 +373,8 @@ const voiceWaveformBarHeights = [
 						</div>
 					</div>
 					<div class="block-name-row">
-						<IconTile icon={blockType.icon} color={blockType.color} size="small" />
-						<span class="block-name-text">
-							<span class="block-name">{blockType.name}</span>
-							<span class="block-hint" data-block-hint data-done-hint={blockType.doneHint}>
-								{blockType.hint}
-							</span>
-						</span>
+						<PlainIcon icon={blockType.icon} size={20} />
+						<span class="block-name">{blockType.name}</span>
 					</div>
 				</li>
 			))
@@ -447,29 +442,14 @@ const voiceWaveformBarHeights = [
 		padding-inline: 4px;
 	}
 
-	.block-name-text {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
+	.block-name-row :global(.plain-icon) {
+		transform: translateY(-2px);
 	}
 
 	.block-name {
 		font-size: 1rem;
 		font-weight: 500;
 		line-height: 1.3;
-	}
-
-	.block-hint {
-		color: var(--color-text-secondary);
-		font-size: 0.875rem;
-		line-height: 1.4;
-	}
-
-	.block-hint-handwritten {
-		color: var(--color-text);
-		font-family: var(--font-hand);
-		font-size: 1rem;
-		line-height: 1.225;
 	}
 
 	.blocks-show-all {

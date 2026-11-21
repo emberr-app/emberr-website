@@ -1,5 +1,6 @@
 ---
 import IconTile from './IconTile.astro';
+import PlainIcon from './PlainIcon.astro';
 import '../styles/app-preview.css';
 import CalendarWeekPreview from './CalendarWeekPreview.astro';
 import CanvasPreview from './CanvasPreview.astro';
@@ -21,10 +22,7 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 			featureRows.map((feature) => (
 				<article class="feature-row">
 					<div class="feature-text">
-						<div class="feature-label">
-							<IconTile icon={feature.icon} color={feature.color} />
-							<p class="eyebrow">{feature.group}</p>
-						</div>
+						<PlainIcon icon={feature.icon} size={28} />
 						<h3 class="feature-row-title">{feature.title}</h3>
 						<p class="feature-description">{feature.description}</p>
 					</div>
@@ -71,7 +69,7 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 		{
 			moreFeatures.map((feature) => (
 				<li class={`more-feature tint-${feature.color}`}>
-					<IconTile icon={feature.icon} color={feature.color} />
+					<PlainIcon icon={feature.icon} size={24} />
 					<h3 class="more-feature-title">{feature.title}</h3>
 					<p class="more-feature-description">{feature.description}</p>
 				</li>
@@ -98,18 +96,8 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 		gap: 28px;
 	}
 
-	.feature-label {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
-
-	.feature-label .eyebrow {
-		color: var(--color-text-secondary);
-	}
-
 	.feature-row-title {
-		margin-top: 24px;
+		margin-top: 20px;
 		font-family: var(--font-main);
 		font-size: 2rem;
 		line-height: 1.1;
@@ -209,7 +197,7 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 	}
 
 	.more-feature-title {
-		margin-top: 24px;
+		margin-top: 16px;
 		font-family: var(--font-main);
 		font-size: 1.25rem;
 		font-weight: 500;

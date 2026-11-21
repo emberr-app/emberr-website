@@ -16,20 +16,17 @@ export type BlockPreviewKind =
 
 export interface BlockType {
 	name: string;
-	hint: string;
 	summary: string;
 	icon: IconName;
 	color: HighlightColorName;
 	preview: BlockPreviewKind;
 	previewWidthInDp: number;
-	doneHint?: string;
 	isOnShortList?: boolean;
 }
 
 export const blockTypes: BlockType[] = [
 	{
 		name: 'Text and headings',
-		hint: 'Click to edit',
 		summary: 'paragraphs, headings, quotes, callouts and lists.',
 		icon: 'text',
 		color: 'blue',
@@ -39,17 +36,14 @@ export const blockTypes: BlockType[] = [
 	{
 		name: 'To-do lists',
 		isOnShortList: true,
-		hint: 'Tick a task',
 		summary: 'checkboxes for tasks inside any note.',
 		icon: 'checkbox',
 		color: 'green',
 		preview: 'todo',
-		previewWidthInDp: 360,
-		doneHint: 'All done. Nice.'
+		previewWidthInDp: 360
 	},
 	{
 		name: 'Toggles',
-		hint: 'Fold it away',
 		summary: 'fold a section away until you need it.',
 		icon: 'toggle',
 		color: 'purple',
@@ -59,7 +53,6 @@ export const blockTypes: BlockType[] = [
 	{
 		name: 'Tables',
 		isOnShortList: true,
-		hint: 'Edit cells, add a column',
 		summary: 'rows and columns with cell colors, right in the note.',
 		icon: 'table',
 		color: 'orange',
@@ -69,7 +62,6 @@ export const blockTypes: BlockType[] = [
 	{
 		name: 'Databases',
 		isOnShortList: true,
-		hint: 'Switch views, search, sort, filter, add rows',
 		summary: 'table, board and gallery views, with filters and formulas.',
 		icon: 'database',
 		color: 'yellow',
@@ -79,7 +71,6 @@ export const blockTypes: BlockType[] = [
 	{
 		name: 'Code',
 		isOnShortList: true,
-		hint: 'Type some Python',
 		summary: 'code blocks for snippets and commands.',
 		icon: 'code',
 		color: 'lime',
@@ -89,7 +80,6 @@ export const blockTypes: BlockType[] = [
 	{
 		name: 'Canvas',
 		isOnShortList: true,
-		hint: 'Drag the cards',
 		summary: 'draw freehand and connect ideas with arrows.',
 		icon: 'canvas',
 		color: 'pink',
@@ -98,7 +88,6 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Images and documents',
-		hint: 'Click the photo',
 		summary: 'attach photos and files to any note.',
 		icon: 'image',
 		color: 'red',
@@ -108,7 +97,6 @@ export const blockTypes: BlockType[] = [
 	{
 		name: 'Voice notes',
 		isOnShortList: true,
-		hint: 'Press play',
 		summary: 'record audio straight into a note.',
 		icon: 'voice',
 		color: 'orange',
@@ -117,7 +105,6 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Links',
-		hint: 'Copy or open the link',
 		summary: 'bookmark web pages and link notes together.',
 		icon: 'link',
 		color: 'blue',
@@ -126,7 +113,6 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Logins',
-		hint: 'Show the password',
 		summary: 'usernames and passwords, with a password generator.',
 		icon: 'key',
 		color: 'yellow',
@@ -135,7 +121,6 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Movies and shows',
-		hint: 'Change the status',
 		summary: 'a watchlist with posters, cast and where to watch.',
 		icon: 'film',
 		color: 'red',
