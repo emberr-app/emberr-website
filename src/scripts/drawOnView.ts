@@ -13,7 +13,7 @@ function drawEachWhenVisible(elements: HTMLElement[]) {
 				observer.unobserve(entry.target);
 			});
 		},
-		{ threshold: 1, rootMargin: '0px 0px -10% 0px' }
+		{ threshold: 0.6, rootMargin: '0px 0px -10% 0px' }
 	);
 	elements.forEach((element) => observer.observe(element));
 }
