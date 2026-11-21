@@ -1,0 +1,74 @@
+import type { APIRoute } from 'astro';
+import { appFacts } from '../appFacts';
+import { blockTypes } from '../blockTypes';
+import releaseNotes from '../documents/whats-new.md?raw';
+import { faqQuestions } from '../faqQuestions';
+import { featureRows, moreFeatures, syncPathways } from '../features';
+import { privacyPromises } from '../privacyPromises';
+import { downloadLinks, siteLinks } from '../siteLinks';
+
+const summary =
+	'Emberr: Private Workspace is a free, open-source (GNU AGPL-3.0) notes app with tasks, a calendar and reminders, for Android, Linux and Windows. It works offline, needs no account and keeps your notes on your own devices. Emberr is in beta.';
+
+function lowercaseFirstLetter(text: string): string {
+	return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+function latestRelease(): { version: string; date: string } | null {
+	const match = releaseNotes.match(/^## (.+)\n+\*(.+?)\*/m);
+	return match ? { version: match[1].trim(), date: match[2].trim() } : null;
+}
+
+function section(title: string, lines: string[]): string {
+	return [`## ${title}`, '', ...lines].join('\n');
+}
+
+export const GET: APIRoute = ({ site }) => {
+	const pageUrl = (path: string) => new URL(path, site).href;
+	const release = latestRelease();
+	const syncOptions = syncPathways.map((pathway) => `${pathway.title} (${lowercaseFirstLetter(pathway.detail)})`).join('; ');
+
+	const text = [
+		'# Emberr',
+		`> ${summary}`,
+		section(
+			'At a glance',
+			appFacts.map((fact) => `- ${fact.value} ${fact.label}`)
+		),
+		section('Features', [
+			...[...featureRows, ...moreFeatures].map((feature) => `- ${feature.title}: ${feature.description}`),
+			`- Ways to sync: ${syncOptions}.`,
+			'- On Linux and Windows, Emberr updates itself from inside the app.'
+		]),
+		section(
+			'Blocks',
+			blockTypes.map((blockType) => `- ${blockType.name}: ${blockType.summary}`)
+		),
+		section('Privacy', [
+			...privacyPromises.map((promise) => `- ${`${promise.text}${promise.highlightedEnding ?? ''}`.trim()}`),
+			`- [Full privacy policy](${pageUrl('/privacy')})`,
+			`- [Security policy](${pageUrl('/security')}): what is encrypted today, known gaps, and how to report a vulnerability.`,
+			`- [What's New](${pageUrl('/whats-new')}): release notes for every version, newest first.${release ? ` The latest release is ${release.version} (${release.date}).` : ''}`
+		]),
+		section(
+			'FAQ',
+			faqQuestions.map((item) => `- ${item.question} ${item.answer}`)
+		),
+		section('Download', [
+			`- [Obtainium](${downloadLinks.obtainium}): automatic updates on Android from the GitHub releases. The link opens Obtainium with Emberr already added.`,
+			`- [Google Play closed testing](${downloadLinks.playTesting}): join the Emberr testers group, then install Emberr: Private Workspace from Google Play using the link in the group.`,
+			`- [Android APK](${downloadLinks.androidApk})`,
+			`- [Linux tarball](${downloadLinks.linuxTarball}): recommended for Linux. Adds Emberr to your app menu, for your user only, with no root needed.`,
+			`- [Linux AppImage](${downloadLinks.linuxAppImage}): one file, nothing to install.`,
+			`- [Windows installer](${downloadLinks.windowsInstaller}): not code-signed yet, so Windows may show "Windows protected your PC". Click More info, then Run anyway.`,
+			`- [All releases](${siteLinks.releases})`
+		]),
+		section('Links', [
+			`- [Source code on GitHub](${siteLinks.github})`,
+			`- [Emberr on X](${siteLinks.x})`,
+			`- [r/Emberr on Reddit](${siteLinks.reddit})`
+		])
+	].join('\n\n');
+
+	return new Response(`${text}\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+};
