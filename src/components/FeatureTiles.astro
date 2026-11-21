@@ -4,10 +4,11 @@ import type { HighlightColorName, IconName } from './icons';
 import '../styles/app-preview.css';
 import CalendarWeekPreview from './CalendarWeekPreview.astro';
 import SlashMenuPreview from './SlashMenuPreview.astro';
+import ThemePreview from './ThemePreview.astro';
 
-type FeatureGroup = 'Write' | 'Plan' | 'Private';
+type FeatureGroup = 'Write' | 'Plan' | 'Private' | 'Style';
 
-type FeatureVisual = 'editor' | 'calendar' | 'sync';
+type FeatureVisual = 'editor' | 'calendar' | 'sync' | 'themes';
 
 interface Feature {
 	title: string;
@@ -55,17 +56,19 @@ const featureRows: FeatureRow[] = [
 		icon: 'sync',
 		color: 'green',
 		visual: 'sync'
-	}
-];
-
-const moreFeatures: Feature[] = [
+	},
 	{
+		group: 'Style',
 		title: 'Make it yours',
 		description:
 			"13 color themes, or your wallpaper's colors on Android. Paper texture, interface scale from 80% to 200% and 18 languages. Split view with up to 4 notes side by side on desktop, and 11 home screen widgets and App Lock on Android.",
 		icon: 'themes',
-		color: 'pink'
-	},
+		color: 'pink',
+		visual: 'themes'
+	}
+];
+
+const moreFeatures: Feature[] = [
 	{
 		title: 'Spaces and people',
 		description:
@@ -124,6 +127,11 @@ const syncPathways: SyncPathway[] = [
 					{feature.visual === 'calendar' && (
 						<div class="feature-visual feature-visual-calendar">
 							<CalendarWeekPreview />
+						</div>
+					)}
+					{feature.visual === 'themes' && (
+						<div class="feature-visual feature-visual-themes">
+							<ThemePreview />
 						</div>
 					)}
 					{feature.visual === 'sync' && (
@@ -215,6 +223,11 @@ const syncPathways: SyncPathway[] = [
 		background-color: var(--tint-orange);
 	}
 
+	.feature-visual-themes {
+		padding: 24px;
+		background-color: var(--tint-pink);
+	}
+
 	.feature-visual-sync {
 		display: grid;
 		place-items: center;
@@ -291,9 +304,15 @@ const syncPathways: SyncPathway[] = [
 		}
 	}
 
+	@media (min-width: 640px) and (max-width: 1099px) {
+		.more-feature:last-child:nth-child(odd) {
+			grid-column: span 2;
+		}
+	}
+
 	@media (min-width: 1100px) {
 		.more-features {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 
@@ -333,6 +352,10 @@ const syncPathways: SyncPathway[] = [
 			padding: 40px;
 		}
 
+		.feature-visual-themes {
+			padding: 40px;
+		}
+
 		.feature-visual-sync {
 			min-height: 360px;
 			padding: 48px 40px;
@@ -348,6 +371,11 @@ const syncPathways: SyncPathway[] = [
 	}
 
 	@media (max-width: 639px) {
+		.feature-visual-themes {
+			--shadow-card: var(--shadow-compact);
+			padding: 16px;
+		}
+
 		.feature-visual-editor,
 		.feature-visual-calendar {
 			--shadow-card: var(--shadow-compact);
