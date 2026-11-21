@@ -1,7 +1,6 @@
 ---
 import ButtonLink from './ButtonLink.astro';
 import EmberrCat from './EmberrCat.astro';
-import SleepyCat from './SleepyCat.astro';
 import { siteLinks } from '../siteLinks';
 
 interface FooterLink {
@@ -47,12 +46,7 @@ const footerGroups: FooterGroup[] = [
 <footer class="site-footer">
 	<div class="page-width footer-content">
 		<div class="footer-closing">
-			<div class="footer-closing-text">
-				<span class="footer-cat">
-					<SleepyCat size={56} />
-				</span>
-				<p class="footer-closing-title">Your notes, on your own devices.</p>
-			</div>
+			<p class="footer-closing-title">Your notes, on your own devices.</p>
 			<ButtonLink href="/#download" variant="light">Download Emberr</ButtonLink>
 		</div>
 		<div class="footer-columns">
@@ -115,20 +109,6 @@ const footerGroups: FooterGroup[] = [
 		gap: 32px;
 		padding-bottom: 72px;
 		border-bottom: 1px solid var(--color-inverse-border);
-	}
-
-	.footer-closing-text {
-		display: grid;
-		justify-items: start;
-		gap: 24px;
-	}
-
-	.footer-cat {
-		display: inline-flex;
-	}
-
-	.footer-cat :global(.sleepy-cat) {
-		--cat-eye-color: var(--color-inverse);
 	}
 
 	.footer-closing-title {
