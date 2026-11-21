@@ -1,5 +1,5 @@
 ---
-type ArrowShape = 'curve' | 'squiggle' | 'swoop';
+type ArrowShape = 'curve' | 'swoop';
 
 interface Props {
 	arrow: 'down-left' | 'down-right';
@@ -13,7 +13,6 @@ interface ArrowDrawing {
 
 const arrowDrawings: Record<ArrowShape, ArrowDrawing> = {
 	curve: { shaft: 'M4 6 C 20 4, 34 14, 40 36', head: 'M31 31 L 40 36 L 43 26' },
-	squiggle: { shaft: 'M2 8 C 8 2, 12 14, 18 8 S 28 4, 30 14 S 38 26, 40 36', head: 'M33.4 28.5 L 40 36 L 43.2 26.5' },
 	swoop: { shaft: 'M6 2 C 2 20, 22 30, 40 36', head: 'M33 28.5 L 40 36 L 30 38' }
 };
 

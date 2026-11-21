@@ -5,14 +5,12 @@ import HandNote from './HandNote.astro';
 interface Props {
 	note?: string;
 	arrowShape?: ComponentProps<typeof HandNote>['shape'];
-	notePosition?: 'left' | 'above-left';
-	around: 'button' | 'number';
 }
 
-const { note, arrowShape, notePosition = 'left', around } = Astro.props;
+const { note, arrowShape } = Astro.props;
 ---
 
-<span class:list={['hand-circle', `hand-circle-around-${around}`]} data-draw-on-view>
+<span class="hand-circle" data-draw-on-view>
 	<slot />
 	<svg class="hand-circle-loop" viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true">
 		<path
@@ -23,8 +21,10 @@ const { note, arrowShape, notePosition = 'left', around } = Astro.props;
 	</svg>
 	{
 		note && (
-			<span class:list={['hand-circle-note', `hand-circle-note-${notePosition}`]}>
-				<HandNote arrow="down-right" shape={arrowShape}>{note}</HandNote>
+			<span class="hand-circle-note">
+				<HandNote arrow="down-right" shape={arrowShape}>
+					{note}
+				</HandNote>
 			</span>
 		)
 	}
@@ -43,26 +43,12 @@ const { note, arrowShape, notePosition = 'left', around } = Astro.props;
 
 	.hand-circle-loop {
 		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-		pointer-events: none;
-	}
-
-	.hand-circle-around-button .hand-circle-loop {
 		top: -12px;
 		left: -18px;
 		width: calc(100% + 36px);
 		height: calc(100% + 24px);
-	}
-
-	.hand-circle-around-number .hand-circle-loop {
-		top: -0.28em;
-		left: -0.55em;
-		width: calc(100% + 1.1em);
-		height: calc(100% + 0.5em);
+		overflow: visible;
+		pointer-events: none;
 	}
 
 	.hand-circle-loop path {
@@ -81,23 +67,14 @@ const { note, arrowShape, notePosition = 'left', around } = Astro.props;
 
 	.hand-circle-note {
 		position: absolute;
-		display: none;
+		right: calc(100% + 20px);
+		bottom: calc(100% + 2px);
 		white-space: nowrap;
 	}
 
-	.hand-circle-note-left {
-		right: calc(100% + 20px);
-		bottom: calc(100% + 2px);
-	}
-
-	.hand-circle-note-above-left {
-		right: calc(100% + 14px);
-		bottom: calc(100% + 28px);
-	}
-
-	@media (min-width: 960px) {
-		.hand-circle-note {
-			display: block;
+	@media (max-width: 959px) {
+		.hand-circle-note :global(.hand-note) {
+			font-size: 1.125rem;
 		}
 	}
 
