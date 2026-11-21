@@ -12,11 +12,16 @@ import Privacy from '../components/Privacy.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Layout from '../layouts/Layout.astro';
+import { getHeadings as getReleaseHeadings } from '../documents/whats-new.md';
 import { faqQuestions } from '../faqQuestions';
 import { siteLinks } from '../siteLinks';
 
 const alternateAppName = 'Emberr: Private Workspace';
-const pageTitle = 'Emberr: Private Workspace · Offline notes, tasks and calendar';
+const latestVersion = getReleaseHeadings().find((heading) => heading.depth === 2)?.text;
+const homeUrl = new URL('/', Astro.site).href;
+const logoUrl = new URL(emberrIcon.src, Astro.site).href;
+const organizationId = `${homeUrl}#organization`;
+const pageTitle = 'Emberr: Private Workspace · Block-based notes, tasks and calendar';
 const pageDescription =
 	'A free, open-source notes app with tasks, a calendar and reminders. Works offline, needs no account and keeps your notes on your device. Android, Linux, Windows.';
 
@@ -26,7 +31,8 @@ const softwareApplicationData = {
 	name: 'Emberr',
 	alternateName: alternateAppName,
 	description: pageDescription,
-	url: new URL('/', Astro.site).href,
+	url: homeUrl,
+	softwareVersion: latestVersion,
 	applicationCategory: 'ProductivityApplication',
 	applicationSubCategory: 'Note-taking',
 	operatingSystem: 'Android, Linux, Windows',
@@ -43,7 +49,7 @@ const softwareApplicationData = {
 		'Optional AI chat with a local model or your own API key'
 	],
 	license: 'https://www.gnu.org/licenses/agpl-3.0.html',
-	image: new URL(emberrIcon.src, Astro.site).href,
+	image: logoUrl,
 	screenshot: new URL(socialCard.src, Astro.site).href,
 	downloadUrl: siteLinks.releases,
 	author: {
@@ -51,7 +57,27 @@ const softwareApplicationData = {
 		name: 'Benny',
 		url: siteLinks.developerProfile
 	},
+	publisher: { '@id': organizationId },
 	sameAs: [siteLinks.github, siteLinks.x, siteLinks.reddit]
+};
+
+const organizationData = {
+	'@context': 'https://schema.org',
+	'@type': 'Organization',
+	'@id': organizationId,
+	name: 'Emberr',
+	url: homeUrl,
+	logo: logoUrl,
+	sameAs: [siteLinks.github, siteLinks.x, siteLinks.reddit]
+};
+
+const websiteData = {
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	name: 'Emberr',
+	alternateName: alternateAppName,
+	url: homeUrl,
+	publisher: { '@id': organizationId }
 };
 
 const frequentlyAskedQuestionsData = {
@@ -68,6 +94,8 @@ const frequentlyAskedQuestionsData = {
 <Layout title={pageTitle} description={pageDescription}>
 	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(softwareApplicationData)} />
 	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(frequentlyAskedQuestionsData)} />
+	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(organizationData)} />
+	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(websiteData)} />
 	<SiteHeader />
 	<main>
 		<Hero />
