@@ -23,6 +23,7 @@ export interface BlockType {
 	preview: BlockPreviewKind;
 	previewWidthInDp: number;
 	doneHint?: string;
+	isOnShortList?: boolean;
 }
 
 export const blockTypes: BlockType[] = [
@@ -37,6 +38,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'To-do lists',
+		isOnShortList: true,
 		hint: 'Tick a task',
 		summary: 'checkboxes for tasks inside any note.',
 		icon: 'checkbox',
@@ -56,6 +58,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Tables',
+		isOnShortList: true,
 		hint: 'Edit cells, add a column',
 		summary: 'rows and columns with cell colors, right in the note.',
 		icon: 'table',
@@ -65,6 +68,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Databases',
+		isOnShortList: true,
 		hint: 'Switch views, search, sort, filter, add rows',
 		summary: 'table, board and gallery views, with filters and formulas.',
 		icon: 'database',
@@ -74,6 +78,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Code',
+		isOnShortList: true,
 		hint: 'Type some Python',
 		summary: 'code blocks for snippets and commands.',
 		icon: 'code',
@@ -83,6 +88,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Canvas',
+		isOnShortList: true,
 		hint: 'Drag the cards',
 		summary: 'draw freehand and connect ideas with arrows.',
 		icon: 'canvas',
@@ -101,6 +107,7 @@ export const blockTypes: BlockType[] = [
 	},
 	{
 		name: 'Voice notes',
+		isOnShortList: true,
 		hint: 'Press play',
 		summary: 'record audio straight into a note.',
 		icon: 'voice',

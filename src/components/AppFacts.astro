@@ -17,7 +17,7 @@ import { appFacts } from '../appFacts';
 
 <style>
 	.app-facts {
-		padding-bottom: 80px;
+		padding-bottom: var(--section-space);
 	}
 
 	.facts-list {
@@ -55,10 +55,6 @@ import { appFacts } from '../appFacts';
 	}
 
 	@media (min-width: 960px) {
-		.app-facts {
-			padding-bottom: 120px;
-		}
-
 		.fact {
 			flex-basis: 20%;
 			padding-inline: 16px;

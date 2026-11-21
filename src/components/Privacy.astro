@@ -12,7 +12,7 @@ import { privacyPromises } from '../privacyPromises';
 				<span class="heading-strong">We never see your notes.</span>
 				<span class="heading-soft">No account, no tracking, no ads.</span>
 			</h2>
-			<p class="section-summary">Emberr works fully offline. This is the short version of the privacy policy.</p>
+			<p class="section-summary">The short version of our privacy policy.</p>
 			<TextLink href="/privacy">Read the full privacy policy</TextLink>
 		</div>
 		<ul class="privacy-list">
@@ -33,7 +33,7 @@ import { privacyPromises } from '../privacyPromises';
 
 <style>
 	.privacy {
-		padding-block: 40px;
+		padding-block: var(--section-space);
 	}
 
 	.privacy-panel {
@@ -49,7 +49,7 @@ import { privacyPromises } from '../privacyPromises';
 
 	.privacy-list {
 		max-width: 42rem;
-		margin: 48px auto 0;
+		margin: var(--section-heading-gap) auto 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -72,16 +72,8 @@ import { privacyPromises } from '../privacyPromises';
 	}
 
 	@media (min-width: 960px) {
-		.privacy {
-			padding-block: 80px;
-		}
-
 		.privacy-panel {
 			padding: 96px 64px;
-		}
-
-		.privacy-list {
-			margin-top: 64px;
 		}
 	}
 </style>

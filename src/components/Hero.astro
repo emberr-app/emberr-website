@@ -1,6 +1,6 @@
 ---
 import AppScreens from './AppScreens.astro';
-import HandCircle from './HandCircle.astro';
+import ButtonLink from './ButtonLink.astro';
 import HeroLight from './HeroLight.astro';
 import Marker from './Marker.astro';
 import TextLink from './TextLink.astro';
@@ -16,13 +16,10 @@ import { siteLinks } from '../siteLinks';
 			<span class="heading-soft" data-typing-line>Private Workspace</span>
 		</h1>
 		<p class="hero-summary rise-in" style="animation-delay: 0.24s">
-			Block-based notes, daily pages and a calendar, with tasks and reminders built in. It works offline,
-			needs <Marker color="green">no account</Marker> and keeps your notes on your own devices.
+			Notes, daily pages and a calendar in one app. It works offline and needs <Marker color="green">no account</Marker>.
 		</p>
 		<div class="hero-actions rise-in" style="animation-delay: 0.3s">
-			<HandCircle note="it's free" arrowShape="swoop">
-				<TextLink href="#download" arrow="none">Download</TextLink>
-			</HandCircle>
+			<ButtonLink href="#download">Download</ButtonLink>
 			<TextLink href={siteLinks.github}>View on GitHub</TextLink>
 		</div>
 		<p class="hero-platforms rise-in" style="animation-delay: 0.3s">Android · Linux · Windows</p>
@@ -83,7 +80,7 @@ import { siteLinks } from '../siteLinks';
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding-block: 48px 72px;
+		padding-block: 48px var(--section-space);
 		text-align: center;
 	}
 
@@ -159,7 +156,7 @@ import { siteLinks } from '../siteLinks';
 
 	@media (min-width: 960px) {
 		.hero {
-			padding-block: 96px 120px;
+			padding-block: 96px var(--section-space);
 		}
 
 		.hero-screens {

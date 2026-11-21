@@ -8,25 +8,25 @@ export interface PrivacyPromise {
 }
 
 export const privacyPromises: PrivacyPromise[] = [
-	{ text: 'Emberr has no accounts (yet), no analytics, no ads and no tracking.', icon: 'shield', color: 'green' },
+	{ text: 'No accounts (yet), no analytics, no ads and no tracking.', icon: 'shield', color: 'green' },
 	{
-		text: 'Your notes, tasks, reminders, attachments and chats are stored only on your device.',
+		text: 'Your notes, tasks and files are stored only on your device.',
 		icon: 'phone',
 		color: 'blue'
 	},
 	{
-		text: 'Nothing is sent to us (the developers) or to any server we run, except movie and show searches, which pass through a small proxy (see the privacy policy). ',
+		text: 'Nothing is sent to us, except movie searches through a small proxy. ',
 		highlightedEnding: 'We have no way to see your notes.',
 		icon: 'eyeOff',
 		color: 'purple'
 	},
 	{
-		text: 'Emberr only connects to the internet for features you turn on or use, listed in the privacy policy.',
+		text: 'Emberr only goes online for features you turn on or use.',
 		icon: 'wifi',
 		color: 'orange'
 	},
 	{
-		text: 'AI features are disabled by default. Nothing related to AI is downloaded or sent until you turn them on.',
+		text: 'AI is off by default. Nothing is downloaded or sent until you turn it on.',
 		icon: 'sparkle',
 		color: 'yellow'
 	}
