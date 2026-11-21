@@ -399,7 +399,7 @@
   align-items: center;
   gap: calc(12 * var(--dp));
   min-height: calc(52 * var(--dp));
-  margin: calc(8 * var(--dp)) calc(16 * var(--dp)) calc(4 * var(--dp)) calc(20 * var(--dp));
+  margin: calc(8 * var(--dp)) 0 calc(4 * var(--dp)) calc(20 * var(--dp));
   padding: calc(14 * var(--dp));
   border-radius: calc(12 * var(--dp));
   background-color: var(--app-surface);
