@@ -4,65 +4,11 @@ import '../styles/app-preview.css';
 import mountFujiCover from '../assets/covers/mount-fuji.jpg';
 import { appScreenIcons } from './appScreenIcons';
 import IconTile from './IconTile.astro';
-import type { HighlightColorName, IconName } from './icons';
 import PreviewCheckbox from './PreviewCheckbox.astro';
 import PreviewTable from './PreviewTable.astro';
 import { databaseTableMarkup, type DatabaseRow } from '../scripts/blockPreviews';
 import { siteLinks } from '../siteLinks';
-
-type BlockPreviewKind =
-	| 'text'
-	| 'todo'
-	| 'toggle'
-	| 'table'
-	| 'code'
-	| 'canvas'
-	| 'database'
-	| 'media'
-	| 'voice'
-	| 'link'
-	| 'login'
-	| 'movie';
-
-interface BlockType {
-	name: string;
-	hint: string;
-	icon: IconName;
-	color: HighlightColorName;
-	preview: BlockPreviewKind;
-	previewWidthInDp: number;
-	doneHint?: string;
-}
-
-const blockTypes: BlockType[] = [
-	{ name: 'Text and headings', hint: 'Click to edit', icon: 'text', color: 'blue', preview: 'text', previewWidthInDp: 360 },
-	{
-		name: 'To-do lists',
-		hint: 'Tick a task',
-		icon: 'checkbox',
-		color: 'green',
-		preview: 'todo',
-		previewWidthInDp: 360,
-		doneHint: 'All done. Nice.'
-	},
-	{ name: 'Toggles', hint: 'Fold it away', icon: 'toggle', color: 'purple', preview: 'toggle', previewWidthInDp: 360 },
-	{ name: 'Tables', hint: 'Edit cells, add a column', icon: 'table', color: 'orange', preview: 'table', previewWidthInDp: 380 },
-	{
-		name: 'Databases',
-		hint: 'Switch views, search, sort, filter, add rows',
-		icon: 'database',
-		color: 'yellow',
-		preview: 'database',
-		previewWidthInDp: 640
-	},
-	{ name: 'Code', hint: 'Type some Python', icon: 'code', color: 'lime', preview: 'code', previewWidthInDp: 380 },
-	{ name: 'Canvas', hint: 'Drag the cards', icon: 'canvas', color: 'pink', preview: 'canvas', previewWidthInDp: 380 },
-	{ name: 'Images and documents', hint: 'Click the photo', icon: 'image', color: 'red', preview: 'media', previewWidthInDp: 400 },
-	{ name: 'Voice notes', hint: 'Press play', icon: 'voice', color: 'orange', preview: 'voice', previewWidthInDp: 360 },
-	{ name: 'Links', hint: 'Copy or open the link', icon: 'link', color: 'blue', preview: 'link', previewWidthInDp: 400 },
-	{ name: 'Logins', hint: 'Show the password', icon: 'key', color: 'yellow', preview: 'login', previewWidthInDp: 420 },
-	{ name: 'Movies and shows', hint: 'Change the status', icon: 'film', color: 'red', preview: 'movie', previewWidthInDp: 600 }
-];
+import { blockTypes } from '../blockTypes';
 
 const todoItems = [
 	{ text: 'Water the plants', isChecked: true },

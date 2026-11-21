@@ -5,13 +5,11 @@ import Mobile from 'reicon/icons/Mobile';
 import Monitor from 'reicon/icons/Monitor';
 import TerminalSquare from 'reicon/icons/TerminalSquare';
 import type { HighlightColorName } from './icons';
-import { siteLinks } from '../siteLinks';
+import { downloadLinks } from '../siteLinks';
 
 type Platform = 'android' | 'linux' | 'windows';
 
 const defaultPlatformOrder: Platform[] = ['android', 'linux', 'windows'];
-const latestReleaseDownloadUrl = `${siteLinks.releases}/latest/download`;
-const obtainiumAddEmberrUrl = `https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/${siteLinks.github}`;
 const cardButtonClass = `button-link button-link-regular button-link-outline ${styles.cardButton}`;
 
 function detectVisitorPlatform(): Platform | null {
@@ -38,7 +36,7 @@ function AndroidDownload() {
 				<p className={styles.note}>
 					Get updates automatically. The button opens Obtainium with Emberr already added.
 				</p>
-				<a className={cardButtonClass} href={obtainiumAddEmberrUrl}>
+				<a className={cardButtonClass} href={downloadLinks.obtainium}>
 					Add to Obtainium
 				</a>
 			</div>
@@ -48,14 +46,14 @@ function AndroidDownload() {
 					Help Emberr reach Google Play. Join the testers group, then install Emberr: Private Workspace from
 					Google Play using the link in the group.
 				</p>
-				<a className={cardButtonClass} href="https://groups.google.com/g/emberr-testers">
+				<a className={cardButtonClass} href={downloadLinks.playTesting}>
 					Join the testers group
 				</a>
 			</div>
 			<div className={styles.option}>
 				<h4 className={styles.optionTitle}>APK from GitHub</h4>
 				<p className={styles.note}>Android may ask you to allow installing apps from your browser.</p>
-				<a className={cardButtonClass} href={`${latestReleaseDownloadUrl}/Emberr-android.apk`}>
+				<a className={cardButtonClass} href={downloadLinks.androidApk}>
 					Download APK
 				</a>
 			</div>
@@ -66,7 +64,7 @@ function AndroidDownload() {
 function LinuxDownload() {
 	return (
 		<>
-			<a className={cardButtonClass} href={`${latestReleaseDownloadUrl}/emberr-x86_64.tar.gz`}>
+			<a className={cardButtonClass} href={downloadLinks.linuxTarball}>
 				Download tarball
 			</a>
 			<p className={styles.note}>Recommended. Adds Emberr to your app menu, for your user only, with no root needed.</p>
@@ -76,7 +74,7 @@ function LinuxDownload() {
 			<div className={styles.option}>
 				<h4 className={styles.optionTitle}>AppImage</h4>
 				<p className={styles.note}>One file, nothing to install.</p>
-				<a className={cardButtonClass} href={`${latestReleaseDownloadUrl}/Emberr-x86_64.AppImage`}>
+				<a className={cardButtonClass} href={downloadLinks.linuxAppImage}>
 					Download AppImage
 				</a>
 				<pre className={styles.commands}>
@@ -90,7 +88,7 @@ function LinuxDownload() {
 function WindowsDownload() {
 	return (
 		<>
-			<a className={cardButtonClass} href={`${latestReleaseDownloadUrl}/Emberr-Setup-x86_64.exe`}>
+			<a className={cardButtonClass} href={downloadLinks.windowsInstaller}>
 				Download installer
 			</a>
 			<p className={styles.note}>
