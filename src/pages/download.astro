@@ -1,7 +1,7 @@
 ---
 import ButtonLink from '../components/ButtonLink.astro';
 import DocumentPage from '../layouts/DocumentPage.astro';
-import { downloadLinks, latestReleaseManifestUrl, versionDownloadUrl } from '../siteLinks';
+import { downloadLinks, latestReleaseManifestUrl, obtainiumVersionPattern, siteLinks } from '../siteLinks';
 
 interface ReleaseFile {
 	sha256: string;
@@ -26,28 +26,28 @@ const downloadFiles = [
 	{
 		title: 'Android',
 		buttonLabel: 'Download APK',
-		fileName: 'Emberr-android.apk',
+		url: downloadLinks.androidApk,
 		file: manifest.androidApk,
 		note: 'Android may ask you to allow installing apps from your browser.'
 	},
 	{
 		title: 'Linux tarball',
 		buttonLabel: 'Download tarball',
-		fileName: 'emberr-x86_64.tar.gz',
+		url: downloadLinks.linuxTarball,
 		file: manifest.tarball,
 		note: 'Recommended for Linux. Adds Emberr to your app menu, for your user only, with no root needed.'
 	},
 	{
 		title: 'Linux AppImage',
 		buttonLabel: 'Download AppImage',
-		fileName: 'Emberr-x86_64.AppImage',
+		url: downloadLinks.linuxAppImage,
 		file: manifest.appImage,
 		note: 'One file, nothing to install.'
 	},
 	{
 		title: 'Windows',
 		buttonLabel: 'Download installer',
-		fileName: 'Emberr-Setup-x86_64.exe',
+		url: downloadLinks.windowsInstaller,
 		file: manifest.windowsInstaller,
 		note: 'The installer isn\'t code-signed yet, so Windows may show "Windows protected your PC". Click More info, then Run anyway.'
 	}
@@ -64,8 +64,8 @@ const pageDescription = `Download Emberr ${manifest.version} for Android, Linux 
 <DocumentPage title={pageTitle} description={pageDescription}>
 	<h1>Download Emberr</h1>
 	<p>
-		Version {manifest.version}, for Android, Linux and Windows. It's free and open source. See
-		<a href="/whats-new">what's new</a>.
+		Version {manifest.version}, for Android, Linux and Windows. It's free and open source.
+		See <a href="/whats-new">what's new</a>.
 	</p>
 
 	<ul class="download-files">
@@ -81,7 +81,7 @@ const pageDescription = `Download Emberr ${manifest.version} for Android, Linux 
 						SHA-256 <code>{download.file.sha256}</code>
 					</p>
 					<div class="download-file-button">
-						<ButtonLink href={versionDownloadUrl(manifest.version, download.fileName)} variant="outline">
+						<ButtonLink href={download.url} variant="outline">
 							{download.buttonLabel}
 						</ButtonLink>
 					</div>
@@ -98,6 +98,13 @@ const pageDescription = `Download Emberr ${manifest.version} for Android, Linux 
 	<div class="download-file-button">
 		<ButtonLink href={downloadLinks.obtainium} variant="outline">Add to Obtainium</ButtonLink>
 	</div>
+	<p>Adding it by hand? In Obtainium, tap Add app and fill in:</p>
+	<ol class="obtainium-steps">
+		<li>App source URL: <code>{siteLinks.downloadPage}</code></li>
+		<li>Trim version string with RegEx: <code>{obtainiumVersionPattern}</code></li>
+		<li>Match group to use: <code>1</code></li>
+		<li>Turn on "Apply the version string extraction regular expression to the entire page"</li>
+	</ol>
 	<p>
 		You can also help Emberr reach Google Play: <a href={downloadLinks.playTesting}>join the testers group</a>, then
 		install Emberr: Private Workspace from Google Play using the link in the group.
@@ -145,5 +152,10 @@ const pageDescription = `Download Emberr ${manifest.version} for Android, Linux 
 
 	.download-file-button {
 		margin-top: 16px;
+	}
+
+	:global(.document) .obtainium-steps {
+		margin-top: 12px;
+		padding-left: 1.25rem;
 	}
 </style>
