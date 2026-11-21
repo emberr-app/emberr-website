@@ -2,6 +2,7 @@
 import ButtonLink from './ButtonLink.astro';
 import EmberrCat from './EmberrCat.astro';
 import { outlineIconMarkup } from './icons';
+import PlainIcon from './PlainIcon.astro';
 import { siteLinks } from '../siteLinks';
 
 interface NavigationLink {
@@ -39,7 +40,7 @@ const navigationLinks: NavigationLink[] = [
 				<ButtonLink href="/#download" size="small">Download</ButtonLink>
 			</span>
 			<a class="header-icon-button header-download-icon" href="/#download" aria-label="Download">
-				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('download')} />
+				<PlainIcon icon="download" size={20} />
 			</a>
 			<button
 				class="header-icon-button menu-toggle"
@@ -287,11 +288,6 @@ const navigationLinks: NavigationLink[] = [
 		height: 24px;
 		margin-inline: 4px;
 		background-color: color-mix(in srgb, var(--color-text) 30%, transparent);
-	}
-
-	.header-download-icon svg {
-		width: 20px;
-		height: 20px;
 	}
 
 	@media (min-width: 768px) {

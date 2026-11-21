@@ -62,7 +62,7 @@ const voiceWaveformBarHeights = [
 	<ul class="block-grid">
 		{
 			blockTypes.map((blockType) => (
-				<li class:list={['block-item', `tint-${blockType.color}`, { 'block-item-extra': !blockType.isOnShortList }]} data-block-item>
+				<li class:list={['block-item', `tint-${blockType.color}`, { 'block-item-extra': !blockType.isAlwaysShown }]} data-block-item>
 					<div class="block-preview">
 						<div
 							class:list={['block-preview-window', 'app-theme', 'app-desktop', `block-preview-${blockType.preview}`]}
@@ -400,10 +400,10 @@ const voiceWaveformBarHeights = [
 	startBlockPreviews();
 
 	const showAllBlocksButton = document.querySelector<HTMLButtonElement>('[data-show-all-blocks]');
-	const blocksSection = document.querySelector('.blocks');
+	const blocksSection = showAllBlocksButton?.closest('.blocks');
 
 	showAllBlocksButton?.addEventListener('click', () => {
-		const isShowingAll = blocksSection?.classList.toggle('blocks-showing-all') ?? false;
+		const isShowingAll = blocksSection?.classList.toggle('blocks-showing-all');
 		showAllBlocksButton.setAttribute('aria-expanded', String(isShowingAll));
 		showAllBlocksButton.textContent = (isShowingAll ? showAllBlocksButton.dataset.hideLabel : showAllBlocksButton.dataset.showLabel) ?? '';
 		if (!isShowingAll) showAllBlocksButton.scrollIntoView({ block: 'center' });
@@ -473,8 +473,10 @@ const voiceWaveformBarHeights = [
 		cursor: pointer;
 	}
 
-	.blocks:not(.blocks-showing-all) .block-item-extra {
-		display: none;
+	@media (max-width: 959px) {
+		.blocks:not(.blocks-showing-all) .block-item-extra {
+			display: none;
+		}
 	}
 
 	@media (min-width: 560px) {
@@ -488,10 +490,6 @@ const voiceWaveformBarHeights = [
 		.block-grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			gap: 20px;
-		}
-
-		.blocks:not(.blocks-showing-all) .block-item-extra {
-			display: flex;
 		}
 
 		.blocks-show-all {

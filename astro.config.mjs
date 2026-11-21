@@ -34,17 +34,6 @@ export default defineConfig({
     },
     {
       provider: fontProviders.local(),
-      name: 'Fuzzy Bubbles',
-      cssVariable: '--font-hand',
-      fallbacks: ['cursive'],
-      options: {
-        variants: [
-          { src: ['./src/assets/fonts/fuzzybubbles_regular.ttf'], weight: 400, style: 'normal', display: 'swap' }
-        ]
-      }
-    },
-    {
-      provider: fontProviders.local(),
       name: 'JetBrains Mono',
       cssVariable: '--font-jetbrains-mono',
       fallbacks: ['monospace'],
