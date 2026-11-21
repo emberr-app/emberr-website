@@ -87,13 +87,6 @@ function refreshTodoSummary(todoPreview: HTMLElement) {
 	const doneLabel = todoPreview.querySelector<HTMLElement>('[data-todo-done-count]');
 	if (pendingLabel) pendingLabel.textContent = `${pendingCount} Pending`;
 	if (doneLabel) doneLabel.textContent = `${doneCount} Done`;
-
-	const hint = todoPreview.closest('[data-block-item]')?.querySelector<HTMLElement>('[data-block-hint]');
-	if (!hint?.dataset.doneHint) return;
-	hint.dataset.originalHint ??= hint.textContent ?? '';
-	const isAllDone = pendingCount === 0;
-	hint.textContent = isAllDone ? hint.dataset.doneHint : hint.dataset.originalHint;
-	hint.classList.toggle('block-hint-handwritten', isAllDone);
 }
 
 function startTodoPreviews(root: ParentNode) {
