@@ -1,0 +1,627 @@
+---
+import '../styles/app-preview.css';
+import PreviewChecklist from './PreviewChecklist.astro';
+
+interface ThemeColors {
+	background: string;
+	surface: string;
+	text: string;
+	outline: string;
+}
+
+interface ColorTheme {
+	name: string;
+	light: ThemeColors;
+	dark: ThemeColors;
+}
+
+const colorThemes: ColorTheme[] = [
+	{
+		name: 'Paper',
+		light: { background: '#f6f0e3', surface: '#ece3d0', text: '#3b2f22', outline: '#8e7f68' },
+		dark: { background: '#1e1a14', surface: '#2b251d', text: '#e8dcc4', outline: '#9a8c74' }
+	},
+	{
+		name: 'Emberr',
+		light: { background: '#ffffff', surface: '#efefef', text: '#000000', outline: '#848484' },
+		dark: { background: '#000000', surface: '#1e1e1e', text: '#ffffff', outline: '#848484' }
+	},
+	{
+		name: 'Soft',
+		light: { background: '#f2f2f2', surface: '#e6e6e6', text: '#1c1c1c', outline: '#848484' },
+		dark: { background: '#101010', surface: '#1c1c1c', text: '#e6e6e6', outline: '#8a8a8a' }
+	},
+	{
+		name: 'High Contrast',
+		light: { background: '#ffffff', surface: '#ebebeb', text: '#000000', outline: '#3d3d3d' },
+		dark: { background: '#000000', surface: '#141414', text: '#ffffff', outline: '#c2c2c2' }
+	},
+	{
+		name: 'Terracotta',
+		light: { background: '#fffbf7', surface: '#f5ede6', text: '#2b1d14', outline: '#8c7a6e' },
+		dark: { background: '#16110d', surface: '#241c16', text: '#f3e6da', outline: '#8f7f72' }
+	},
+	{
+		name: 'Nord',
+		light: { background: '#eceff4', surface: '#d8dee9', text: '#2e3440', outline: '#7b8394' },
+		dark: { background: '#2e3440', surface: '#3b4252', text: '#eceff4', outline: '#8d96a8' }
+	},
+	{
+		name: 'Forest',
+		light: { background: '#f3f5f0', surface: '#e6ebe1', text: '#1f2a1f', outline: '#7a8575' },
+		dark: { background: '#121712', surface: '#1e261e', text: '#dce5d6', outline: '#84907f' }
+	},
+	{
+		name: 'Rosé Pine',
+		light: { background: '#faf4ed', surface: '#f2e9e1', text: '#464261', outline: '#9893a5' },
+		dark: { background: '#191724', surface: '#26233a', text: '#e0def4', outline: '#908caa' }
+	},
+	{
+		name: 'Catppuccin Frappé',
+		light: { background: '#eff1f5', surface: '#e6e9ef', text: '#4c4f69', outline: '#8c8fa1' },
+		dark: { background: '#303446', surface: '#414559', text: '#c6d0f5', outline: '#838ba7' }
+	},
+	{
+		name: 'Catppuccin Mocha',
+		light: { background: '#eff1f5', surface: '#e6e9ef', text: '#4c4f69', outline: '#8c8fa1' },
+		dark: { background: '#1e1e2e', surface: '#313244', text: '#cdd6f4', outline: '#7f849c' }
+	},
+	{
+		name: 'Tokyo Night',
+		light: { background: '#e1e2e7', surface: '#d0d5e3', text: '#343b58', outline: '#848cb5' },
+		dark: { background: '#1a1b26', surface: '#292e42', text: '#c0caf5', outline: '#737aa2' }
+	},
+	{
+		name: 'Gruvbox',
+		light: { background: '#fbf1c7', surface: '#f2e5bc', text: '#3c3836', outline: '#928374' },
+		dark: { background: '#282828', surface: '#32302f', text: '#ebdbb2', outline: '#928374' }
+	},
+	{
+		name: 'Everforest',
+		light: { background: '#fdf6e3', surface: '#e6e2cc', text: '#5c6a72', outline: '#939f91' },
+		dark: { background: '#2d353b', surface: '#343f44', text: '#d3c6aa', outline: '#859289' }
+	}
+];
+
+const themeWithoutStrength = 'Emberr';
+const firstTheme = colorThemes[0];
+const defaultThemeStrength = 100;
+const defaultTextureStrength = 50;
+
+function themeStyle(theme: ColorTheme): string {
+	return (['light', 'dark'] as const)
+		.flatMap((mode) =>
+			(Object.keys(theme[mode]) as (keyof ThemeColors)[]).map((colorName) => `--${mode}-${colorName}: ${theme[mode][colorName]}`)
+		)
+		.join('; ');
+}
+
+const tripChecklist = [
+	{ text: 'Train tickets', isChecked: true },
+	{ text: 'Passport' },
+	{ text: 'Camera charger' }
+];
+---
+
+<div class="theme-preview" data-mode="light" data-theme-preview>
+	<div
+		class="theme-window app-theme app-desktop"
+		style={`${themeStyle(firstTheme)}; --theme-strength: ${defaultThemeStrength}%; --texture-strength: ${defaultTextureStrength}`}
+		role="img"
+		aria-label="An Emberr note called Weekend trip, drawn in the selected color theme."
+		data-theme-window
+	>
+		<div class="theme-note" aria-hidden="true">
+			<p class="note-title">Weekend trip</p>
+			<div class="note-blocks">
+				<p class="block body-text">Leave by 8am to beat the traffic.</p>
+				<PreviewChecklist items={tripChecklist} />
+				<div class="theme-card">
+					<p class="theme-card-title">Reading list</p>
+					<p class="theme-card-detail">The Overstory, Piranesi, Project Hail Mary</p>
+				</div>
+			</div>
+		</div>
+		<span class="theme-name-chip" aria-hidden="true">
+			<span class="theme-dots">
+				<span class="theme-dot theme-dot-background"></span>
+				<span class="theme-dot theme-dot-surface"></span>
+				<span class="theme-dot theme-dot-text"></span>
+			</span>
+			<span data-theme-name>{firstTheme.name}</span>
+		</span>
+		<span class="theme-grain" hidden data-theme-grain></span>
+	</div>
+	<div class="theme-swatches" role="radiogroup" aria-label="Color theme">
+		{
+			colorThemes.map((theme, index) => (
+				<button
+					type="button"
+					class="theme-swatch"
+					role="radio"
+					aria-checked={String(index === 0)}
+					aria-label={theme.name}
+					title={theme.name}
+					style={themeStyle(theme)}
+					data-theme-swatch
+					data-theme-name={theme.name}
+					data-hides-strength={theme.name === themeWithoutStrength ? '' : undefined}
+				>
+					<span class="theme-dots">
+						<span class="theme-dot theme-dot-background" />
+						<span class="theme-dot theme-dot-surface" />
+						<span class="theme-dot theme-dot-text" />
+					</span>
+				</button>
+			))
+		}
+	</div>
+	<div class="theme-settings">
+		<div class="theme-setting">
+			<span class="theme-setting-label" id="theme-mode-label">Mode</span>
+			<div class="theme-mode-switch" role="group" aria-labelledby="theme-mode-label">
+				<button type="button" aria-pressed="true" data-theme-mode="light">Light</button>
+				<button type="button" aria-pressed="false" data-theme-mode="dark">Dark</button>
+			</div>
+		</div>
+		<label class="theme-setting" data-theme-strength-setting>
+			<span class="theme-setting-label">
+				Theme Strength
+				<span class="theme-setting-value" data-theme-strength-value>{defaultThemeStrength}%</span>
+			</span>
+			<input type="range" min="0" max="100" step="5" value={defaultThemeStrength} data-theme-strength-slider />
+		</label>
+		<div class="theme-setting">
+			<span class="theme-setting-label" id="paper-texture-label">Paper Texture</span>
+			<button type="button" class="theme-texture-switch" role="switch" aria-checked="false" aria-labelledby="paper-texture-label" data-theme-texture-switch>
+				<span class="theme-texture-knob"></span>
+			</button>
+		</div>
+		<label class="theme-setting" hidden data-texture-strength-setting>
+			<span class="theme-setting-label">
+				Texture Strength
+				<span class="theme-setting-value" data-texture-strength-value>{defaultTextureStrength}%</span>
+			</span>
+			<input type="range" min="0" max="100" step="5" value={defaultTextureStrength} data-texture-strength-slider />
+		</label>
+	</div>
+</div>
+
+<script>
+	const themeColorVariableNames = ['background', 'surface', 'text', 'outline'].flatMap((colorName) => [
+		`--light-${colorName}`,
+		`--dark-${colorName}`
+	]);
+	const noiseTileSize = 256;
+	const noiseSpeckAlphas = [0.25, 0.5, 0.75, 1];
+
+	function paperNoiseTileUrl(): string {
+		const canvas = document.createElement('canvas');
+		canvas.width = noiseTileSize;
+		canvas.height = noiseTileSize;
+		const context = canvas.getContext('2d');
+		if (!context) return '';
+		const pixels = context.createImageData(noiseTileSize, noiseTileSize);
+		for (let pixelStart = 0; pixelStart < pixels.data.length; pixelStart += 4) {
+			const shade = Math.random() < 0.5 ? 0 : 255;
+			pixels.data[pixelStart] = shade;
+			pixels.data[pixelStart + 1] = shade;
+			pixels.data[pixelStart + 2] = shade;
+			pixels.data[pixelStart + 3] = 255 * noiseSpeckAlphas[Math.floor(Math.random() * noiseSpeckAlphas.length)];
+		}
+		context.putImageData(pixels, 0, 0);
+		return canvas.toDataURL();
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-theme-preview]').forEach((preview) => {
+		const themeWindow = preview.querySelector<HTMLElement>('[data-theme-window]');
+		const themeNameLabel = preview.querySelector<HTMLElement>('[data-theme-name]');
+		const grain = preview.querySelector<HTMLElement>('[data-theme-grain]');
+		const swatches = Array.from(preview.querySelectorAll<HTMLButtonElement>('[data-theme-swatch]'));
+		const modeButtons = Array.from(preview.querySelectorAll<HTMLButtonElement>('[data-theme-mode]'));
+		const themeStrengthSetting = preview.querySelector<HTMLElement>('[data-theme-strength-setting]');
+		const themeStrengthSlider = preview.querySelector<HTMLInputElement>('[data-theme-strength-slider]');
+		const themeStrengthValue = preview.querySelector<HTMLElement>('[data-theme-strength-value]');
+		const textureSwitch = preview.querySelector<HTMLButtonElement>('[data-theme-texture-switch]');
+		const textureStrengthSetting = preview.querySelector<HTMLElement>('[data-texture-strength-setting]');
+		const textureStrengthSlider = preview.querySelector<HTMLInputElement>('[data-texture-strength-slider]');
+		const textureStrengthValue = preview.querySelector<HTMLElement>('[data-texture-strength-value]');
+		if (
+			!themeWindow ||
+			!themeNameLabel ||
+			!grain ||
+			!themeStrengthSetting ||
+			!themeStrengthSlider ||
+			!themeStrengthValue ||
+			!textureSwitch ||
+			!textureStrengthSetting ||
+			!textureStrengthSlider ||
+			!textureStrengthValue
+		) {
+			return;
+		}
+
+		function showTheme(chosenSwatch: HTMLButtonElement) {
+			themeColorVariableNames.forEach((variableName) => {
+				themeWindow!.style.setProperty(variableName, chosenSwatch.style.getPropertyValue(variableName));
+			});
+			themeNameLabel!.textContent = chosenSwatch.dataset.themeName ?? '';
+			themeStrengthSetting!.hidden = chosenSwatch.hasAttribute('data-hides-strength');
+			swatches.forEach((swatch) => swatch.setAttribute('aria-checked', String(swatch === chosenSwatch)));
+		}
+
+		function keepColorsStillWhileDragging(slider: HTMLInputElement) {
+			slider.addEventListener('pointerdown', () => themeWindow!.classList.add('is-adjusting'));
+			slider.addEventListener('change', () => themeWindow!.classList.remove('is-adjusting'));
+		}
+
+		swatches.forEach((swatch, index) => {
+			swatch.addEventListener('click', () => showTheme(swatch));
+			swatch.addEventListener('keydown', (keyPress) => {
+				const step = keyPress.key === 'ArrowRight' || keyPress.key === 'ArrowDown' ? 1 : keyPress.key === 'ArrowLeft' || keyPress.key === 'ArrowUp' ? -1 : 0;
+				if (step === 0) return;
+				keyPress.preventDefault();
+				const nextSwatch = swatches[(index + step + swatches.length) % swatches.length];
+				nextSwatch.focus();
+				showTheme(nextSwatch);
+			});
+		});
+
+		modeButtons.forEach((modeButton) => {
+			modeButton.addEventListener('click', () => {
+				preview.dataset.mode = modeButton.dataset.themeMode;
+				modeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === modeButton)));
+			});
+		});
+
+		themeStrengthSlider.addEventListener('input', () => {
+			themeWindow.style.setProperty('--theme-strength', `${themeStrengthSlider.value}%`);
+			themeStrengthValue.textContent = `${themeStrengthSlider.value}%`;
+		});
+		keepColorsStillWhileDragging(themeStrengthSlider);
+
+		textureSwitch.addEventListener('click', () => {
+			const isTextureOn = textureSwitch.getAttribute('aria-checked') !== 'true';
+			textureSwitch.setAttribute('aria-checked', String(isTextureOn));
+			if (isTextureOn && !grain.style.backgroundImage) grain.style.backgroundImage = `url(${paperNoiseTileUrl()})`;
+			grain.hidden = !isTextureOn;
+			textureStrengthSetting.hidden = !isTextureOn;
+		});
+
+		textureStrengthSlider.addEventListener('input', () => {
+			themeWindow.style.setProperty('--texture-strength', textureStrengthSlider.value);
+			textureStrengthValue.textContent = `${textureStrengthSlider.value}%`;
+		});
+	});
+</script>
+
+<style>
+	.theme-preview {
+		--neutral-background: #ffffff;
+		--neutral-surface: #efefef;
+		--neutral-text: #000000;
+		--neutral-outline: #848484;
+		--mode-border: rgba(132, 132, 132, 0.12);
+		container-type: inline-size;
+		display: grid;
+		gap: 20px;
+		width: 100%;
+	}
+
+	.theme-preview[data-mode='dark'] {
+		--neutral-background: #000000;
+		--neutral-surface: #1e1e1e;
+		--neutral-text: #ffffff;
+		--mode-border: rgba(255, 255, 255, 0.072);
+	}
+
+	.theme-preview :global([data-theme-swatch]),
+	.theme-window {
+		--theme-background: var(--light-background);
+		--theme-surface: var(--light-surface);
+		--theme-text: var(--light-text);
+		--theme-outline: var(--light-outline);
+	}
+
+	.theme-preview[data-mode='dark'] :global([data-theme-swatch]),
+	.theme-preview[data-mode='dark'] .theme-window {
+		--theme-background: var(--dark-background);
+		--theme-surface: var(--dark-surface);
+		--theme-text: var(--dark-text);
+		--theme-outline: var(--dark-outline);
+	}
+
+	.theme-window,
+	:global(:root[data-theme='dark']) .theme-window {
+		--app-background: color-mix(in oklab, var(--theme-background) var(--theme-strength), var(--neutral-background));
+		--app-surface: color-mix(in oklab, var(--theme-surface) var(--theme-strength), var(--neutral-surface));
+		--app-on-background: color-mix(in oklab, var(--theme-text) var(--theme-strength), var(--neutral-text));
+		--app-on-surface: var(--app-on-background);
+		--app-primary: var(--app-on-background);
+		--app-outline: color-mix(in oklab, var(--theme-outline) var(--theme-strength), var(--neutral-outline));
+		--app-border: var(--mode-border);
+	}
+
+	.theme-window {
+		--dp: calc(100cqw / 820);
+		--theme-fade: 700ms ease;
+		position: relative;
+		width: 100%;
+		aspect-ratio: 820 / 500;
+		overflow: hidden;
+		border-radius: calc(12 * var(--dp));
+		box-shadow: var(--shadow-card);
+		user-select: none;
+		transition:
+			background-color var(--theme-fade),
+			color var(--theme-fade);
+	}
+
+	.theme-window.is-adjusting {
+		--theme-fade: 0ms;
+	}
+
+	.theme-note {
+		max-width: calc(620 * var(--dp));
+		padding: calc(8 * var(--dp)) 0;
+	}
+
+	.theme-window :global(.checkbox),
+	.theme-window :global(.checkbox svg),
+	.theme-window :global(.checked-row > span:last-child) {
+		transition:
+			background-color var(--theme-fade),
+			border-color var(--theme-fade),
+			stroke var(--theme-fade),
+			color var(--theme-fade);
+	}
+
+	.theme-card {
+		margin: calc(14 * var(--dp)) calc(32 * var(--dp)) 0;
+		padding: calc(12 * var(--dp)) calc(14 * var(--dp));
+		border-radius: calc(14 * var(--dp));
+		background-color: var(--app-surface);
+		color: var(--app-on-surface);
+		transition:
+			background-color var(--theme-fade),
+			color var(--theme-fade);
+	}
+
+	.theme-card-title {
+		font-size: calc(16 * var(--dp));
+		font-weight: 600;
+		line-height: calc(24 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.theme-card-detail {
+		color: var(--app-outline);
+		font-size: calc(11 * var(--dp));
+		line-height: calc(16 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+		transition: color var(--theme-fade);
+	}
+
+	.theme-name-chip {
+		position: absolute;
+		bottom: calc(16 * var(--dp));
+		left: calc(16 * var(--dp));
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--dp));
+		padding: calc(6 * var(--dp)) calc(14 * var(--dp)) calc(6 * var(--dp)) calc(8 * var(--dp));
+		border: var(--app-border-width) solid var(--app-border);
+		border-radius: calc(20 * var(--dp));
+		background-color: var(--app-surface);
+		color: var(--app-on-surface);
+		font-size: calc(11 * var(--dp));
+		font-weight: 500;
+		line-height: calc(16 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+		transition:
+			background-color var(--theme-fade),
+			color var(--theme-fade);
+	}
+
+	.theme-grain {
+		position: absolute;
+		inset: 0;
+		background-size: calc(256 * 0.75 * var(--dp));
+		opacity: calc(var(--texture-strength) / 100 * 0.144);
+		pointer-events: none;
+	}
+
+	.theme-grain[hidden] {
+		display: none;
+	}
+
+	.theme-dots {
+		display: flex;
+	}
+
+	.theme-dot {
+		width: var(--dot-size);
+		height: var(--dot-size);
+		border-radius: 50%;
+		box-shadow: 0 0 0 0.5px rgba(132, 132, 132, 0.35);
+		transition: background-color var(--theme-fade, 700ms ease);
+	}
+
+	.theme-dot + .theme-dot {
+		margin-left: calc(var(--dot-size) * -0.3);
+	}
+
+	.theme-dot-background {
+		background-color: var(--theme-background);
+	}
+
+	.theme-dot-surface {
+		background-color: var(--theme-surface);
+	}
+
+	.theme-dot-text {
+		background-color: var(--theme-text);
+	}
+
+	.theme-name-chip .theme-dots {
+		--dot-size: calc(16 * var(--dp));
+	}
+
+	.theme-name-chip .theme-dot-background {
+		background-color: var(--app-background);
+	}
+
+	.theme-name-chip .theme-dot-surface {
+		background-color: var(--app-surface);
+	}
+
+	.theme-name-chip .theme-dot-text {
+		background-color: var(--app-on-surface);
+	}
+
+	.theme-swatches {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	.theme-swatch {
+		--dot-size: 18px;
+		display: inline-grid;
+		place-items: center;
+		height: 36px;
+		padding: 0 10px;
+		border: none;
+		border-radius: 18px;
+		background-color: var(--app-paper-background);
+		box-shadow: var(--shadow-compact);
+		cursor: pointer;
+		transition: box-shadow 200ms ease;
+	}
+
+	.theme-swatch[aria-checked='true'] {
+		box-shadow: 0 0 0 2px var(--color-text);
+	}
+
+	.theme-swatch:focus-visible,
+	.theme-mode-switch button:focus-visible,
+	.theme-texture-switch:focus-visible {
+		outline: 2px solid var(--color-text);
+		outline-offset: 3px;
+	}
+
+	.theme-settings {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 16px 24px;
+		padding: 16px 18px;
+		border-radius: 16px;
+		background-color: var(--app-paper-background);
+		box-shadow: var(--shadow-compact);
+	}
+
+	.theme-setting {
+		display: grid;
+		align-content: start;
+		gap: 8px;
+		min-width: 0;
+	}
+
+	.theme-setting[hidden] {
+		display: none;
+	}
+
+	.theme-setting-label {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
+
+	.theme-setting-value {
+		color: var(--color-text-secondary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.theme-setting input[type='range'] {
+		width: 100%;
+		margin: 0;
+		accent-color: var(--color-text);
+		cursor: pointer;
+	}
+
+	.theme-mode-switch {
+		display: inline-flex;
+		justify-self: start;
+		gap: 4px;
+		padding: 3px;
+		border-radius: 10px;
+		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+	}
+
+	.theme-mode-switch button {
+		padding: 4px 14px;
+		border: none;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--color-text-secondary);
+		font: inherit;
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+
+	.theme-mode-switch button[aria-pressed='true'] {
+		background-color: var(--color-card);
+		color: var(--color-text);
+		box-shadow: var(--shadow-compact);
+	}
+
+	.theme-texture-switch {
+		position: relative;
+		justify-self: start;
+		width: 44px;
+		height: 26px;
+		padding: 0;
+		border: none;
+		border-radius: 13px;
+		background-color: color-mix(in srgb, var(--color-text) 18%, transparent);
+		cursor: pointer;
+		transition: background-color 200ms ease;
+	}
+
+	.theme-texture-switch[aria-checked='true'] {
+		background-color: var(--color-text);
+	}
+
+	.theme-texture-knob {
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		background-color: var(--color-card);
+		transition: transform 200ms ease;
+	}
+
+	.theme-texture-switch[aria-checked='true'] .theme-texture-knob {
+		transform: translateX(18px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.theme-window,
+		.theme-window :global(.checkbox),
+		.theme-window :global(.checkbox svg),
+		.theme-window :global(.checked-row > span:last-child),
+		.theme-card,
+		.theme-card-detail,
+		.theme-name-chip,
+		.theme-dot,
+		.theme-texture-switch,
+		.theme-texture-knob {
+			transition: none;
+		}
+	}
+</style>
