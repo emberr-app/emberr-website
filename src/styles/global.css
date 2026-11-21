@@ -35,8 +35,8 @@
   --tint-purple: color-mix(in srgb, #d1c4e9 30%, #fffefb);
   --marker-yellow: #fff176;
   --marker-green: #a5d6a7;
-  --hero-light-wall: #9dbda6;
-  --hero-light-sun: #cfe2d4;
+  --hero-light-wall: #e9e3d6;
+  --hero-light-sun: #f8f6f1;
   --font-main: var(--font-alegreya);
   --font-mono: var(--font-jetbrains-mono);
   --page-max-width: 1280px;
@@ -75,8 +75,8 @@
   --tint-purple: color-mix(in srgb, #3e2c5a 40%, #1e1e1e);
   --marker-yellow: #6b5f10;
   --marker-green: #1f4a26;
-  --hero-light-wall: #0d130f;
-  --hero-light-sun: #22332a;
+  --hero-light-wall: #0b0a09;
+  --hero-light-sun: #27231c;
 }
 
 @media (min-width: 640px) {
@@ -268,8 +268,10 @@ img {
   color: var(--color-light-button-text);
 }
 
-.button-link-light:hover {
-  background-color: var(--color-light-button-hover);
+@media (hover: hover) {
+  .button-link-light:hover {
+    background-color: var(--color-light-button-hover);
+  }
 }
 
 .button-link-accent {
@@ -278,9 +280,11 @@ img {
   color: var(--color-on-accent);
 }
 
-.button-link-accent:hover {
-  background-color: var(--color-accent-hover);
-  box-shadow: var(--shadow-raised);
+@media (hover: hover) {
+  .button-link-accent:hover {
+    background-color: var(--color-accent-hover);
+    box-shadow: var(--shadow-raised);
+  }
 }
 
 .button-link-outline {
@@ -290,8 +294,10 @@ img {
   color: var(--color-text);
 }
 
-.button-link-outline:hover {
-  border-color: var(--color-text);
+@media (hover: hover) {
+  .button-link-outline:hover {
+    border-color: var(--color-text);
+  }
 }
 
 .icon-tile {

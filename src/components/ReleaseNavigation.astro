@@ -208,8 +208,10 @@ for (const heading of getHeadings().filter((heading) => heading.depth === 2)) {
 		transition: color 200ms ease;
 	}
 
-	.release-link:hover {
-		color: var(--color-text);
+	@media (hover: hover) {
+		.release-link:hover {
+			color: var(--color-text);
+		}
 	}
 
 	.release-dot {
