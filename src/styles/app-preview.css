@@ -2,10 +2,6 @@
   --app-paper-background: #fbf8f1;
 }
 
-:root[data-theme='dark'] {
-  --app-paper-background: #1e1a14;
-}
-
 .app-theme {
   --app-background: var(--app-paper-background);
   --app-on-background: #000000;
@@ -44,36 +40,6 @@
   font-weight: 400;
   text-align: left;
   letter-spacing: 0;
-}
-
-:root[data-theme='dark'] .app-theme {
-  --app-on-background: #ffffff;
-  --app-surface: #2b251d;
-  --app-on-surface: #efefef;
-  --app-primary: #efefef;
-  --app-on-primary: #0d0d0d;
-  --app-outline: #848484;
-  --app-table-line: #3a3a3a;
-  --app-surface-high: #40382c;
-  --app-highlight-yellow: #6b5f10;
-  --app-highlight-blue: #1e3e5f;
-  --app-highlight-green: #1f4a26;
-  --app-highlight-pink: #5e2740;
-  --app-code-keyword: #ff7b72;
-  --app-code-function: #d2a8ff;
-  --app-code-string: #a5d6ff;
-  --app-code-comment: #8b949e;
-  --app-not-watched: #529cca;
-  --app-watching: #d9a347;
-  --app-watched: #5fa37e;
-  --app-shadow: 0 calc(6 * var(--dp)) calc(14 * var(--dp)) rgba(0, 0, 0, 0.2), 0 0 calc(4 * var(--dp)) rgba(0, 0, 0, 0.1);
-  --app-border: rgba(255, 255, 255, 0.072);
-  --app-soft-border: rgba(255, 255, 255, 0.043);
-}
-
-:root[data-theme='dark'] .app-desktop {
-  --app-border: rgba(255, 255, 255, 0.09);
-  --app-soft-border: rgba(255, 255, 255, 0.054);
 }
 
 .app-theme svg {

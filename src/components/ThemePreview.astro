@@ -331,8 +331,7 @@ const tripChecklist = [
 		--theme-outline: var(--dark-outline);
 	}
 
-	.theme-window,
-	:global(:root[data-theme='dark']) .theme-window {
+	.theme-window {
 		--app-background: color-mix(in oklab, var(--theme-background) var(--theme-strength), var(--neutral-background));
 		--app-surface: color-mix(in oklab, var(--theme-surface) var(--theme-strength), var(--neutral-surface));
 		--app-on-background: color-mix(in oklab, var(--theme-text) var(--theme-strength), var(--neutral-text));
