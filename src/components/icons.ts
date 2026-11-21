@@ -7,6 +7,7 @@ import ClapperboardPlay from 'reicon/icons/ClapperboardPlay';
 import Cloud from 'reicon/icons/Cloud';
 import Code from 'reicon/icons/Code';
 import Database from 'reicon/icons/Database';
+import Download3 from 'reicon/icons/Download3';
 import EyeClosed from 'reicon/icons/EyeClosed';
 import Gallery from 'reicon/icons/Gallery';
 import Globe from 'reicon/icons/Globe';
@@ -63,7 +64,8 @@ const reiconIcons = {
 	devices: LaptopMobile,
 	cloud: Cloud,
 	menu: Menu,
-	server: Server
+	server: Server,
+	download: Download3
 } satisfies Record<string, IconFunction>;
 
 const iconsFromTheApp = {
