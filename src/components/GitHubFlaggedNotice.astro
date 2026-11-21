@@ -1,0 +1,71 @@
+<div class="github-flagged-notice" popover="auto" data-github-flagged-notice>
+	Our GitHub is flagged right now. Please hang tight until it's resolved.
+</div>
+
+<script>
+	import { siteLinks } from '../siteLinks';
+
+	const notice = document.querySelector<HTMLElement>('[data-github-flagged-notice]');
+	const gapFromLink = 8;
+	const gapFromScreenEdge = 16;
+
+	function isNoticeOpen(): boolean {
+		return notice?.matches(':popover-open') ?? false;
+	}
+
+	function placeNoticeBeside(link: HTMLElement) {
+		if (!notice) return;
+		const linkBox = link.getBoundingClientRect();
+		const noticeBox = notice.getBoundingClientRect();
+		const fitsBelowLink = linkBox.bottom + gapFromLink + noticeBox.height <= window.innerHeight - gapFromScreenEdge;
+		const top = fitsBelowLink ? linkBox.bottom + gapFromLink : linkBox.top - gapFromLink - noticeBox.height;
+		const rightmostLeft = window.innerWidth - gapFromScreenEdge - noticeBox.width;
+		const left = Math.max(gapFromScreenEdge, Math.min(linkBox.left, rightmostLeft));
+		notice.style.top = `${top}px`;
+		notice.style.left = `${left}px`;
+	}
+
+	document.addEventListener(
+		'click',
+		(click) => {
+			if (!notice || !(click.target instanceof Element)) return;
+			const link = click.target.closest<HTMLAnchorElement>('a[href]');
+			if (!link || !link.href.startsWith(siteLinks.github)) return;
+			click.preventDefault();
+			click.stopPropagation();
+			if (!isNoticeOpen()) notice.showPopover();
+			placeNoticeBeside(link);
+		},
+		{ capture: true }
+	);
+
+	window.addEventListener(
+		'scroll',
+		() => {
+			if (isNoticeOpen()) notice?.hidePopover();
+		},
+		{ passive: true }
+	);
+</script>
+
+<style>
+	.github-flagged-notice {
+		position: fixed;
+		inset: auto;
+		max-width: min(18rem, calc(100vw - 32px));
+		margin: 0;
+		padding: 10px 14px;
+		border: none;
+		border-radius: 12px;
+		background-color: var(--color-card);
+		box-shadow: var(--shadow-raised);
+		color: var(--color-text);
+		font-family: var(--font-main);
+		font-size: 0.9375rem;
+		line-height: 1.4;
+	}
+
+	:global(:root[data-theme='dark']) .github-flagged-notice {
+		background-color: var(--color-oat);
+	}
+</style>

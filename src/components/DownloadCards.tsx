@@ -51,7 +51,7 @@ function AndroidDownload() {
 				</a>
 			</div>
 			<div className={styles.option}>
-				<h4 className={styles.optionTitle}>APK from GitHub</h4>
+				<h4 className={styles.optionTitle}>APK</h4>
 				<p className={styles.note}>Android may ask you to allow installing apps from your browser.</p>
 				<a className={cardButtonClass} href={downloadLinks.androidApk}>
 					Download APK

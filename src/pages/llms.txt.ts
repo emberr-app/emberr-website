@@ -55,13 +55,13 @@ export const GET: APIRoute = ({ site }) => {
 			faqQuestions.map((item) => `- ${item.question} ${item.answer}`)
 		),
 		section('Download', [
-			`- [Obtainium](${downloadLinks.obtainium}): automatic updates on Android from the GitHub releases. The link opens Obtainium with Emberr already added.`,
+			`- [Obtainium](${downloadLinks.obtainium}): automatic updates on Android from the Emberr download page. The link opens Obtainium with Emberr already added.`,
 			`- [Google Play closed testing](${downloadLinks.playTesting}): join the Emberr testers group, then install Emberr: Private Workspace from Google Play using the link in the group.`,
 			`- [Android APK](${downloadLinks.androidApk})`,
 			`- [Linux tarball](${downloadLinks.linuxTarball}): recommended for Linux. Adds Emberr to your app menu, for your user only, with no root needed.`,
 			`- [Linux AppImage](${downloadLinks.linuxAppImage}): one file, nothing to install.`,
 			`- [Windows installer](${downloadLinks.windowsInstaller}): not code-signed yet, so Windows may show "Windows protected your PC". Click More info, then Run anyway.`,
-			`- [All releases](${siteLinks.releases})`
+			`- [Download page](${siteLinks.downloadPage}): the current version with file sizes and SHA-256 checksums.`
 		]),
 		section('Links', [
 			`- [Source code on GitHub](${siteLinks.github})`,

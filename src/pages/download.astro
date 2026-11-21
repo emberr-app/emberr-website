@@ -1,0 +1,149 @@
+---
+import ButtonLink from '../components/ButtonLink.astro';
+import DocumentPage from '../layouts/DocumentPage.astro';
+import { downloadLinks, latestReleaseManifestUrl, versionDownloadUrl } from '../siteLinks';
+
+interface ReleaseFile {
+	sha256: string;
+	sizeBytes: number;
+}
+
+interface ReleaseManifest {
+	version: string;
+	androidApk: ReleaseFile;
+	tarball: ReleaseFile;
+	appImage: ReleaseFile;
+	windowsInstaller: ReleaseFile;
+}
+
+const manifestResponse = await fetch(latestReleaseManifestUrl);
+if (!manifestResponse.ok) {
+	throw new Error(`Could not read ${latestReleaseManifestUrl} (status ${manifestResponse.status})`);
+}
+const manifest: ReleaseManifest = await manifestResponse.json();
+
+const downloadFiles = [
+	{
+		title: 'Android',
+		buttonLabel: 'Download APK',
+		fileName: 'Emberr-android.apk',
+		file: manifest.androidApk,
+		note: 'Android may ask you to allow installing apps from your browser.'
+	},
+	{
+		title: 'Linux tarball',
+		buttonLabel: 'Download tarball',
+		fileName: 'emberr-x86_64.tar.gz',
+		file: manifest.tarball,
+		note: 'Recommended for Linux. Adds Emberr to your app menu, for your user only, with no root needed.'
+	},
+	{
+		title: 'Linux AppImage',
+		buttonLabel: 'Download AppImage',
+		fileName: 'Emberr-x86_64.AppImage',
+		file: manifest.appImage,
+		note: 'One file, nothing to install.'
+	},
+	{
+		title: 'Windows',
+		buttonLabel: 'Download installer',
+		fileName: 'Emberr-Setup-x86_64.exe',
+		file: manifest.windowsInstaller,
+		note: 'The installer isn\'t code-signed yet, so Windows may show "Windows protected your PC". Click More info, then Run anyway.'
+	}
+];
+
+function sizeInMegabytes(sizeBytes: number): string {
+	return `${Math.round(sizeBytes / 1_000_000)} MB`;
+}
+
+const pageTitle = 'Download · Emberr';
+const pageDescription = `Download Emberr ${manifest.version} for Android, Linux and Windows, with file sizes and SHA-256 checksums.`;
+---
+
+<DocumentPage title={pageTitle} description={pageDescription}>
+	<h1>Download Emberr</h1>
+	<p>
+		Version {manifest.version}, for Android, Linux and Windows. It's free and open source. See
+		<a href="/whats-new">what's new</a>.
+	</p>
+
+	<ul class="download-files">
+		{
+			downloadFiles.map((download) => (
+				<li class="download-file">
+					<div class="download-file-header">
+						<h2>{download.title}</h2>
+						<span class="download-file-size">{sizeInMegabytes(download.file.sizeBytes)}</span>
+					</div>
+					<p>{download.note}</p>
+					<p class="download-file-checksum">
+						SHA-256 <code>{download.file.sha256}</code>
+					</p>
+					<div class="download-file-button">
+						<ButtonLink href={versionDownloadUrl(manifest.version, download.fileName)} variant="outline">
+							{download.buttonLabel}
+						</ButtonLink>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+
+	<h2>Updates on Android</h2>
+	<p>
+		Obtainium checks this page for new versions and installs them for you. The button opens Obtainium with Emberr
+		already added.
+	</p>
+	<div class="download-file-button">
+		<ButtonLink href={downloadLinks.obtainium} variant="outline">Add to Obtainium</ButtonLink>
+	</div>
+	<p>
+		You can also help Emberr reach Google Play: <a href={downloadLinks.playTesting}>join the testers group</a>, then
+		install Emberr: Private Workspace from Google Play using the link in the group.
+	</p>
+
+	<h2>Check your download</h2>
+	<p>Make sure the file's SHA-256 matches the one above.</p>
+	<p>On Linux: <code>sha256sum Emberr-x86_64.AppImage</code></p>
+	<p>On Windows, in PowerShell: <code>Get-FileHash .\Emberr-Setup-x86_64.exe</code></p>
+</DocumentPage>
+
+<style>
+	:global(.document) .download-files {
+		margin-top: 32px;
+		padding: 0;
+		list-style: none;
+	}
+
+	:global(.document) .download-file {
+		margin: 0;
+		padding-block: 28px;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.download-file-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	:global(.document) .download-file-header h2 {
+		margin-top: 0;
+	}
+
+	.download-file-size {
+		color: var(--color-text-secondary);
+		white-space: nowrap;
+	}
+
+	:global(.document) .download-file-checksum {
+		margin-top: 12px;
+		font-size: 0.9375rem;
+	}
+
+	.download-file-button {
+		margin-top: 16px;
+	}
+</style>
