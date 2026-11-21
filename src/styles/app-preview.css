@@ -1,17 +1,17 @@
 :root {
-  --app-paper-background: #fbf8f1;
+  --app-preview-background: #ffffff;
 }
 
 .app-theme {
-  --app-background: var(--app-paper-background);
+  --app-background: var(--app-preview-background);
   --app-on-background: #000000;
-  --app-surface: #eee9e0;
+  --app-surface: #efefef;
   --app-on-surface: #0d0d0d;
   --app-primary: #0d0d0d;
   --app-on-primary: #efefef;
   --app-outline: #848484;
   --app-table-line: #dadada;
-  --app-surface-high: #dbd5c9;
+  --app-surface-high: #d8d8d8;
   --app-highlight-yellow: #fff176;
   --app-highlight-blue: #90caf9;
   --app-highlight-green: #a5d6a7;
