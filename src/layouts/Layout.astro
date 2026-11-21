@@ -1,6 +1,6 @@
 ---
 import { Font } from 'astro:assets';
-import screenshots from '../assets/screenshots.png';
+import socialCard from '../assets/social-card.png';
 import '../styles/global.css';
 import { browserBarColorByTheme, themeStorageKey } from '../theme';
 
@@ -11,8 +11,8 @@ interface Props {
 
 const { title, description } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const socialImageUrl = new URL(screenshots.src, Astro.site);
-const socialImageAlt = 'Emberr on an Android phone and a desktop computer';
+const socialImageUrl = new URL(socialCard.src, Astro.site);
+const socialImageAlt = 'Emberr, Private Workspace: block-based notes, daily pages and a calendar on an Android phone and a desktop computer';
 ---
 
 <!doctype html>
@@ -46,8 +46,8 @@ const socialImageAlt = 'Emberr on an Android phone and a desktop computer';
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalUrl} />
 		<meta property="og:image" content={socialImageUrl} />
-		<meta property="og:image:width" content={String(screenshots.width)} />
-		<meta property="og:image:height" content={String(screenshots.height)} />
+		<meta property="og:image:width" content={String(socialCard.width)} />
+		<meta property="og:image:height" content={String(socialCard.height)} />
 		<meta property="og:image:alt" content={socialImageAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:site" content="@emberr_app" />
