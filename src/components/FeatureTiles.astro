@@ -3,12 +3,13 @@ import IconTile from './IconTile.astro';
 import type { HighlightColorName, IconName } from './icons';
 import '../styles/app-preview.css';
 import CalendarWeekPreview from './CalendarWeekPreview.astro';
+import CanvasPreview from './CanvasPreview.astro';
 import SlashMenuPreview from './SlashMenuPreview.astro';
 import ThemePreview from './ThemePreview.astro';
 
-type FeatureGroup = 'Write' | 'Plan' | 'Private' | 'Style';
+type FeatureGroup = 'Write' | 'Draw' | 'Plan' | 'Private' | 'Style';
 
-type FeatureVisual = 'editor' | 'calendar' | 'sync' | 'themes';
+type FeatureVisual = 'editor' | 'canvas' | 'calendar' | 'sync' | 'themes';
 
 interface Feature {
 	title: string;
@@ -38,6 +39,15 @@ const featureRows: FeatureRow[] = [
 		icon: 'blocks',
 		color: 'purple',
 		visual: 'editor'
+	},
+	{
+		group: 'Draw',
+		title: 'Canvas',
+		description:
+			"An endless board for ideas and plans. Add cards and shapes, join them with arrows you can label, group them, and sketch with a pen or highlighter. Put a canvas inside any note, or open one as a sticky note on desktop. It exports to Obsidian's .canvas format too.",
+		icon: 'canvas',
+		color: 'blue',
+		visual: 'canvas'
 	},
 	{
 		group: 'Plan',
@@ -122,6 +132,11 @@ const syncPathways: SyncPathway[] = [
 					{feature.visual === 'editor' && (
 						<div class="feature-visual feature-visual-editor">
 							<SlashMenuPreview />
+						</div>
+					)}
+					{feature.visual === 'canvas' && (
+						<div class="feature-visual feature-visual-canvas">
+							<CanvasPreview />
 						</div>
 					)}
 					{feature.visual === 'calendar' && (
@@ -221,6 +236,11 @@ const syncPathways: SyncPathway[] = [
 	.feature-visual-calendar {
 		padding: 24px;
 		background-color: var(--tint-orange);
+	}
+
+	.feature-visual-canvas {
+		padding: 24px;
+		background-color: var(--tint-blue);
 	}
 
 	.feature-visual-themes {
@@ -352,6 +372,7 @@ const syncPathways: SyncPathway[] = [
 			padding: 40px;
 		}
 
+		.feature-visual-canvas,
 		.feature-visual-themes {
 			padding: 40px;
 		}
@@ -377,6 +398,7 @@ const syncPathways: SyncPathway[] = [
 		}
 
 		.feature-visual-editor,
+		.feature-visual-canvas,
 		.feature-visual-calendar {
 			--shadow-card: var(--shadow-compact);
 			padding: 16px;
@@ -384,6 +406,7 @@ const syncPathways: SyncPathway[] = [
 		}
 
 		.feature-visual-editor > :global(*),
+		.feature-visual-canvas > :global(*),
 		.feature-visual-calendar > :global(*) {
 			min-width: 460px;
 		}

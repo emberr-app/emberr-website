@@ -13,6 +13,7 @@
 ## Features
 
 - Block editor: build each note from blocks: checklists, tables, databases, canvases, code, logins and even a movie watchlist. There are more than 20, and you add one by typing /. Attach photos, files and voice notes, or start from a template.
+- Canvas: an endless board for ideas and plans. Add cards and shapes, join them with arrows you can label, group them, and sketch with a pen or highlighter. Put a canvas inside any note, or open one as a sticky note on desktop. It exports to Obsidian's .canvas format too.
 - Daily notes and calendar: every day gets its own page for tasks and passing thoughts. Next to it sits a full calendar with reminders, color categories, and all-day and repeating events you can drag to move or resize. Google Calendar can be brought over with an .ics file.
 - Sync on your terms: sync your phone and computer directly over your own network, encrypted and signed even on public Wi-Fi. Or use your own WebDAV server, with everything encrypted on your device before it leaves. Emberr Cloud, end-to-end encrypted sync, is coming soon.
 - Make it yours: 13 color themes, or your wallpaper's colors on Android. Paper texture, interface scale from 80% to 200% and 18 languages. Split view with up to 4 notes side by side on desktop, and 11 home screen widgets and App Lock on Android.
