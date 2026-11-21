@@ -35,8 +35,8 @@ import { siteLinks } from '../siteLinks';
 	.faq {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 40px;
-		padding-block: 80px;
+		gap: var(--section-heading-gap);
+		padding-block: var(--section-space);
 		border-top: 1px solid var(--color-border);
 	}
 
@@ -123,7 +123,6 @@ import { siteLinks } from '../siteLinks';
 		.faq {
 			grid-template-columns: 0.9fr 1.1fr;
 			gap: 76px;
-			padding-block: 120px;
 		}
 
 		.faq-question {

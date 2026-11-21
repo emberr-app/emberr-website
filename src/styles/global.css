@@ -35,13 +35,15 @@
   --tint-purple: color-mix(in srgb, #d1c4e9 30%, #fffefb);
   --marker-yellow: #fff176;
   --marker-green: #a5d6a7;
-  --hero-light-wall: #e9e3d6;
-  --hero-light-sun: #f8f6f1;
+  --hero-light-wall: #9dbda6;
+  --hero-light-sun: #cfe2d4;
   --font-main: var(--font-alegreya);
   --font-mono: var(--font-jetbrains-mono);
   --page-max-width: 1280px;
   --page-gutter: 20px;
   --header-height: 72px;
+  --section-space: 96px;
+  --section-heading-gap: 48px;
 }
 
 :root[data-theme='dark'] {
@@ -73,13 +75,20 @@
   --tint-purple: color-mix(in srgb, #3e2c5a 40%, #1e1e1e);
   --marker-yellow: #6b5f10;
   --marker-green: #1f4a26;
-  --hero-light-wall: #0b0a09;
-  --hero-light-sun: #27231c;
+  --hero-light-wall: #0d130f;
+  --hero-light-sun: #22332a;
 }
 
 @media (min-width: 640px) {
   :root {
     --page-gutter: 32px;
+  }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --section-space: 144px;
+    --section-heading-gap: 72px;
   }
 }
 

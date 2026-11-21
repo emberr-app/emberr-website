@@ -82,14 +82,14 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 
 <style>
 	.features {
-		padding-block: 80px;
+		padding-block: var(--section-space);
 		border-top: 1px solid var(--color-border);
 	}
 
 	.feature-rows {
 		display: grid;
 		gap: 64px;
-		margin-top: 56px;
+		margin-top: var(--section-heading-gap);
 	}
 
 	.feature-row {
@@ -236,13 +236,8 @@ import { featureRows, moreFeatures, syncPathways } from '../features';
 	}
 
 	@media (min-width: 960px) {
-		.features {
-			padding-block: 120px;
-		}
-
 		.feature-rows {
 			gap: 96px;
-			margin-top: 80px;
 		}
 
 		.feature-row {

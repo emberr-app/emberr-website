@@ -11,8 +11,7 @@ import { siteLinks } from '../siteLinks';
 			<span class="heading-soft">On Android, Linux and Windows.</span>
 		</h2>
 		<p class="downloads-summary">
-			Emberr is in beta. It's free and open source, so expect some rough edges and tell us what could be better.
-			On Linux and Windows, Emberr updates itself from inside the app.
+			Emberr is free, open source and in beta, so tell us what could be better.
 		</p>
 	</div>
 	<DownloadCards client:idle />
@@ -25,7 +24,7 @@ import { siteLinks } from '../siteLinks';
 
 <style>
 	.downloads {
-		padding-block: 80px;
+		padding-block: var(--section-space);
 	}
 
 	.downloads-summary {
@@ -40,11 +39,5 @@ import { siteLinks } from '../siteLinks';
 		justify-content: center;
 		gap: 4px 28px;
 		margin-top: 32px;
-	}
-
-	@media (min-width: 960px) {
-		.downloads {
-			padding-block: 120px;
-		}
 	}
 </style>

@@ -3,7 +3,7 @@
 </div>
 
 <script>
-	const cellSizeInPixels = 6;
+	const cellSizeInPixels = 4;
 	const patternWidthInPixels = 1000;
 	const leafAngle = -0.55;
 	const simplexGradientDirections = [
@@ -102,7 +102,7 @@
 		leaves += 0.55 * simplexNoise(rotatedX * 7.5 + 11, rotatedY * 15 + 11);
 		leaves += 0.25 * simplexNoise(x * 16 + 31, y * 16 + 31);
 		const canopyGap = 0.5 + 0.5 * simplexNoise(x * 1.3 + 71, y * 1.3 + 71);
-		return smoothstep(0.02, 0.36, leaves) * (0.55 + 0.45 * canopyGap);
+		return smoothstep(0.1, 0.24, leaves) * (0.55 + 0.45 * canopyGap);
 	}
 
 	function colorChannels(tokenName: string): number[] {
@@ -176,6 +176,6 @@
 		display: block;
 		width: calc(100% + 80px);
 		height: calc(100% + 80px);
-		filter: blur(20px);
+		filter: blur(8px);
 	}
 </style>

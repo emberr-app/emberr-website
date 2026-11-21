@@ -43,8 +43,7 @@ function AndroidDownload() {
 			<div className={styles.option}>
 				<h4 className={styles.optionTitle}>Google Play (closed testing)</h4>
 				<p className={styles.note}>
-					Help Emberr reach Google Play. Join the testers group, then install Emberr: Private Workspace from
-					Google Play using the link in the group.
+					Help Emberr reach Google Play: join the testers group, then install it from the link inside.
 				</p>
 				<a className={cardButtonClass} href={downloadLinks.playTesting}>
 					Join the testers group
@@ -67,7 +66,7 @@ function LinuxDownload() {
 			<a className={cardButtonClass} href={downloadLinks.linuxTarball}>
 				Download tarball
 			</a>
-			<p className={styles.note}>Recommended. Adds Emberr to your app menu, for your user only, with no root needed.</p>
+			<p className={styles.note}>Recommended. Adds Emberr to your app menu, no root needed.</p>
 			<pre className={styles.commands}>
 				<code>{'cd ~/Downloads\ntar -xzf emberr-x86_64.tar.gz\n./emberr-*-x86_64/install.sh'}</code>
 			</pre>

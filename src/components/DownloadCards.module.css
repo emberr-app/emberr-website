@@ -3,7 +3,7 @@
   grid-template-columns: 1fr;
   gap: 16px;
   width: 100%;
-  margin: 48px 0 0;
+  margin: var(--section-heading-gap) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -100,7 +100,6 @@
   .grid {
     grid-template-columns: repeat(3, 1fr);
     align-items: start;
-    margin-top: 64px;
   }
 
   .card {
