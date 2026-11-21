@@ -17,7 +17,7 @@ export const siteLinks = {
 
 export const latestReleaseManifestUrl = `${latestReleaseDownloadUrl}/latest.json`;
 
-export const obtainiumVersionPattern = String.raw`Version (\d+\.\d+\.\d+)`;
+const obtainiumVersionPattern = String.raw`Version (\d+\.\d+\.\d+)`;
 
 const obtainiumAppSettings = {
 	id: 'com.emberr',

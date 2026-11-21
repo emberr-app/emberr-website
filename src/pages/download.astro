@@ -1,7 +1,7 @@
 ---
 import ButtonLink from '../components/ButtonLink.astro';
 import DocumentPage from '../layouts/DocumentPage.astro';
-import { downloadLinks, latestReleaseManifestUrl, obtainiumVersionPattern, siteLinks } from '../siteLinks';
+import { downloadLinks, latestReleaseManifestUrl } from '../siteLinks';
 
 interface ReleaseFile {
 	sha256: string;
@@ -25,29 +25,29 @@ const manifest: ReleaseManifest = await manifestResponse.json();
 const downloadFiles = [
 	{
 		title: 'Android',
-		buttonLabel: 'Download APK',
-		url: downloadLinks.androidApk,
+		buttons: [
+			{ label: 'Join Google Play testing', url: downloadLinks.playTesting },
+			{ label: 'Add to Obtainium', url: downloadLinks.obtainium },
+			{ label: 'Download APK', url: downloadLinks.androidApk }
+		],
 		file: manifest.androidApk,
-		note: 'Android may ask you to allow installing apps from your browser.'
+		note: 'Android may ask you to allow installing apps from your browser. Obtainium keeps Emberr up to date for you.'
 	},
 	{
 		title: 'Linux tarball',
-		buttonLabel: 'Download tarball',
-		url: downloadLinks.linuxTarball,
+		buttons: [{ label: 'Download tarball', url: downloadLinks.linuxTarball }],
 		file: manifest.tarball,
 		note: 'Recommended for Linux. Adds Emberr to your app menu, for your user only, with no root needed.'
 	},
 	{
 		title: 'Linux AppImage',
-		buttonLabel: 'Download AppImage',
-		url: downloadLinks.linuxAppImage,
+		buttons: [{ label: 'Download AppImage', url: downloadLinks.linuxAppImage }],
 		file: manifest.appImage,
 		note: 'One file, nothing to install.'
 	},
 	{
 		title: 'Windows',
-		buttonLabel: 'Download installer',
-		url: downloadLinks.windowsInstaller,
+		buttons: [{ label: 'Download installer', url: downloadLinks.windowsInstaller }],
 		file: manifest.windowsInstaller,
 		note: 'The installer isn\'t code-signed yet, so Windows may show "Windows protected your PC". Click More info, then Run anyway.'
 	}
@@ -80,35 +80,17 @@ const pageDescription = `Download Emberr ${manifest.version} for Android, Linux 
 					<p class="download-file-checksum">
 						SHA-256 <code>{download.file.sha256}</code>
 					</p>
-					<div class="download-file-button">
-						<ButtonLink href={download.url} variant="outline">
-							{download.buttonLabel}
-						</ButtonLink>
+					<div class="download-file-buttons">
+						{download.buttons.map((button) => (
+							<ButtonLink href={button.url} variant="outline">
+								{button.label}
+							</ButtonLink>
+						))}
 					</div>
 				</li>
 			))
 		}
 	</ul>
-
-	<h2>Updates on Android</h2>
-	<p>
-		Obtainium checks this page for new versions and installs them for you. The button opens Obtainium with Emberr
-		already added.
-	</p>
-	<div class="download-file-button">
-		<ButtonLink href={downloadLinks.obtainium} variant="outline">Add to Obtainium</ButtonLink>
-	</div>
-	<p>Adding it by hand? In Obtainium, tap Add app and fill in:</p>
-	<ol class="obtainium-steps">
-		<li>App source URL: <code>{siteLinks.downloadPage}</code></li>
-		<li>Trim version string with RegEx: <code>{obtainiumVersionPattern}</code></li>
-		<li>Match group to use: <code>1</code></li>
-		<li>Turn on "Apply the version string extraction regular expression to the entire page"</li>
-	</ol>
-	<p>
-		You can also help Emberr reach Google Play: <a href={downloadLinks.playTesting}>join the testers group</a>, then
-		install Emberr: Private Workspace from Google Play using the link in the group.
-	</p>
 
 	<h2>Check your download</h2>
 	<p>Make sure the file's SHA-256 matches the one above.</p>
@@ -150,12 +132,10 @@ const pageDescription = `Download Emberr ${manifest.version} for Android, Linux 
 		font-size: 0.9375rem;
 	}
 
-	.download-file-button {
+	.download-file-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
 		margin-top: 16px;
-	}
-
-	:global(.document) .obtainium-steps {
-		margin-top: 12px;
-		padding-left: 1.25rem;
 	}
 </style>
