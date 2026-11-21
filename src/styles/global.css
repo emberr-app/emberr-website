@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --color-canvas: #f8f6f1;
+  --color-canvas: #ffffff;
   --color-card: #ffffff;
   --color-oat: #ecebe6;
   --color-text: #0d0d0d;
@@ -16,7 +16,7 @@
   --color-on-inverse-muted: #c7c7c7;
   --color-inverse-border: #363636;
   --color-selection: rgba(13, 13, 13, 0.14);
-  --color-header-background: rgba(252, 251, 248, 0.82);
+  --color-header-background: rgba(255, 255, 255, 0.72);
   --color-light-button-background: #efefef;
   --color-light-button-hover: #d8d8d8;
   --color-light-button-text: #0d0d0d;
@@ -36,7 +36,7 @@
   --marker-yellow: #fff176;
   --marker-green: #a5d6a7;
   --hero-light-wall: #e9e3d6;
-  --hero-light-sun: #f8f6f1;
+  --hero-light-sun: #ffffff;
   --font-main: var(--font-alegreya);
   --font-mono: var(--font-jetbrains-mono);
   --page-max-width: 1280px;
