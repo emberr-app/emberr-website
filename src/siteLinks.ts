@@ -1,5 +1,6 @@
 const githubRepository = 'https://github.com/emberr-app/Emberr';
-const latestReleaseDownloadUrl = `${githubRepository}/releases/latest/download`;
+const downloadsServer = 'https://downloads.emberr.app';
+const latestReleaseDownloadUrl = `${downloadsServer}/latest`;
 
 export const siteLinks = {
 	github: githubRepository,
@@ -8,13 +9,34 @@ export const siteLinks = {
 	contributing: `${githubRepository}/blob/main/CONTRIBUTING.md`,
 	license: `${githubRepository}/blob/main/LICENSE`,
 	buildFromSource: `${githubRepository}#build-from-source`,
+	downloadPage: 'https://emberr.app/download',
 	reddit: 'https://www.reddit.com/r/Emberr/',
 	x: 'https://x.com/emberr_app',
 	developerProfile: 'https://github.com/benny10ben'
 };
 
+export const latestReleaseManifestUrl = `${latestReleaseDownloadUrl}/latest.json`;
+
+export function versionDownloadUrl(version: string, fileName: string): string {
+	return `${downloadsServer}/v${version}/${fileName}`;
+}
+
+const obtainiumAppSettings = {
+	id: 'com.emberr',
+	url: siteLinks.downloadPage,
+	author: 'Emberr',
+	name: 'Emberr',
+	additionalSettings: JSON.stringify({
+		customLinkFilterRegex: String.raw`/v\d+\.\d+\.\d+/Emberr-android\.apk$`,
+		versionExtractionRegEx: String.raw`\d+\.\d+\.\d+`,
+		versionDetection: true
+	})
+};
+
+const obtainiumAddAppLink = `obtainium://app/${encodeURIComponent(JSON.stringify(obtainiumAppSettings))}`;
+
 export const downloadLinks = {
-	obtainium: `https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/${githubRepository}`,
+	obtainium: `https://apps.obtainium.imranr.dev/redirect?r=${encodeURIComponent(obtainiumAddAppLink)}`,
 	playTesting: 'https://groups.google.com/g/emberr-testers',
 	androidApk: `${latestReleaseDownloadUrl}/Emberr-android.apk`,
 	linuxTarball: `${latestReleaseDownloadUrl}/emberr-x86_64.tar.gz`,
