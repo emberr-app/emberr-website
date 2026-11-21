@@ -11,10 +11,7 @@ import { siteLinks } from '../siteLinks';
 	<HeroLight />
 	<div class="page-width hero">
 		<p class="eyebrow hero-badge rise-in" style="animation-delay: 0.05s">Beta · Free and open source</p>
-		<h1 id="hero-title" class="hero-title rise-in" style="animation-delay: 0.16s">
-			<span class="heading-strong">Emberr</span>
-			<span class="heading-soft">Private Workspace</span>
-		</h1>
+		<h1 id="hero-title" class="hero-title rise-in" style="animation-delay: 0.16s">Your private space to think and plan</h1>
 		<p class="hero-summary rise-in" style="animation-delay: 0.24s">
 			Notes, tasks and a calendar in one app. It works offline and needs <Marker color="green">no account</Marker>.
 		</p>
@@ -22,7 +19,6 @@ import { siteLinks } from '../siteLinks';
 			<ButtonLink href="#download">Download</ButtonLink>
 			<TextLink href={siteLinks.github}>View on GitHub</TextLink>
 		</div>
-		<p class="hero-platforms rise-in" style="animation-delay: 0.3s">Android · Linux · Windows</p>
 		<div class="hero-screens rise-in" style="animation-delay: 0.4s">
 			<AppScreens />
 		</div>
@@ -53,9 +49,10 @@ import { siteLinks } from '../siteLinks';
 
 	.hero-title {
 		font-family: var(--font-main);
-		font-size: clamp(3rem, 12vw, 5rem);
+		font-size: clamp(2.75rem, 9vw, 5rem);
 		font-weight: 400;
 		line-height: 1.05;
+		text-wrap: balance;
 	}
 
 	.hero-summary {
@@ -72,14 +69,6 @@ import { siteLinks } from '../siteLinks';
 		justify-content: center;
 		gap: 12px 24px;
 		margin-top: 32px;
-	}
-
-	.hero-platforms {
-		margin-top: 20px;
-		color: var(--color-text-secondary);
-		font-family: var(--font-main);
-		font-size: 0.75rem;
-		letter-spacing: 0.04em;
 	}
 
 	.hero-screens {
