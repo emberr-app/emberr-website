@@ -3,12 +3,34 @@ import AppScreens from '../../components/AppScreens.astro';
 import EmberrLogo from '../../components/EmberrLogo.astro';
 import HeroLight from '../../components/HeroLight.astro';
 import Layout from '../../layouts/Layout.astro';
+import SocialCover from '../../components/SocialCover.astro';
+
+const coverPages = {
+	'twitter-cover': { title: 'Twitter cover', description: 'The X profile header, drawn at 1500 by 500 for capturing.', width: 1500, height: 500, showAddress: true, theme: 'light' },
+	'twitter-cover-dark': { title: 'Twitter cover dark', description: 'The dark X profile header, drawn at 1500 by 500 for capturing.', width: 1500, height: 500, showAddress: true, theme: 'dark' },
+	'reddit-banner': { title: 'Reddit banner', description: 'The subreddit banner, drawn at 1920 by 384 for capturing.', width: 1920, height: 384, showAddress: false, theme: 'light' },
+	'reddit-banner-dark': { title: 'Reddit banner dark', description: 'The dark subreddit banner, drawn at 1920 by 384 for capturing.', width: 1920, height: 384, showAddress: false, theme: 'dark' },
+} as const;
 
 export function getStaticPaths() {
-	return import.meta.env.DEV ? [{ params: { page: 'social-card' } }] : [];
+	const pageNames = ['social-card', 'twitter-cover', 'twitter-cover-dark', 'reddit-banner', 'reddit-banner-dark'];
+	return import.meta.env.DEV ? pageNames.map((page) => ({ params: { page } })) : [];
 }
+
+const { page } = Astro.params;
+const coverPage = coverPages[page as keyof typeof coverPages];
 ---
 
+{coverPage ? (
+	<Layout title={coverPage.title} description={coverPage.description}>
+		<script is:inline define:vars={{ theme: coverPage.theme }}>
+			document.documentElement.dataset.theme = theme;
+		</script>
+		<main class="social-card-page">
+			<SocialCover width={coverPage.width} height={coverPage.height} showAddress={coverPage.showAddress} isDark={coverPage.theme === 'dark'} />
+		</main>
+	</Layout>
+) : (
 <Layout title="Social card" description="The link preview image, drawn at 1200 by 630 for capturing.">
 	<script is:inline>
 		document.documentElement.dataset.theme = 'light';
@@ -30,6 +52,7 @@ export function getStaticPaths() {
 		</div>
 	</main>
 </Layout>
+)}
 
 <style>
 	.social-card-page {
