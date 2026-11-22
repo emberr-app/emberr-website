@@ -1,0 +1,92 @@
+---
+import paperGrain from '../assets/social-cover/paper-grain.png';
+import HeroLight from './HeroLight.astro';
+
+interface Props {
+	width: number;
+	height: number;
+	showAddress: boolean;
+	isDark: boolean;
+}
+
+const { width, height, showAddress, isDark } = Astro.props;
+---
+
+<div class:list={['social-cover', { 'social-cover-dark': isDark }]} style={`width: ${width}px; height: ${height}px;`}>
+	<HeroLight />
+	<svg class="social-cover-mascot" viewBox="0 0.36 24 24" fill="currentColor" aria-hidden="true">
+		<path d="M7.68 16.2L5.78 20.38Q5.28 21.48 6.36 20.95L6.82 20.71Q7.68 20.28 8.28 21.02L8.86 21.74Q9.6 22.68 10.54 21.94L11.26 21.36Q12 20.76 12.65 21.48L13.13 22.03Q13.92 22.92 14.66 21.98L15.24 21.26Q15.84 20.52 16.73 20.88L17.62 21.26Q18.72 21.72 18.24 20.62L16.32 16.2Z" />
+		<path d="M5.04 11.4L4.8 3.24Q5.04 1.8 6.48 2.52L11.28 7.08Z M18.96 11.4L19.2 3.24Q18.96 1.8 17.52 2.52L12.72 7.08Z" />
+		<path fill-rule="evenodd" d="M4.08 12.36C4.08 8.52 7.2 6.6 12 6.6C16.8 6.6 19.92 8.52 19.92 12.36C19.92 15.72 16.8 17.64 12 17.64C7.2 17.64 4.08 15.72 4.08 12.36Z M7.2 12.6A1.92 2.4 0 1 0 11.04 12.6A1.92 2.4 0 1 0 7.2 12.6Z M12.96 12.6A1.92 2.4 0 1 0 16.8 12.6A1.92 2.4 0 1 0 12.96 12.6Z" />
+	</svg>
+	<h1 class="social-cover-tagline">Quiet corners<br />and <em>clear</em> thoughts</h1>
+	{showAddress && <p class="social-cover-address">emberr.app</p>}
+	<div class="social-cover-grain" style={`background-image: url(${paperGrain.src});`}></div>
+</div>
+
+<style>
+	.social-cover {
+		--social-cover-text: #0d0d0d;
+		position: relative;
+		overflow: hidden;
+		container-type: size;
+		color: var(--social-cover-text);
+	}
+
+	.social-cover-dark {
+		--social-cover-text: #ffffff;
+		--social-cover-mascot-opacity: 0.08;
+	}
+
+	.social-cover :global(.hero-light) {
+		height: 100%;
+		-webkit-mask-image: none;
+		mask-image: none;
+	}
+
+	.social-cover-mascot {
+		position: absolute;
+		top: 44.4cqh;
+		left: 50%;
+		display: block;
+		width: 105.6cqh;
+		height: 105.6cqh;
+		color: var(--social-cover-text);
+		opacity: var(--social-cover-mascot-opacity, 0.12);
+		transform: translateX(-50%);
+	}
+
+	.social-cover-tagline {
+		position: absolute;
+		top: 50%;
+		right: 0;
+		left: 0;
+		font-family: var(--font-main);
+		font-size: 16cqh;
+		font-weight: 400;
+		line-height: 1;
+		text-align: center;
+		transform: translateY(-50%);
+	}
+
+	.social-cover-tagline em {
+		font-style: italic;
+	}
+
+	.social-cover-address {
+		position: absolute;
+		right: 11.2cqh;
+		bottom: 12cqh;
+		font-family: var(--font-poppins);
+		font-size: 4.4cqh;
+		color: color-mix(in srgb, var(--social-cover-text) 88%, transparent);
+	}
+
+	.social-cover-grain {
+		position: absolute;
+		inset: 0;
+		background-size: 256px 256px;
+		image-rendering: pixelated;
+		pointer-events: none;
+	}
+</style>
