@@ -1,0 +1,295 @@
+---
+import ButtonLink from '../components/ButtonLink.astro';
+import { comparisons, comparisonsCheckedOn } from '../comparisons';
+import DocumentPage from '../layouts/DocumentPage.astro';
+import { siteLinks } from '../siteLinks';
+
+const pageTitle = 'Emberr vs Notion, Obsidian, Anytype, Joplin and Google Keep';
+const pageDescription =
+	'Why people switch to Emberr from Notion, Obsidian, Anytype, Joplin and Google Keep: no account, everything offline, free encrypted sync, and a calendar built in.';
+---
+
+<DocumentPage title={pageTitle} description={pageDescription}>
+	<h1>How Emberr compares</h1>
+	<p class="compare-summary">
+		Blocks like Notion, local like Obsidian, with a calendar and free sync built in.
+	</p>
+	<nav class="app-picker" aria-label="Compare Emberr with" data-app-picker>
+		<span class="app-picker-label">Coming from</span>
+		{
+			comparisons.map((comparison, index) => (
+				<a class="app-picker-link" href={`#${comparison.id}`} aria-current={index === 0 ? 'true' : undefined}>
+					{comparison.otherAppName}
+				</a>
+			))
+		}
+	</nav>
+
+	{
+		comparisons.map((comparison, index) => (
+			<section
+				id={comparison.id}
+				class="comparison"
+				aria-labelledby={`${comparison.id}-title`}
+				hidden={index !== 0}
+				data-comparison
+			>
+				<h2 id={`${comparison.id}-title`}>Emberr vs {comparison.otherAppName}</h2>
+				<div class="reasons-to-switch">
+					{comparison.reasonsToSwitch.map((reason) => (
+						<div class:list={['reason-to-switch', `tint-${reason.color}`]}>
+							<h3>{reason.title}</h3>
+							<p>{reason.description}</p>
+						</div>
+					))}
+				</div>
+
+				<table class="comparison-table" role="table">
+					<thead role="rowgroup">
+						<tr role="row">
+							<td role="cell" />
+							<th scope="col" role="columnheader">Emberr</th>
+							<th scope="col" role="columnheader">{comparison.otherAppName}</th>
+						</tr>
+					</thead>
+					<tbody role="rowgroup">
+						{comparison.rows.map((row) => (
+							<tr role="row">
+								<th scope="row" role="rowheader">{row.topic}</th>
+								<td role="cell" class="emberr-cell" data-app-name="Emberr">
+									{row.isEmberrAhead && (
+										<svg class="ahead-mark" viewBox="0 0 24 24" fill="none" role="img" aria-label="Emberr is ahead">
+											<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+										</svg>
+									)}
+									<span>{row.emberr}</span>
+								</td>
+								<td role="cell" data-app-name={comparison.otherAppName}>{row.otherApp}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+
+				<p class="where-other-app-is-ahead">{comparison.whereOtherAppIsAhead}</p>
+
+				<div class="switching-card tint-orange">
+					<p>
+						<strong>How to switch:</strong> {comparison.switchingStep}
+					</p>
+					<ButtonLink href="/#download">Download Emberr</ButtonLink>
+				</div>
+			</section>
+		))
+	}
+
+	<div class="compare-checked">
+		<p>
+			Checked {comparisonsCheckedOn}. Out of date? <a href={siteLinks.reddit}>Tell us on Reddit</a>.
+		</p>
+	</div>
+</DocumentPage>
+
+<script>
+	function setUpAppPicker() {
+		const picker = document.querySelector<HTMLElement>('[data-app-picker]');
+		const comparisonSections = [...document.querySelectorAll<HTMLElement>('[data-comparison]')];
+		if (!picker || comparisonSections.length === 0) return;
+		const pickerLinks = [...picker.querySelectorAll<HTMLAnchorElement>('a')];
+
+		function showComparison(requestedId: string) {
+			const isKnownId = comparisonSections.some((section) => section.id === requestedId);
+			const selectedId = isKnownId ? requestedId : comparisonSections[0].id;
+			for (const section of comparisonSections) {
+				section.hidden = section.id !== selectedId;
+			}
+			for (const link of pickerLinks) {
+				if (link.hash === `#${selectedId}`) {
+					link.setAttribute('aria-current', 'true');
+				} else {
+					link.removeAttribute('aria-current');
+				}
+			}
+		}
+
+		for (const link of pickerLinks) {
+			link.addEventListener('click', (event) => {
+				event.preventDefault();
+				history.replaceState(null, '', link.hash);
+				showComparison(link.hash.slice(1));
+			});
+		}
+
+		window.addEventListener('hashchange', () => showComparison(location.hash.slice(1)));
+		showComparison(location.hash.slice(1));
+	}
+
+	setUpAppPicker();
+</script>
+
+<style>
+	.compare-summary {
+		max-width: 38rem;
+		font-size: 1.25rem;
+	}
+
+	.app-picker {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-top: 32px;
+		padding-bottom: 24px;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.app-picker-label {
+		margin-right: 8px;
+		color: var(--color-text-secondary);
+	}
+
+	.app-picker-link {
+		padding: 6px 14px;
+		border-radius: 8px;
+		color: var(--color-text-secondary);
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.app-picker-link[aria-current='true'] {
+		background-color: var(--color-oat);
+		color: var(--color-text);
+	}
+
+	@media (hover: hover) {
+		.app-picker-link:hover {
+			color: var(--color-text);
+		}
+	}
+
+	.comparison {
+		margin-top: 48px;
+	}
+
+	.comparison h2 {
+		margin-top: 0;
+		font-size: clamp(1.75rem, 4vw, 2.25rem);
+		font-style: italic;
+		font-weight: 400;
+		line-height: 1.1;
+	}
+
+	.reasons-to-switch {
+		display: grid;
+		gap: 16px;
+		margin-top: 32px;
+	}
+
+	.reason-to-switch,
+	.switching-card {
+		padding: 24px;
+		border-radius: 24px;
+		background-color: var(--card-tint, var(--color-card));
+		box-shadow: var(--shadow-card);
+	}
+
+	.comparison .reason-to-switch h3 {
+		margin-top: 0;
+	}
+
+	.reason-to-switch p {
+		margin-top: 4px;
+	}
+
+	.comparison .comparison-table {
+		margin-top: 40px;
+	}
+
+	.comparison-table th[scope='row'] {
+		width: 28%;
+		font-size: 1rem;
+	}
+
+	.comparison-table th[scope='col'] {
+		width: 36%;
+		font-size: 1rem;
+	}
+
+	.comparison-table .emberr-cell {
+		color: var(--color-text);
+	}
+
+	.ahead-mark {
+		display: inline-block;
+		width: 1.1em;
+		height: 1.1em;
+		margin-right: 6px;
+		vertical-align: -0.2em;
+	}
+
+	.comparison .where-other-app-is-ahead {
+		margin-top: 24px;
+		font-size: 0.9375rem;
+	}
+
+	.comparison .switching-card {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px 24px;
+		margin-top: 40px;
+	}
+
+	.switching-card p {
+		flex: 1 1 20rem;
+		margin-top: 0;
+	}
+
+	.compare-checked {
+		margin-top: 72px;
+		font-size: 0.9375rem;
+	}
+
+	@media (min-width: 768px) {
+		.reasons-to-switch {
+			grid-template-columns: repeat(3, 1fr);
+		}
+
+		.switching-card {
+			padding: 24px 32px;
+		}
+	}
+
+	@media (max-width: 639px) {
+		.comparison-table thead {
+			display: none;
+		}
+
+		.comparison-table tr {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 6px 16px;
+			padding-block: 16px;
+			border-bottom: 1px solid var(--color-border);
+		}
+
+		.comparison-table th[scope='row'] {
+			grid-column: 1 / -1;
+			width: auto;
+		}
+
+		.comparison-table th[scope='row'],
+		.comparison-table td {
+			padding: 0;
+			border-bottom: none;
+		}
+
+		.comparison-table td::before {
+			content: attr(data-app-name);
+			display: block;
+			margin-bottom: 2px;
+			color: var(--color-text-soft);
+			font-size: 0.8125rem;
+		}
+	}
+</style>
