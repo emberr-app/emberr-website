@@ -53,7 +53,10 @@ export const GET: APIRoute = ({ site }) => {
 		]),
 		section('About', [
 			`- [About Emberr](${pageUrl('/about')}): who makes Emberr, why it exists, where it is going, and how to get in touch (${contactEmailAddress}).`,
-			`- [Donate](${pageUrl('/donate')}): support Emberr with a monthly or one-time donation through ${supportOptions.map((option) => option.name).join(', ')}.`
+			`- [Donate](${pageUrl('/donate')}): support Emberr with a monthly or one-time donation through ${supportOptions
+				.filter((option) => option.isAvailable)
+				.map((option) => option.name)
+				.join(', ')}.`
 		]),
 		section(
 			'FAQ',

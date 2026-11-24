@@ -7,6 +7,7 @@ export interface SupportOption {
 	linkLabel: string;
 	href: string;
 	color: HighlightColorName;
+	isAvailable: boolean;
 }
 
 export const supportOptions: SupportOption[] = [
@@ -15,13 +16,15 @@ export const supportOptions: SupportOption[] = [
 		description: 'Sponsor monthly or just once, with your GitHub account.',
 		linkLabel: 'Sponsor on GitHub',
 		href: siteLinks.githubSponsors,
-		color: 'pink'
+		color: 'pink',
+		isAvailable: true
 	},
 	{
 		name: 'Ko-fi',
 		description: 'Donate once, with PayPal or a card.',
 		linkLabel: 'Donate on Ko-fi',
 		href: siteLinks.kofi,
-		color: 'blue'
+		color: 'blue',
+		isAvailable: false
 	}
 ];
