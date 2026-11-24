@@ -70,7 +70,8 @@ const reiconIcons = {
 
 const iconsFromTheApp = {
 	sparkle: appScreenIcons.sparkle,
-	close: appScreenIcons.close
+	close: appScreenIcons.close,
+	github: appScreenIcons.github
 };
 
 export type IconName = keyof typeof reiconIcons | keyof typeof iconsFromTheApp;
