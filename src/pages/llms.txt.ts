@@ -11,6 +11,10 @@ import { supportOptions } from '../supportOptions';
 const summary =
 	'Emberr: Private Workspace is a free, open-source (GNU AGPL-3.0) notes app with tasks, a calendar and reminders, for Android, Linux and Windows. It works offline, needs no account and keeps your notes on your own devices. Emberr is in beta.';
 
+const availableDonationNames = new Intl.ListFormat('en', { type: 'disjunction' }).format(
+	supportOptions.filter((option) => option.isAvailable).map((option) => option.name)
+);
+
 function lowercaseFirstLetter(text: string): string {
 	return text.charAt(0).toLowerCase() + text.slice(1);
 }
@@ -53,10 +57,7 @@ export const GET: APIRoute = ({ site }) => {
 		]),
 		section('About', [
 			`- [About Emberr](${pageUrl('/about')}): who makes Emberr, why it exists, where it is going, and how to get in touch (${contactEmailAddress}).`,
-			`- [Donate](${pageUrl('/donate')}): support Emberr with a monthly or one-time donation through ${supportOptions
-				.filter((option) => option.isAvailable)
-				.map((option) => option.name)
-				.join(', ')}.`
+			`- [Donate](${pageUrl('/donate')}): support Emberr with a monthly or one-time donation through ${availableDonationNames}.`
 		]),
 		section(
 			'FAQ',
