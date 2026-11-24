@@ -1,16 +1,16 @@
 ---
 import { Image } from 'astro:assets';
-import founderPhoto from '../assets/founder-photo.jpg';
+import profilePhoto from '../assets/profile-photo.jpg';
 import type { HighlightColorName } from '../components/icons';
 import TextLink from '../components/TextLink.astro';
 import DocumentPage from '../layouts/DocumentPage.astro';
 import { contactEmailAddress, siteLinks } from '../siteLinks';
 
-interface HelpWanted {
+interface HelpCard {
 	title: string;
 	description: string;
 	linkLabel: string;
-	linkHref: string;
+	href: string;
 	color: HighlightColorName;
 }
 
@@ -41,19 +41,19 @@ const principles: Principle[] = [
 	{ name: 'Independent', description: 'No investors. Emberr answers to the people who use it, and nobody else.' }
 ];
 
-const helpWanted: HelpWanted[] = [
+const helpCards: HelpCard[] = [
 	{
 		title: 'Open source contributors',
 		description: 'Developers who want to help build Emberr with Kotlin and Compose Multiplatform.',
 		linkLabel: 'Read the contributing guide',
-		linkHref: siteLinks.contributing,
+		href: siteLinks.contributing,
 		color: 'blue'
 	},
 	{
 		title: 'A partner',
 		description: 'Someone who believes in Emberr and wants to grow it closely with me, in development, design, marketing or anything else.',
 		linkLabel: 'Email me',
-		linkHref: emailLink,
+		href: emailLink,
 		color: 'yellow'
 	}
 ];
@@ -68,100 +68,102 @@ const contactWays: ContactWay[] = [
 ---
 
 <DocumentPage title={pageTitle} description={pageDescription}>
-	<h1>About Emberr</h1>
-	<p class="about-summary">A private workspace, built in the open by one developer, full time.</p>
+	<div class="about-page">
+		<h1>About Emberr</h1>
+		<p class="about-summary">A private workspace, built in the open by one developer, full time.</p>
 
-	<div class="founder about-section">
-		<div class="founder-photo">
-			<Image src={founderPhoto} alt="Benny's profile picture, a cat in a green hood" widths={[88, 176, 264]} sizes="88px" />
+		<div class="profile spaced-block">
+			<div class="profile-photo">
+				<Image src={profilePhoto} alt="Benny's profile picture, a cat in a green hood" widths={[88, 176, 264]} sizes="88px" />
+			</div>
+			<div>
+				<p class="profile-name">Benny</p>
+				<p class="profile-role">Developer · <a href={siteLinks.developerProfile}>GitHub</a></p>
+			</div>
 		</div>
-		<div>
-			<p class="founder-name">Benny</p>
-			<p class="founder-role">Developer · <a href={siteLinks.developerProfile}>GitHub</a></p>
-		</div>
+
+		<section class="spaced-block" aria-labelledby="why-title">
+			<h2 id="why-title">Why Emberr exists</h2>
+			<p>Why build a notes app when Notion and Obsidian already exist? Because using them got annoying.</p>
+			<p>
+				Notion feels heavier every year, with AI and extra features in every corner, while its Android app lags behind and
+				Linux isn't officially supported. Obsidian is great, but it's a Markdown editor at heart, and not
+				everyone wants to learn Markdown or type its symbols all day.
+			</p>
+			<p>
+				Both are closed source, so nobody can check what happens to your notes. Private, open source alternatives do exist,
+				and some are great at what they do. But many feel slow, clunky or dated, especially on Android and
+				Linux.
+			</p>
+			<p>
+				Emberr aims for the ease of Notion: type / and pick a block. If you prefer Markdown, type # for a heading or - for a
+				list and it turns into the right block, and your notes export as Markdown files.
+			</p>
+			<p>
+				And I put design first, the way Arc did for browsers: every screen and every interaction should feel calm, clear and
+				quick. Emberr is the app I wanted: private, and a pleasure to use on the devices people use every day.
+			</p>
+		</section>
+
+		<section class="spaced-block" aria-labelledby="full-time-title">
+			<h2 id="full-time-title">Built full time</h2>
+			<p>
+				Emberr started as a side project. Now I work on it full time, with no company or team behind it yet. If Emberr is
+				useful to you, sharing it with someone who'd like it helps more than you might think.
+			</p>
+		</section>
+
+		<section class="spaced-block" aria-labelledby="principles-title">
+			<h2 id="principles-title">What Emberr stands for</h2>
+			<ul class="principles">
+				{
+					principles.map((principle) => (
+						<li class="principle">
+							<h3>{principle.name}</h3>
+							<p>{principle.description}</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="spaced-block" aria-labelledby="plans-title">
+			<h2 id="plans-title">Where it's going</h2>
+			<p>
+				For now, the focus is simple: make Emberr better with every release. If it ever grows enough to support itself, I'd
+				love to turn it into a small startup, with a few people building it together.
+			</p>
+			<p>Until then, I'm looking for two kinds of help.</p>
+			<div class="help-cards">
+				{
+					helpCards.map((helpCard) => (
+						<div class:list={['help-card', `tint-${helpCard.color}`]}>
+							<h3>{helpCard.title}</h3>
+							<p>{helpCard.description}</p>
+							<TextLink href={helpCard.href}>{helpCard.linkLabel}</TextLink>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="spaced-block" aria-labelledby="contact">
+			<h2 id="contact">Get in touch</h2>
+			<ul class="contact-list">
+				{
+					contactWays.map((way) => (
+						<li class="contact-row">
+							<span class="contact-name">{way.name}</span>
+							<span class="contact-details">
+								<a href={way.href}>{way.linkLabel}</a>
+								<span class="contact-reason">{way.reason}</span>
+							</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
 	</div>
-
-	<section class="about-section" aria-labelledby="why-title">
-		<h2 id="why-title">Why Emberr exists</h2>
-		<p>Why build a notes app when Notion and Obsidian already exist? Because using them got annoying.</p>
-		<p>
-			Notion feels heavier every year, with AI and extra features in every corner, while its Android app lags behind and
-			Linux isn't officially supported. Obsidian is great, but it's a Markdown editor at heart, and not
-			everyone wants to learn Markdown or type its symbols all day.
-		</p>
-		<p>
-			Both are closed source, so nobody can check what happens to your notes. Private, open source alternatives do exist,
-			and some are great at what they do. But many feel slow, clunky or dated, especially on Android and
-			Linux.
-		</p>
-		<p>
-			Emberr aims for the ease of Notion: type / and pick a block. If you prefer Markdown, type # for a heading or - for a
-			list and it turns into the right block, and your notes export as Markdown files.
-		</p>
-		<p>
-			And I put design first, the way Arc did for browsers: every screen and every interaction should feel calm, clear and
-			quick. Emberr is the app I wanted: private, and a pleasure to use on the devices people use every day.
-		</p>
-	</section>
-
-	<section class="about-section" aria-labelledby="full-time-title">
-		<h2 id="full-time-title">Built full time</h2>
-		<p>
-			Emberr started as a side project. Now I work on it full time, with no company or team behind it yet. If Emberr is
-			useful to you, sharing it with someone who'd like it helps more than you might think.
-		</p>
-	</section>
-
-	<section class="about-section about-principles" aria-labelledby="principles-title">
-		<h2 id="principles-title">What Emberr stands for</h2>
-		<ul class="principles">
-			{
-				principles.map((principle) => (
-					<li class="principle">
-						<h3>{principle.name}</h3>
-						<p>{principle.description}</p>
-					</li>
-				))
-			}
-		</ul>
-	</section>
-
-	<section class="about-section" aria-labelledby="plans-title">
-		<h2 id="plans-title">Where it's going</h2>
-		<p>
-			For now, the focus is simple: make Emberr better with every release. If it ever grows enough to support itself, I'd
-			love to turn it into a small startup, with a few people building it together.
-		</p>
-		<p>Until then, I'm looking for two kinds of help.</p>
-		<div class="help-wanted">
-			{
-				helpWanted.map((help) => (
-					<div class:list={['help-card', `tint-${help.color}`]}>
-						<h3>{help.title}</h3>
-						<p>{help.description}</p>
-						<TextLink href={help.linkHref}>{help.linkLabel}</TextLink>
-					</div>
-				))
-			}
-		</div>
-	</section>
-
-	<section class="about-section contact" aria-labelledby="contact">
-		<h2 id="contact">Get in touch</h2>
-		<ul class="contact-list">
-			{
-				contactWays.map((way) => (
-					<li class="contact-row">
-						<span class="contact-name">{way.name}</span>
-						<span class="contact-details">
-							<a href={way.href}>{way.linkLabel}</a>
-							<span class="contact-reason">{way.reason}</span>
-						</span>
-					</li>
-				))
-			}
-		</ul>
-	</section>
 </DocumentPage>
 
 <style>
@@ -170,13 +172,21 @@ const contactWays: ContactWay[] = [
 		font-size: 1.25rem;
 	}
 
-	.founder {
+	.spaced-block {
+		margin-top: 56px;
+	}
+
+	.about-page .spaced-block h2 {
+		margin-top: 0;
+	}
+
+	.profile {
 		display: flex;
 		align-items: center;
 		gap: 20px;
 	}
 
-	.founder-photo {
+	.profile-photo {
 		flex-shrink: 0;
 		width: 88px;
 		height: 88px;
@@ -185,32 +195,24 @@ const contactWays: ContactWay[] = [
 		background-color: var(--color-oat);
 	}
 
-	.founder-photo :global(img) {
+	.profile-photo :global(img) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 	}
 
-	.founder .founder-name {
+	.about-page .profile-name {
 		margin-top: 0;
 		color: var(--color-text);
 		font-size: 1.25rem;
 		font-weight: 500;
 	}
 
-	.founder .founder-role {
+	.about-page .profile-role {
 		margin-top: 2px;
 	}
 
-	.about-section {
-		margin-top: 56px;
-	}
-
-	.about-section h2 {
-		margin-top: 0;
-	}
-
-	.about-principles .principles {
+	.about-page .principles {
 		display: grid;
 		gap: 24px 32px;
 		margin-top: 24px;
@@ -218,21 +220,21 @@ const contactWays: ContactWay[] = [
 		list-style: none;
 	}
 
-	.principles .principle {
+	.about-page .principle {
 		margin-top: 0;
 		padding-top: 16px;
 		border-top: 1px solid var(--color-border);
 	}
 
-	.principle h3 {
+	.about-page .principle h3 {
 		margin-top: 0;
 	}
 
-	.principle p {
+	.about-page .principle p {
 		margin-top: 4px;
 	}
 
-	.help-wanted {
+	.help-cards {
 		display: grid;
 		gap: 16px;
 		margin-top: 24px;
@@ -245,22 +247,22 @@ const contactWays: ContactWay[] = [
 		box-shadow: var(--shadow-card);
 	}
 
-	.help-card h3 {
+	.about-page .help-card h3 {
 		margin-top: 0;
 	}
 
-	.help-card p {
+	.about-page .help-card p {
 		margin-top: 4px;
 	}
 
-	.contact .contact-list {
+	.about-page .contact-list {
 		margin-top: 24px;
 		padding: 0;
 		list-style: none;
 		border-top: 1px solid var(--color-border);
 	}
 
-	.contact-list .contact-row {
+	.about-page .contact-row {
 		display: grid;
 		gap: 4px;
 		margin-top: 0;
@@ -283,24 +285,24 @@ const contactWays: ContactWay[] = [
 		font-size: 0.9375rem;
 	}
 
-	@media (min-width: 768px) {
-		.about-section {
-			margin-top: 64px;
+	@media (min-width: 640px) {
+		.about-page .principles {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.help-cards {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.about-page .contact-row {
+			grid-template-columns: 8rem 1fr;
+			gap: 24px;
 		}
 	}
 
-	@media (min-width: 640px) {
-		.about-principles .principles {
-			grid-template-columns: repeat(2, 1fr);
-		}
-
-		.help-wanted {
-			grid-template-columns: repeat(2, 1fr);
-		}
-
-		.contact-list .contact-row {
-			grid-template-columns: 8rem 1fr;
-			gap: 24px;
+	@media (min-width: 768px) {
+		.spaced-block {
+			margin-top: 64px;
 		}
 	}
 </style>

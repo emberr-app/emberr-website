@@ -47,9 +47,11 @@ export const GET: APIRoute = ({ site }) => {
 		section('Privacy', [
 			...privacyPromises.map((promise) => `- ${`${promise.text}${promise.highlightedEnding ?? ''}`.trim()}`),
 			`- [Full privacy policy](${pageUrl('/privacy')})`,
-			`- [About](${pageUrl('/about')}): who makes Emberr, why it exists, where it is going, and how to get in touch (${contactEmailAddress}).`,
 			`- [Security policy](${pageUrl('/security')}): what is encrypted today, known gaps, and how to report a vulnerability.`,
 			`- [What's New](${pageUrl('/whats-new')}): release notes for every version, newest first.${release ? ` The latest release is ${release.version} (${release.date}).` : ''}`
+		]),
+		section('About', [
+			`- [About Emberr](${pageUrl('/about')}): who makes Emberr, why it exists, where it is going, and how to get in touch (${contactEmailAddress}).`
 		]),
 		section(
 			'FAQ',
