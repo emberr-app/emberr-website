@@ -16,5 +16,12 @@ export const supportOptions: SupportOption[] = [
 		linkLabel: 'Sponsor on GitHub',
 		href: siteLinks.githubSponsors,
 		color: 'pink'
+	},
+	{
+		name: 'Ko-fi',
+		description: 'Donate once, with PayPal or a card.',
+		linkLabel: 'Donate on Ko-fi',
+		href: siteLinks.kofi,
+		color: 'blue'
 	}
 ];

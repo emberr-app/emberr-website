@@ -13,7 +13,8 @@ export const siteLinks = {
 	reddit: 'https://www.reddit.com/r/Emberr/',
 	x: 'https://x.com/emberr_app',
 	developerProfile: 'https://github.com/benny10ben',
-	githubSponsors: 'https://github.com/sponsors/benny10ben'
+	githubSponsors: 'https://github.com/sponsors/benny10ben',
+	kofi: 'https://ko-fi.com/emberrapp'
 };
 
 export const contactEmailAddress = 'hello@emberr.app';
