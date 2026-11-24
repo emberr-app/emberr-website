@@ -1,12 +1,8 @@
 ---
-type StretchEdge = 'top' | 'bottom';
-
 interface Stripe {
 	colorClass: string;
 	path: string;
 }
-
-const stretchEdges: StretchEdge[] = ['top', 'bottom'];
 
 const stripes: Stripe[] = [
 	{ colorClass: 'stripe-mint', path: 'M0 0H1440V200H0Z' },
@@ -17,17 +13,11 @@ const stripes: Stripe[] = [
 ];
 ---
 
-{
-	stretchEdges.map((edge) => (
-		<div class:list={['edge-stretch', `edge-stretch-${edge}`]} data-edge-stretch={edge} aria-hidden="true">
-			<svg class="stretch-stripes" viewBox="0 0 1440 200" preserveAspectRatio="none">
-				{stripes.map((stripe) => (
-					<path class={stripe.colorClass} d={stripe.path} />
-				))}
-			</svg>
-		</div>
-	))
-}
+<div class="edge-stretch" data-edge-stretch aria-hidden="true">
+	<svg class="stretch-stripes" viewBox="0 0 1440 200" preserveAspectRatio="none">
+		{stripes.map((stripe) => <path class={stripe.colorClass} d={stripe.path} />)}
+	</svg>
+</div>
 
 <script>
 	const maximumStretch = 220;
@@ -38,10 +28,10 @@ const stripes: Stripe[] = [
 	const releaseStiffness = 0.05;
 	const releaseDamping = 0.86;
 	const pixelsPerWheelLine = 16;
+	const wheelGestureGapInMilliseconds = 250;
 
-	function startEdgeStretch(topLayer: HTMLElement, bottomLayer: HTMLElement) {
-		const partsMovedByBottomPull = Array.from(document.querySelectorAll<HTMLElement>('main, footer'));
-		const allMovableParts = Array.from(document.querySelectorAll<HTMLElement>('header, main, footer'));
+	function startEdgeStretch(stripesLayer: HTMLElement) {
+		const movableParts = Array.from(document.querySelectorAll<HTMLElement>('main, footer'));
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 		let rawPull = 0;
@@ -52,34 +42,26 @@ const stripes: Stripe[] = [
 		let releaseTimer = 0;
 		let springFrameId = 0;
 		let touchStartY: number | null = null;
-		let touchStartedAtTop = false;
-		let touchStartedAtBottom = false;
-		let pulledEdge: 'top' | 'bottom' = 'bottom';
-
-		function isAtTop(): boolean {
-			return window.scrollY <= 0;
-		}
+		let lastWheelTime = -Infinity;
+		let wheelGestureStartedAtBottom = false;
 
 		function isAtBottom(): boolean {
 			return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
 		}
 
 		function stretchFromPull(pull: number): number {
-			const resistedPull = (Math.abs(pull) * pullResistance) / maximumStretch;
+			const resistedPull = (pull * pullResistance) / maximumStretch;
 			const shareOfMaximum = 1 - 1 / (1 + resistedPull);
-			return Math.sign(pull) * maximumStretch * shareOfMaximum;
+			return maximumStretch * shareOfMaximum;
 		}
 
 		function applyStretch() {
 			const isMoving = Math.abs(stretch) > 0.5;
-			const movingParts = pulledEdge === 'top' ? allMovableParts : partsMovedByBottomPull;
-			for (const part of allMovableParts) {
-				const partMoves = isMoving && movingParts.includes(part);
-				part.style.transform = partMoves ? `translate3d(0, ${-stretch}px, 0)` : '';
-				part.style.willChange = partMoves ? 'transform' : '';
+			for (const part of movableParts) {
+				part.style.transform = isMoving ? `translate3d(0, ${-stretch}px, 0)` : '';
+				part.style.willChange = isMoving ? 'transform' : '';
 			}
-			bottomLayer.style.height = pulledEdge === 'bottom' ? `${Math.max(0, stretch)}px` : '0px';
-			topLayer.style.height = pulledEdge === 'top' ? `${Math.max(0, -stretch)}px` : '0px';
+			stripesLayer.style.height = `${Math.max(0, stretch)}px`;
 		}
 
 		function springStep() {
@@ -124,7 +106,6 @@ const stripes: Stripe[] = [
 
 		function pullBy(newRawPull: number) {
 			isPulling = true;
-			if (newRawPull !== 0) pulledEdge = newRawPull < 0 ? 'top' : 'bottom';
 			rawPull = newRawPull;
 			moveTowards(stretchFromPull(rawPull));
 		}
@@ -133,15 +114,12 @@ const stripes: Stripe[] = [
 			'wheel',
 			(event) => {
 				const wheelPixels = event.deltaMode === 1 ? event.deltaY * pixelsPerWheelLine : event.deltaY;
-				const isPullingBottom = rawPull > 0 || (rawPull === 0 && wheelPixels > 0 && isAtBottom());
-				const isPullingTop = rawPull < 0 || (rawPull === 0 && wheelPixels < 0 && isAtTop());
-				if (isPullingBottom) {
-					pullBy(Math.max(0, rawPull + wheelPixels));
-				} else if (isPullingTop) {
-					pullBy(Math.min(0, rawPull + wheelPixels));
-				} else {
-					return;
-				}
+				const startsNewWheelGesture = event.timeStamp - lastWheelTime > wheelGestureGapInMilliseconds;
+				if (startsNewWheelGesture) wheelGestureStartedAtBottom = isAtBottom();
+				lastWheelTime = event.timeStamp;
+				const isPullingBottom = rawPull > 0 || (wheelPixels > 0 && wheelGestureStartedAtBottom && isAtBottom());
+				if (!isPullingBottom) return;
+				pullBy(Math.max(0, rawPull + wheelPixels));
 				window.clearTimeout(releaseTimer);
 				releaseTimer = window.setTimeout(release, releaseDelayInMilliseconds);
 			},
@@ -151,9 +129,7 @@ const stripes: Stripe[] = [
 		window.addEventListener(
 			'touchstart',
 			(event) => {
-				touchStartedAtTop = isAtTop();
-				touchStartedAtBottom = isAtBottom();
-				touchStartY = touchStartedAtTop || touchStartedAtBottom ? event.touches[0].clientY : null;
+				touchStartY = isAtBottom() ? event.touches[0].clientY : null;
 			},
 			{ passive: true }
 		);
@@ -163,9 +139,7 @@ const stripes: Stripe[] = [
 			(event) => {
 				if (touchStartY === null) return;
 				const pulledUp = touchStartY - event.touches[0].clientY;
-				const isPullingBottom = pulledUp > 0 && touchStartedAtBottom;
-				const isPullingTop = pulledUp < 0 && touchStartedAtTop;
-				if (!isPullingBottom && !isPullingTop) return;
+				if (pulledUp <= 0) return;
 				event.preventDefault();
 				pullBy(pulledUp);
 			},
@@ -181,15 +155,15 @@ const stripes: Stripe[] = [
 		window.addEventListener('touchcancel', finishTouch);
 	}
 
-	const topLayer = document.querySelector<HTMLElement>('[data-edge-stretch="top"]');
-	const bottomLayer = document.querySelector<HTMLElement>('[data-edge-stretch="bottom"]');
-	if (topLayer && bottomLayer) startEdgeStretch(topLayer, bottomLayer);
+	const stripesLayer = document.querySelector<HTMLElement>('[data-edge-stretch]');
+	if (stripesLayer) startEdgeStretch(stripesLayer);
 </script>
 
 <style>
 	.edge-stretch {
 		position: fixed;
 		right: 0;
+		bottom: 0;
 		left: 0;
 		z-index: 0;
 		height: 0;
@@ -197,23 +171,11 @@ const stripes: Stripe[] = [
 		pointer-events: none;
 	}
 
-	.edge-stretch-top {
-		top: 0;
-	}
-
-	.edge-stretch-bottom {
-		bottom: 0;
-	}
-
 	.stretch-stripes {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
-	}
-
-	.edge-stretch-top .stretch-stripes {
-		transform: scaleY(-1);
 	}
 
 	.stripe-mint {
