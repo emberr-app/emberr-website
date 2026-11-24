@@ -15,7 +15,7 @@ const navigationLinks: NavigationLink[] = [
 	{ label: "What's New", href: '/whats-new' },
 	{ label: 'FAQ', href: '/#faq' },
 	{ label: 'About', href: '/about' },
-	{ label: 'GitHub', href: siteLinks.github }
+	{ label: 'Donate', href: '/donate' }
 ];
 ---
 
@@ -31,6 +31,9 @@ const navigationLinks: NavigationLink[] = [
 				{navigationLinks.map((link) => <a class="nav-link" href={link.href}>{link.label}</a>)}
 			</nav>
 			<span class="nav-divider" aria-hidden="true"></span>
+			<a class="header-icon-button" href={siteLinks.github} aria-label="GitHub">
+				<PlainIcon icon="github" size={20} />
+			</a>
 			<button class="header-icon-button theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
 				<svg class="theme-toggle-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('moon')} />
 				<svg class="theme-toggle-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('sun')} />
