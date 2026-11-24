@@ -22,13 +22,12 @@ const stripes: Stripe[] = [
 <script>
 	const maximumStretch = 220;
 	const pullResistance = 0.6;
-	const releaseDelayInMilliseconds = 220;
 	const followStiffness = 0.12;
 	const followDamping = 0.7;
 	const releaseStiffness = 0.05;
 	const releaseDamping = 0.86;
 	const pixelsPerWheelLine = 16;
-	const wheelGestureGapInMilliseconds = 250;
+	const wheelQuietTimeInMilliseconds = 250;
 
 	function startEdgeStretch(stripesLayer: HTMLElement) {
 		const movableParts = Array.from(document.querySelectorAll<HTMLElement>('main, footer'));
@@ -114,14 +113,14 @@ const stripes: Stripe[] = [
 			'wheel',
 			(event) => {
 				const wheelPixels = event.deltaMode === 1 ? event.deltaY * pixelsPerWheelLine : event.deltaY;
-				const startsNewWheelGesture = event.timeStamp - lastWheelTime > wheelGestureGapInMilliseconds;
+				const startsNewWheelGesture = event.timeStamp - lastWheelTime > wheelQuietTimeInMilliseconds;
 				if (startsNewWheelGesture) wheelGestureStartedAtBottom = isAtBottom();
 				lastWheelTime = event.timeStamp;
-				const isPullingBottom = rawPull > 0 || (wheelPixels > 0 && wheelGestureStartedAtBottom && isAtBottom());
-				if (!isPullingBottom) return;
+				const shouldPull = rawPull > 0 || (wheelPixels > 0 && wheelGestureStartedAtBottom && isAtBottom());
+				if (!shouldPull) return;
 				pullBy(Math.max(0, rawPull + wheelPixels));
 				window.clearTimeout(releaseTimer);
-				releaseTimer = window.setTimeout(release, releaseDelayInMilliseconds);
+				releaseTimer = window.setTimeout(release, wheelQuietTimeInMilliseconds);
 			},
 			{ passive: true }
 		);
@@ -139,7 +138,10 @@ const stripes: Stripe[] = [
 			(event) => {
 				if (touchStartY === null) return;
 				const pulledUp = touchStartY - event.touches[0].clientY;
-				if (pulledUp <= 0) return;
+				if (pulledUp <= 0) {
+					if (isPulling) pullBy(0);
+					return;
+				}
 				event.preventDefault();
 				pullBy(pulledUp);
 			},

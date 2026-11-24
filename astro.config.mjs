@@ -3,9 +3,11 @@ import { defineConfig, fontProviders } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 
+const hiddenPages = ['/compare/'];
+
 export default defineConfig({
   site: 'https://emberr.app',
-  integrations: [react(), sitemap({ filter: (page) => !page.includes('/compare') })],
+  integrations: [react(), sitemap({ filter: (page) => !hiddenPages.some((path) => page.endsWith(path)) })],
   fonts: [
     {
       provider: fontProviders.local(),
