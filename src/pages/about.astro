@@ -71,7 +71,7 @@ const contactWays: ContactWay[] = [
 	<h1>About Emberr</h1>
 	<p class="about-summary">A private workspace, built in the open by one developer, full time.</p>
 
-	<div class="founder">
+	<div class="founder about-section">
 		<div class="founder-photo">
 			<Image src={founderPhoto} alt="Benny's profile picture, a cat in a green hood" widths={[88, 176, 264]} sizes="88px" />
 		</div>
@@ -81,34 +81,38 @@ const contactWays: ContactWay[] = [
 		</div>
 	</div>
 
-	<h2>Why Emberr exists</h2>
-	<p>Why build a notes app when Notion and Obsidian already exist? Because using them got annoying.</p>
-	<p>
-		Notion feels heavier every year, with AI and extra features in every corner, while its Android app lags behind and
-		Linux isn't officially supported. Obsidian is great, but it's a Markdown editor at heart, and not
-		everyone wants to learn Markdown or type its symbols all day.
-	</p>
-	<p>
-		Both are closed source, so nobody can check what happens to your notes. Private, open source alternatives do exist,
-		and some are great at what they do. But many feel slow, clunky or dated, especially on Android and
-		Linux.
-	</p>
-	<p>
-		Emberr aims for the ease of Notion: type / and pick a block. If you prefer Markdown, type # for a heading or - for a
-		list and it turns into the right block, and your notes export as Markdown files.
-	</p>
-	<p>
-		And I put design first, the way Arc did for browsers: every screen and every interaction should feel calm, clear and
-		quick. Emberr is the app I wanted: private, and a pleasure to use on the devices people use every day.
-	</p>
+	<section class="about-section" aria-labelledby="why-title">
+		<h2 id="why-title">Why Emberr exists</h2>
+		<p>Why build a notes app when Notion and Obsidian already exist? Because using them got annoying.</p>
+		<p>
+			Notion feels heavier every year, with AI and extra features in every corner, while its Android app lags behind and
+			Linux isn't officially supported. Obsidian is great, but it's a Markdown editor at heart, and not
+			everyone wants to learn Markdown or type its symbols all day.
+		</p>
+		<p>
+			Both are closed source, so nobody can check what happens to your notes. Private, open source alternatives do exist,
+			and some are great at what they do. But many feel slow, clunky or dated, especially on Android and
+			Linux.
+		</p>
+		<p>
+			Emberr aims for the ease of Notion: type / and pick a block. If you prefer Markdown, type # for a heading or - for a
+			list and it turns into the right block, and your notes export as Markdown files.
+		</p>
+		<p>
+			And I put design first, the way Arc did for browsers: every screen and every interaction should feel calm, clear and
+			quick. Emberr is the app I wanted: private, and a pleasure to use on the devices people use every day.
+		</p>
+	</section>
 
-	<h2>Built full time</h2>
-	<p>
-		Emberr started as a side project. Now I work on it full time, with no company or team behind it yet. If Emberr is
-		useful to you, sharing it with someone who'd like it helps more than you might think.
-	</p>
+	<section class="about-section" aria-labelledby="full-time-title">
+		<h2 id="full-time-title">Built full time</h2>
+		<p>
+			Emberr started as a side project. Now I work on it full time, with no company or team behind it yet. If Emberr is
+			useful to you, sharing it with someone who'd like it helps more than you might think.
+		</p>
+	</section>
 
-	<section class="about-principles" aria-labelledby="principles-title">
+	<section class="about-section about-principles" aria-labelledby="principles-title">
 		<h2 id="principles-title">What Emberr stands for</h2>
 		<ul class="principles">
 			{
@@ -122,25 +126,27 @@ const contactWays: ContactWay[] = [
 		</ul>
 	</section>
 
-	<h2>Where it's going</h2>
-	<p>
-		For now, the focus is simple: make Emberr better with every release. If it ever grows enough to support itself, I'd
-		love to turn it into a small startup, with a few people building it together.
-	</p>
-	<p>Until then, I'm looking for two kinds of help.</p>
-	<div class="help-wanted">
-		{
-			helpWanted.map((help) => (
-				<div class:list={['help-card', `tint-${help.color}`]}>
-					<h3>{help.title}</h3>
-					<p>{help.description}</p>
-					<TextLink href={help.linkHref}>{help.linkLabel}</TextLink>
-				</div>
-			))
-		}
-	</div>
+	<section class="about-section" aria-labelledby="plans-title">
+		<h2 id="plans-title">Where it's going</h2>
+		<p>
+			For now, the focus is simple: make Emberr better with every release. If it ever grows enough to support itself, I'd
+			love to turn it into a small startup, with a few people building it together.
+		</p>
+		<p>Until then, I'm looking for two kinds of help.</p>
+		<div class="help-wanted">
+			{
+				helpWanted.map((help) => (
+					<div class:list={['help-card', `tint-${help.color}`]}>
+						<h3>{help.title}</h3>
+						<p>{help.description}</p>
+						<TextLink href={help.linkHref}>{help.linkLabel}</TextLink>
+					</div>
+				))
+			}
+		</div>
+	</section>
 
-	<section class="contact" aria-labelledby="contact">
+	<section class="about-section contact" aria-labelledby="contact">
 		<h2 id="contact">Get in touch</h2>
 		<ul class="contact-list">
 			{
@@ -168,7 +174,6 @@ const contactWays: ContactWay[] = [
 		display: flex;
 		align-items: center;
 		gap: 20px;
-		margin-top: 40px;
 	}
 
 	.founder-photo {
@@ -195,6 +200,14 @@ const contactWays: ContactWay[] = [
 
 	.founder .founder-role {
 		margin-top: 2px;
+	}
+
+	.about-section {
+		margin-top: 56px;
+	}
+
+	.about-section h2 {
+		margin-top: 0;
 	}
 
 	.about-principles .principles {
@@ -268,6 +281,12 @@ const contactWays: ContactWay[] = [
 	.contact-reason {
 		color: var(--color-text-secondary);
 		font-size: 0.9375rem;
+	}
+
+	@media (min-width: 768px) {
+		.about-section {
+			margin-top: 64px;
+		}
 	}
 
 	@media (min-width: 640px) {
