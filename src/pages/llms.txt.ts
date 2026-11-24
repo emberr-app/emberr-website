@@ -5,7 +5,7 @@ import releaseNotes from '../documents/whats-new.md?raw';
 import { faqQuestions } from '../faqQuestions';
 import { featureRows, moreFeatures, syncPathways } from '../features';
 import { privacyPromises } from '../privacyPromises';
-import { downloadLinks, siteLinks } from '../siteLinks';
+import { contactEmailAddress, downloadLinks, siteLinks } from '../siteLinks';
 
 const summary =
 	'Emberr: Private Workspace is a free, open-source (GNU AGPL-3.0) notes app with tasks, a calendar and reminders, for Android, Linux and Windows. It works offline, needs no account and keeps your notes on your own devices. Emberr is in beta.';
@@ -47,6 +47,7 @@ export const GET: APIRoute = ({ site }) => {
 		section('Privacy', [
 			...privacyPromises.map((promise) => `- ${`${promise.text}${promise.highlightedEnding ?? ''}`.trim()}`),
 			`- [Full privacy policy](${pageUrl('/privacy')})`,
+			`- [About](${pageUrl('/about')}): who makes Emberr, why it exists, where it is going, and how to get in touch (${contactEmailAddress}).`,
 			`- [Security policy](${pageUrl('/security')}): what is encrypted today, known gaps, and how to report a vulnerability.`,
 			`- [What's New](${pageUrl('/whats-new')}): release notes for every version, newest first.${release ? ` The latest release is ${release.version} (${release.date}).` : ''}`
 		]),

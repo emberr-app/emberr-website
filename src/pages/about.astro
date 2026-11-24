@@ -1,0 +1,287 @@
+---
+import { Image } from 'astro:assets';
+import founderPhoto from '../assets/founder-photo.jpg';
+import type { HighlightColorName } from '../components/icons';
+import TextLink from '../components/TextLink.astro';
+import DocumentPage from '../layouts/DocumentPage.astro';
+import { contactEmailAddress, siteLinks } from '../siteLinks';
+
+interface HelpWanted {
+	title: string;
+	description: string;
+	linkLabel: string;
+	linkHref: string;
+	color: HighlightColorName;
+}
+
+interface Principle {
+	name: string;
+	description: string;
+}
+
+interface ContactWay {
+	name: string;
+	linkLabel: string;
+	href: string;
+	reason: string;
+}
+
+const pageTitle = 'About · Emberr';
+const pageDescription =
+	'Emberr is a private, open source workspace built full time by one developer. Why it exists, where it is going, and how to get in touch.';
+
+const emailLink = `mailto:${contactEmailAddress}`;
+
+const principles: Principle[] = [
+	{ name: 'Private', description: 'Your notes live on your devices. No account, no tracking, and sync is encrypted end to end.' },
+	{ name: 'Open', description: 'Every line of code is public under the AGPL, so anyone can check what Emberr does.' },
+	{ name: 'Yours to take', description: 'Export your notes to Markdown or an Obsidian vault at any time. No lock-in.' },
+	{ name: 'Made with care', description: 'Design comes first. Every screen should feel calm, clear and quick.' },
+	{ name: 'Every platform counts', description: 'Android and Linux get the same features and polish as every other platform.' },
+	{ name: 'Independent', description: 'No investors. Emberr answers to the people who use it, and nobody else.' }
+];
+
+const helpWanted: HelpWanted[] = [
+	{
+		title: 'Open source contributors',
+		description: 'Developers who want to help build Emberr with Kotlin and Compose Multiplatform.',
+		linkLabel: 'Read the contributing guide',
+		linkHref: siteLinks.contributing,
+		color: 'blue'
+	},
+	{
+		title: 'A partner',
+		description: 'Someone who believes in Emberr and wants to grow it closely with me, in development, design, marketing or anything else.',
+		linkLabel: 'Email me',
+		linkHref: emailLink,
+		color: 'yellow'
+	}
+];
+
+const contactWays: ContactWay[] = [
+	{ name: 'Email', linkLabel: contactEmailAddress, href: emailLink, reason: 'Questions, partnerships and anything else.' },
+	{ name: 'Reddit', linkLabel: 'r/Emberr', href: siteLinks.reddit, reason: 'Ideas, help and news, with other people who use Emberr.' },
+	{ name: 'GitHub', linkLabel: 'Open an issue', href: siteLinks.issues, reason: 'Bug reports and feature requests.' },
+	{ name: 'X', linkLabel: '@emberr_app', href: siteLinks.x, reason: 'Updates and new releases.' },
+	{ name: 'Security', linkLabel: 'Report privately', href: '/security#reporting-a-vulnerability', reason: "Found a security issue? Please don't post it in public." }
+];
+---
+
+<DocumentPage title={pageTitle} description={pageDescription}>
+	<h1>About Emberr</h1>
+	<p class="about-summary">A private workspace, built in the open by one developer, full time.</p>
+
+	<div class="founder">
+		<div class="founder-photo">
+			<Image src={founderPhoto} alt="Benny's profile picture, a cat in a green hood" widths={[88, 176, 264]} sizes="88px" />
+		</div>
+		<div>
+			<p class="founder-name">Benny</p>
+			<p class="founder-role">Developer · <a href={siteLinks.developerProfile}>GitHub</a></p>
+		</div>
+	</div>
+
+	<h2>Why Emberr exists</h2>
+	<p>Why build a notes app when Notion and Obsidian already exist? Because using them got annoying.</p>
+	<p>
+		Notion feels heavier every year, with AI and extra features in every corner, while its Android app lags behind and
+		Linux isn't officially supported. Obsidian is great, but it's a Markdown editor at heart, and not
+		everyone wants to learn Markdown or type its symbols all day.
+	</p>
+	<p>
+		Both are closed source, so nobody can check what happens to your notes. Private, open source alternatives do exist,
+		and some are great at what they do. But many feel slow, clunky or dated, especially on Android and
+		Linux.
+	</p>
+	<p>
+		Emberr aims for the ease of Notion: type / and pick a block. If you prefer Markdown, type # for a heading or - for a
+		list and it turns into the right block, and your notes export as Markdown files.
+	</p>
+	<p>
+		And I put design first, the way Arc did for browsers: every screen and every interaction should feel calm, clear and
+		quick. Emberr is the app I wanted: private, and a pleasure to use on the devices people use every day.
+	</p>
+
+	<h2>Built full time</h2>
+	<p>
+		Emberr started as a side project. Now I work on it full time, with no company or team behind it yet. If Emberr is
+		useful to you, sharing it with someone who'd like it helps more than you might think.
+	</p>
+
+	<section class="about-principles" aria-labelledby="principles-title">
+		<h2 id="principles-title">What Emberr stands for</h2>
+		<ul class="principles">
+			{
+				principles.map((principle) => (
+					<li class="principle">
+						<h3>{principle.name}</h3>
+						<p>{principle.description}</p>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<h2>Where it's going</h2>
+	<p>
+		For now, the focus is simple: make Emberr better with every release. If it ever grows enough to support itself, I'd
+		love to turn it into a small startup, with a few people building it together.
+	</p>
+	<p>Until then, I'm looking for two kinds of help.</p>
+	<div class="help-wanted">
+		{
+			helpWanted.map((help) => (
+				<div class:list={['help-card', `tint-${help.color}`]}>
+					<h3>{help.title}</h3>
+					<p>{help.description}</p>
+					<TextLink href={help.linkHref}>{help.linkLabel}</TextLink>
+				</div>
+			))
+		}
+	</div>
+
+	<section class="contact" aria-labelledby="contact">
+		<h2 id="contact">Get in touch</h2>
+		<ul class="contact-list">
+			{
+				contactWays.map((way) => (
+					<li class="contact-row">
+						<span class="contact-name">{way.name}</span>
+						<span class="contact-details">
+							<a href={way.href}>{way.linkLabel}</a>
+							<span class="contact-reason">{way.reason}</span>
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</DocumentPage>
+
+<style>
+	.about-summary {
+		max-width: 38rem;
+		font-size: 1.25rem;
+	}
+
+	.founder {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		margin-top: 40px;
+	}
+
+	.founder-photo {
+		flex-shrink: 0;
+		width: 88px;
+		height: 88px;
+		overflow: hidden;
+		border-radius: 50%;
+		background-color: var(--color-oat);
+	}
+
+	.founder-photo :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.founder .founder-name {
+		margin-top: 0;
+		color: var(--color-text);
+		font-size: 1.25rem;
+		font-weight: 500;
+	}
+
+	.founder .founder-role {
+		margin-top: 2px;
+	}
+
+	.about-principles .principles {
+		display: grid;
+		gap: 24px 32px;
+		margin-top: 24px;
+		padding: 0;
+		list-style: none;
+	}
+
+	.principles .principle {
+		margin-top: 0;
+		padding-top: 16px;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.principle h3 {
+		margin-top: 0;
+	}
+
+	.principle p {
+		margin-top: 4px;
+	}
+
+	.help-wanted {
+		display: grid;
+		gap: 16px;
+		margin-top: 24px;
+	}
+
+	.help-card {
+		padding: 24px;
+		border-radius: 24px;
+		background-color: var(--card-tint, var(--color-card));
+		box-shadow: var(--shadow-card);
+	}
+
+	.help-card h3 {
+		margin-top: 0;
+	}
+
+	.help-card p {
+		margin-top: 4px;
+	}
+
+	.contact .contact-list {
+		margin-top: 24px;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.contact-list .contact-row {
+		display: grid;
+		gap: 4px;
+		margin-top: 0;
+		padding-block: 16px;
+		border-bottom: 1px solid var(--color-border);
+		color: var(--color-text);
+	}
+
+	.contact-name {
+		font-weight: 500;
+	}
+
+	.contact-details {
+		display: grid;
+		gap: 2px;
+	}
+
+	.contact-reason {
+		color: var(--color-text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	@media (min-width: 640px) {
+		.about-principles .principles {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.help-wanted {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.contact-list .contact-row {
+			grid-template-columns: 8rem 1fr;
+			gap: 24px;
+		}
+	}
+</style>
