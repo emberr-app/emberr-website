@@ -12,7 +12,8 @@ export const siteLinks = {
 	downloadPage: 'https://emberr.app/download',
 	reddit: 'https://www.reddit.com/r/Emberr/',
 	x: 'https://x.com/emberr_app',
-	developerProfile: 'https://github.com/benny10ben'
+	developerProfile: 'https://github.com/benny10ben',
+	githubSponsors: 'https://github.com/sponsors/benny10ben'
 };
 
 export const contactEmailAddress = 'hello@emberr.app';

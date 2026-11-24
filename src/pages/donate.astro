@@ -1,0 +1,65 @@
+---
+import TextLink from '../components/TextLink.astro';
+import DocumentPage from '../layouts/DocumentPage.astro';
+import { supportOptions } from '../supportOptions';
+
+const pageTitle = 'Donate · Emberr';
+const pageDescription = 'Emberr is free with no ads. Support its development with a monthly or one-time donation.';
+---
+
+<DocumentPage title={pageTitle} description={pageDescription}>
+	<div class="donate-page">
+		<h1>Donate</h1>
+		<p class="donate-summary">
+			We're working hard to make Emberr a calm, private home for your notes and plans. If you like what we do, please
+			consider supporting us.
+		</p>
+
+		<div class="donate-cards">
+			{
+				supportOptions.map((option) => (
+					<div class:list={['donate-card', `tint-${option.color}`]}>
+						<h2>{option.name}</h2>
+						<p>{option.description}</p>
+						<TextLink href={option.href}>{option.linkLabel}</TextLink>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</DocumentPage>
+
+<style>
+	.donate-summary {
+		max-width: 38rem;
+		font-size: 1.25rem;
+	}
+
+	.donate-cards {
+		display: grid;
+		gap: 16px;
+		margin-top: 48px;
+	}
+
+	.donate-card {
+		padding: 24px;
+		border-radius: 24px;
+		background-color: var(--card-tint, var(--color-card));
+		box-shadow: var(--shadow-card);
+	}
+
+	.donate-page .donate-card h2 {
+		margin-top: 0;
+		font-size: 1.25rem;
+	}
+
+	.donate-page .donate-card p {
+		margin-top: 4px;
+	}
+
+	@media (min-width: 640px) {
+		.donate-cards {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+</style>
