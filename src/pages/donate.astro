@@ -21,7 +21,16 @@ const pageDescription = 'Emberr is free with no ads. Support its development wit
 					<div class:list={['donate-card', `tint-${option.color}`]}>
 						<h2>{option.name}</h2>
 						<p>{option.description}</p>
-						<TextLink href={option.href}>{option.linkLabel}</TextLink>
+						{option.isAvailable ? (
+							<TextLink href={option.href}>{option.linkLabel}</TextLink>
+						) : (
+							<>
+								<span class="donate-link-unavailable" aria-disabled="true">
+									{option.linkLabel}
+								</span>
+								<span class="donate-unavailable-note">Under review right now</span>
+							</>
+						)}
 					</div>
 				))
 			}
@@ -46,6 +55,23 @@ const pageDescription = 'Emberr is free with no ads. Support its development wit
 		border-radius: 24px;
 		background-color: var(--card-tint, var(--color-card));
 		box-shadow: var(--shadow-card);
+	}
+
+	.donate-link-unavailable {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-text-soft);
+		font-family: var(--font-main);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		cursor: default;
+	}
+
+	.donate-unavailable-note {
+		display: block;
+		color: var(--color-text-secondary);
+		font-size: 0.875rem;
 	}
 
 	.donate-page .donate-card h2 {
