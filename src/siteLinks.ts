@@ -15,6 +15,8 @@ export const siteLinks = {
 	developerProfile: 'https://github.com/benny10ben'
 };
 
+export const contactEmailAddress = 'hello@emberr.app';
+
 export const latestReleaseManifestUrl = `${latestReleaseDownloadUrl}/latest.json`;
 
 const obtainiumVersionPattern = String.raw`Version (\d+\.\d+\.\d+)`;
