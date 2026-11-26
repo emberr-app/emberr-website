@@ -25,6 +25,6 @@ export const supportOptions: SupportOption[] = [
 		linkLabel: 'Donate on Ko-fi',
 		href: siteLinks.kofi,
 		color: 'blue',
-		isAvailable: false
+		isAvailable: true
 	}
 ];
