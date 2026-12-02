@@ -65,7 +65,7 @@ export const GET: APIRoute = ({ site }) => {
 		),
 		section('Download', [
 			`- [Obtainium](${downloadLinks.obtainium}): automatic updates on Android from the Emberr download page. The link opens Obtainium with Emberr already added.`,
-			`- [Google Play closed testing](${downloadLinks.playTesting}): join the Emberr testers group, then install Emberr: Private Workspace from Google Play using the link in the group.`,
+			`- [Google Play](${downloadLinks.googlePlay}): install Emberr: Private Workspace from the Play Store, with updates through Google Play.`,
 			`- [Android APK](${downloadLinks.androidApk})`,
 			`- [Linux tarball](${downloadLinks.linuxTarball}): recommended for Linux. Adds Emberr to your app menu, for your user only, with no root needed.`,
 			`- [Linux AppImage](${downloadLinks.linuxAppImage}): one file, nothing to install.`,

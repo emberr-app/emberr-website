@@ -41,7 +41,7 @@ const obtainiumAddAppLink = `obtainium://app/${encodeURIComponent(JSON.stringify
 
 export const downloadLinks = {
 	obtainium: `https://apps.obtainium.imranr.dev/redirect?r=${encodeURIComponent(obtainiumAddAppLink)}`,
-	playTesting: 'https://groups.google.com/g/emberr-testers',
+	googlePlay: 'https://play.google.com/store/apps/details?id=com.emberr',
 	androidApk: `${latestReleaseDownloadUrl}/Emberr-android.apk`,
 	linuxTarball: `${latestReleaseDownloadUrl}/emberr-x86_64.tar.gz`,
 	linuxAppImage: `${latestReleaseDownloadUrl}/Emberr-x86_64.AppImage`,

@@ -41,12 +41,12 @@ function AndroidDownload() {
 				</a>
 			</div>
 			<div className={styles.option}>
-				<h4 className={styles.optionTitle}>Google Play (closed testing)</h4>
+				<h4 className={styles.optionTitle}>Google Play</h4>
 				<p className={styles.note}>
-					Help Emberr reach Google Play: join the testers group, then install it from the link inside.
+					Install Emberr from the Play Store and get updates there like any other app.
 				</p>
-				<a className={cardButtonClass} href={downloadLinks.playTesting}>
-					Join the testers group
+				<a className={cardButtonClass} href={downloadLinks.googlePlay}>
+					Get it on Google Play
 				</a>
 			</div>
 			<div className={styles.option}>
