@@ -2,6 +2,49 @@
 
 On Linux and Windows, Emberr updates itself from inside the app. On Android, get the newest version through Obtainium, Google Play testing or the latest APK in the [download section](/#download).
 
+## 1.3.1
+
+*December 2, 2026*
+
+**Update every device you sync.** Sync works differently in this version, so devices still on 1.3.0 can't sync with 1.3.1. Update Emberr on every phone and computer you use. Linux and Windows copies on 1.3.0 won't find this update by themselves, so get it from the [download page](/download) this once. From 1.3.1 on, update checks go through emberr.app.
+
+### New
+
+- **No more lost edits.** If you changed the same note on two devices before they synced, Emberr used to keep only the newer one. Now LAN sync and self-hosted sync keep both, right down to single cells in a table, and your database filters and sorts too. The newer edit only wins when both devices changed the exact same words.
+- **Colors.** Make words stand out or give a whole block a background. Select some text and choose Color, pick Color from a block's menu, or type /color.
+- **Paste keeps its formatting.** Bold, links, headings, lists, checklists, code and simple tables come through when you paste from a web page, Google Docs or Word, and copying out of Emberr keeps the formatting too. On desktop, Ctrl+Shift+V pastes plain text. On Android, long-press and tap Paste to keep the formatting; pasting from your keyboard's clipboard stays plain.
+- **Paste images.** Desktop: copy an image from anywhere and press Ctrl+V in a note, or paste several onto a canvas at once, and Ctrl+C copies an image you're viewing full screen. Android: long-press in a note and tap Paste image. Screenshots, GIFs and stickers from your keyboard work too.
+- **Note icons and covers.** Pick from about 400 icons, outline or filled, or upload your own picture. It syncs like everything else. Covers come in 8 solid colors and 8 gradients, and you can still use a link or your own image.
+- **Dates in templates.** Put {date}, {time} or {weekday} in a template's title or text, and they get filled in when you make a note or a database row from it. Current Date, Current Time and Current Weekday in the slash menu add them for you.
+- **Calendar import.** Coming from Google Calendar, Outlook or Apple Calendar? In Settings → Data & Storage → Import → Calendar (.ics), choose an .ics file or Google's .zip export, or paste a calendar link. Import the same calendar again later and it updates what's already there instead of making copies.
+- **Markdown vault export.** Settings → Data & Storage → Export → Markdown Vault gives you a .zip of Markdown files with all their attachments, ready for Obsidian or any other Markdown app. Canvases come out as Obsidian .canvas files.
+- **Two smaller headings.** Type /heading and pick Heading 3 or Heading 4, or start a line with ### or #### and a space.
+
+### Improved
+
+- Code blocks get proper colors in around 25 languages. Pick the language from the menu at the top, or paste code into an empty block and Emberr works it out. Code blocks also have a copy button, and ⋮ → Code options has Line numbers and Wrap lines.
+- Canvas: draw a loop with the new Lasso to grab several things at once, then move them, duplicate them or delete them. You can zoom out to 5%, Go to boxes fits your whole mind map, and you can recolor an arrow or make it dashed.
+- Canvas on Android: tap with two fingers to undo and three to redo, and share photos from your gallery right into a canvas.
+- Canvas on desktop: cards grow as you type, dragging near the edge scrolls the board, and you can add several photos at once.
+- Calendar: events can have a location. Search for a place or paste a map link, and open the map from the event later. Monthly repeats can fall on days like the second Tuesday, under Repeat → Custom…. You can pick several events and delete them together, and a new setting marks every past event as done.
+- Desktop: Ctrl+B, Ctrl+I and Ctrl+U do bold, italic and underline, Ctrl+Shift+S strikes text through and Ctrl+Shift+H highlights it. Each shortcut is written next to its option in the menus.
+- Android: the share sheet has a Save to Today's Daily Note option and a Space switcher, and shared text stays text instead of turning into a broken link.
+- Reorder tags by dragging the handle in the tag picker.
+- Don't want addresses and phone numbers turning into links? Switch off Settings → Editor → Automatic Links.
+- Copy the login URL on a credentials card by tapping it, or with Copy URL in its ⋯ menu.
+- Desktop: scrolling matches your system's mouse wheel speed.
+- Update checks go through emberr.app now.
+
+### Fixed
+
+- Things like "done.so" don't get mistaken for links anymore.
+- Self-host sync works with WebDAV servers that wrongly said the address had moved, and shows you the new one when it really has.
+- Deleting a note while it's open doesn't bring it back anymore.
+- Tapping outside a full-screen image closes it.
+- Desktop: moving a note to the trash closes its pane.
+- Linux: the window shows up again on KDE, COSMIC and NVIDIA drivers.
+- Plenty of small fixes.
+
 ## 1.3.0
 
 *November 12, 2026*
