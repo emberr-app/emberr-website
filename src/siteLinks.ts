@@ -4,6 +4,7 @@ const latestReleaseDownloadUrl = `${downloadsServer}/latest`;
 
 export const siteLinks = {
 	github: githubRepository,
+	gitlabMirror: 'https://gitlab.com/emberr-app/Emberr',
 	releases: `${githubRepository}/releases`,
 	issues: `${githubRepository}/issues`,
 	contributing: `${githubRepository}/blob/main/CONTRIBUTING.md`,
