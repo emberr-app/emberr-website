@@ -1,5 +1,9 @@
+---
+import { siteLinks } from '../siteLinks';
+---
+
 <div class="github-flagged-notice" popover="auto" data-github-flagged-notice>
-	Our GitHub is flagged right now. Please hang tight until it's resolved.
+	Our GitHub is flagged right now. Please hang tight until it's resolved. In the meantime, you can read the source code on <a href={siteLinks.gitlabMirror}>GitLab</a>.
 </div>
 
 <script>
@@ -33,7 +37,7 @@
 			if (!link || !link.href.startsWith(siteLinks.github)) return;
 			click.preventDefault();
 			click.stopPropagation();
-			if (!isNoticeOpen()) notice.showPopover();
+			if (!isNoticeOpen()) notice.showPopover({ source: link });
 			placeNoticeBeside(link);
 		},
 		{ capture: true }
