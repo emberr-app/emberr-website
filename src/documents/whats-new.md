@@ -2,6 +2,37 @@
 
 On Linux and Windows, Emberr updates itself from inside the app. On Android, get the newest version through Obtainium, Google Play or the latest APK in the [download section](/#download).
 
+## 1.3.2
+
+*December 12, 2026*
+
+**Update every device you sync.** Sync works differently again in this version, so devices still on 1.3.1 can't sync with 1.3.2. Update Emberr on every phone and computer you use, and they'll carry on from where they left off. Linux and Windows copies on 1.3.1 find this update by themselves.
+
+### New
+
+- **Move blocks anywhere.** On desktop, drag the handle beside a block, or press Ctrl+Shift+Up or Down to move it one step. Click + beside the handle to add a block, or the handle itself for the block menu. On Android, hold a block until it lifts, then drag it. Select several blocks first to move them together. A dropped block takes the indent of the block below it, and moves sync to your other devices.
+- **Columns.** On desktop, type /columns to put blocks side by side in two, three or four columns. Drag a block beside another to start a new column, and drag the line between columns to resize them. On your phone, columns show one under another.
+- **Your own colors.** Every color row now ends with a custom color: pick any color from the grid or type a hex code. It works for text, highlights, block backgrounds, table cells, database cell styles, tags, canvas items and calendar categories, and it stays when you export to Markdown and import again.
+- **Pin notes to notifications.** On Android, choose Pin Notification in a note's menu to keep it in your notifications, and tap it to open the note. It stays after you swipe it away or restart your phone, follows renames, and goes away when the note moves to the trash.
+
+### Improved
+
+- Settings are grouped into sections, each with its own page, and search finds any setting. Choose LAN Sync or Self-Host under Sync With. On desktop, a sidebar keeps every section one click away. Light, Dark and System now sit right on the Appearance page.
+- Canvas: a new Move tool pans around without drawing, and you can select lines and text to move and restyle them. On desktop, Shapes stays on, so you can draw several shapes in a row. On Android, one tool button opens a labeled list of tools, controls fade while you draw, and Hide controls in the canvas menu clears the screen.
+- Android: short option lists like note options, sorting and spaces open right where you tapped. Hold a button, slide to an option and let go to pick it, with a small tap as you slide.
+- LAN sync finds your computer more reliably, shows clearer messages and the last sync time, and the Sync button can stop a running sync.
+- Notes show their content as soon as they open, and moving a note to the trash closes it right away.
+- Pasted and imported links stay as text instead of becoming bookmark blocks.
+- All text follows the font and text size you chose.
+- The search bars on Calendar, People and Settings shrink as you scroll.
+
+### Fixed
+
+- Moving a note to another folder now syncs.
+- The Tasks overview shows only this space's tasks, and items inside templates no longer show in the overviews.
+- Long presses vibrate on more phones.
+- Plenty of small fixes.
+
 ## 1.3.1
 
 *December 2, 2026*
