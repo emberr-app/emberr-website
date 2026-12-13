@@ -21,7 +21,7 @@ export const supportOptions: SupportOption[] = [
 	},
 	{
 		name: 'Ko-fi',
-		description: 'Donate once, with PayPal or a card.',
+		description: 'Donate monthly or just once, with PayPal or a card.',
 		linkLabel: 'Donate on Ko-fi',
 		href: siteLinks.kofi,
 		color: 'blue',
