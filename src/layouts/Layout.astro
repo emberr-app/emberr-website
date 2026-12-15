@@ -1,7 +1,6 @@
 ---
 import { Font } from 'astro:assets';
 import socialCard from '../assets/social-card.png';
-import GitHubFlaggedNotice from '../components/GitHubFlaggedNotice.astro';
 import '../styles/global.css';
 import { browserBarColorByTheme, themeStorageKey } from '../theme';
 
@@ -61,6 +60,5 @@ const socialImageAlt = 'Emberr: your private space to think and plan, with notes
 	</head>
 	<body>
 		<slot />
-		<GitHubFlaggedNotice />
 	</body>
 </html>
