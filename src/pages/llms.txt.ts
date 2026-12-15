@@ -74,7 +74,6 @@ export const GET: APIRoute = ({ site }) => {
 		]),
 		section('Links', [
 			`- [Source code on GitHub](${siteLinks.github})`,
-			`- [Source code mirror on GitLab](${siteLinks.gitlabMirror})`,
 			`- [Emberr on X](${siteLinks.x})`,
 			`- [r/Emberr on Reddit](${siteLinks.reddit})`
 		])
