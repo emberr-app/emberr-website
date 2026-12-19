@@ -1,0 +1,427 @@
+---
+// The home page stepper: three steps with filling rings beside the app window they play in.
+import OnePlacePanels from './previews/OnePlacePanels.astro';
+import PreviewBackdrop from './PreviewBackdrop.astro';
+import stepperBackdrop from '../assets/backdrops/stepper-backdrop.jpg';
+import { onePlaceSteps } from '../data/onePlaceSteps';
+---
+
+<section class="page-width one-place" aria-labelledby="one-place-title" data-one-place>
+	<div class="one-place-layout">
+		<div class="one-place-text">
+			<h2 class="section-heading one-place-title" id="one-place-title">
+				<span>Notes here, tasks there, a&nbsp;calendar elsewhere.</span>
+				<span>Now it's one place.</span>
+			</h2>
+			<ol class="step-list">
+				{
+					onePlaceSteps.map((step, index) => (
+						<li class="step" aria-current={index === 0 ? 'step' : undefined} data-step>
+							<span class="step-ring" aria-hidden="true">
+								<svg>
+									<path pathLength="1" data-ring-path="right" />
+									<path pathLength="1" data-ring-path="left" />
+								</svg>
+							</span>
+							<button class="step-button" type="button" aria-controls="one-place-picture" data-step-button>
+								<span class="step-title">{step.title}</span>
+								<span class="step-summary-frame">
+									<span class="step-summary-clip">
+										<span class="step-summary">{step.summary}</span>
+									</span>
+								</span>
+							</button>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+		<figure
+			class="one-place-picture"
+			id="one-place-picture"
+			role="img"
+			aria-label="Emberr in three steps: a note called Dinner on Saturday filling with blocks, today's page with a reminder set for Order the wine, and the calendar's Day view as the reminder notification arrives."
+		>
+			<PreviewBackdrop image={stepperBackdrop} imageSizes="(min-width: 810px) 50vw, 100vw">
+				<OnePlacePanels />
+			</PreviewBackdrop>
+		</figure>
+	</div>
+</section>
+
+<script>
+	import { showDatesAroundToday } from '../scripts/datesAroundToday';
+	import { prefersReducedMotion } from '../scripts/prefersReducedMotion';
+
+	const stepMilliseconds = 6500;
+	const ringEasing = 'cubic-bezier(0.37, 0, 0.63, 1)';
+
+	function ringPaths(width: number, height: number, lineWidth: number, cornerRadius: number) {
+		const inset = lineWidth / 2;
+		const radius = Math.max(cornerRadius - inset, 0);
+		const middle = width / 2;
+		const top = inset;
+		const bottom = height - inset;
+		const left = inset;
+		const right = width - inset;
+		const rightHalf = [
+			`M${middle} ${top}`,
+			`H${right - radius}`,
+			`A${radius} ${radius} 0 0 1 ${right} ${top + radius}`,
+			`V${bottom - radius}`,
+			`A${radius} ${radius} 0 0 1 ${right - radius} ${bottom}`,
+			`H${middle}`
+		].join('');
+		const leftHalf = [
+			`M${middle} ${top}`,
+			`H${left + radius}`,
+			`A${radius} ${radius} 0 0 0 ${left} ${top + radius}`,
+			`V${bottom - radius}`,
+			`A${radius} ${radius} 0 0 0 ${left + radius} ${bottom}`,
+			`H${middle}`
+		].join('');
+		return { right: rightHalf, left: leftHalf };
+	}
+
+	function drawRing(step: HTMLElement) {
+		const button = step.querySelector<HTMLElement>('[data-step-button]');
+		if (!button) return;
+		const lineWidth = parseFloat(getComputedStyle(step).getPropertyValue('--ring-line'));
+		const cornerRadius = parseFloat(getComputedStyle(button).borderTopLeftRadius);
+		const paths = ringPaths(button.offsetWidth, button.offsetHeight, lineWidth, cornerRadius);
+		step.querySelectorAll<SVGPathElement>('[data-ring-path]').forEach((path) => {
+			path.setAttribute('d', path.dataset.ringPath === 'right' ? paths.right : paths.left);
+		});
+	}
+
+	/** Plays the steps in turn, pausing while a step is hovered, focused or off screen. */
+	function startOnePlaceStepper(section: HTMLElement) {
+		const steps = [...section.querySelectorAll<HTMLElement>('[data-step]')];
+		const screens = [...section.querySelectorAll<HTMLElement>('[data-step-screen]')];
+		const timedParts = [...section.querySelectorAll<HTMLElement>('[data-appear-step]')];
+		if (steps.length === 0 || screens.length === 0) return;
+
+		let activeIndex = 0;
+		let ringAnimations: Animation[] = [];
+		let clockFrame = 0;
+		let isOnScreen = false;
+		let hoveredStep: HTMLElement | null = null;
+		let focusedStep: HTMLElement | null = null;
+
+		function prepareTimedParts(index: number, isShowingCurrentStep: boolean) {
+			timedParts.forEach((part) => {
+				const partStep = Number(part.dataset.appearStep);
+				const isShown = partStep < index || (isShowingCurrentStep && partStep === index);
+				part.classList.remove('is-appearing');
+				part.classList.toggle('is-waiting', !isShown);
+			});
+		}
+
+		function showTimedPartsUntil(elapsedMilliseconds: number) {
+			timedParts.forEach((part) => {
+				if (!part.classList.contains('is-waiting')) return;
+				if (Number(part.dataset.appearStep) !== activeIndex) return;
+				if (Number(part.dataset.appearAt) > elapsedMilliseconds) return;
+				part.classList.remove('is-waiting');
+				part.classList.add('is-appearing');
+			});
+		}
+
+		function isScreenOfStep(screen: HTMLElement, index: number): boolean {
+			return (screen.dataset.screenSteps ?? '').split(' ').includes(String(index));
+		}
+
+		function showStep(index: number) {
+			activeIndex = index;
+			steps.forEach((step, stepIndex) => {
+				if (stepIndex === index) step.setAttribute('aria-current', 'step');
+				else step.removeAttribute('aria-current');
+			});
+			screens.forEach((screen) => screen.classList.toggle('is-active', isScreenOfStep(screen, index)));
+		}
+
+		function followClock() {
+			const elapsedMilliseconds = Number(ringAnimations[0]?.currentTime ?? 0);
+			showTimedPartsUntil(elapsedMilliseconds);
+			clockFrame = window.requestAnimationFrame(followClock);
+		}
+
+		function isHeld(): boolean {
+			const activeStep = steps[activeIndex];
+			return hoveredStep === activeStep || focusedStep === activeStep;
+		}
+
+		function updatePlayState() {
+			const shouldPlay = isOnScreen && !isHeld();
+			ringAnimations.forEach((animation) => {
+				if (shouldPlay) {
+					animation.play();
+				} else {
+					animation.pause();
+				}
+			});
+			window.cancelAnimationFrame(clockFrame);
+			if (shouldPlay && ringAnimations.length > 0) followClock();
+		}
+
+		function stopRing() {
+			ringAnimations.forEach((animation) => animation.cancel());
+			ringAnimations = [];
+			window.cancelAnimationFrame(clockFrame);
+		}
+
+		/** Shows a step and fills its ring, moving to the next step when the ring is full. */
+		function playStep(index: number) {
+			stopRing();
+			showStep(index);
+			const isReducedMotion = prefersReducedMotion();
+			prepareTimedParts(index, isReducedMotion);
+			if (isReducedMotion) return;
+			const step = steps[index];
+			drawRing(step);
+			const hiddenRingOffset = parseFloat(getComputedStyle(step).getPropertyValue('--ring-hidden-offset'));
+			ringAnimations = [...step.querySelectorAll<SVGPathElement>('[data-ring-path]')].map((path) =>
+				path.animate([{ strokeDashoffset: hiddenRingOffset }, { strokeDashoffset: 0 }], {
+					duration: stepMilliseconds,
+					easing: ringEasing,
+					fill: 'forwards'
+				})
+			);
+			ringAnimations[0].finished.then(() => playStep((index + 1) % steps.length)).catch(() => {});
+			updatePlayState();
+		}
+
+		steps.forEach((step, index) => {
+			step.querySelector('[data-step-button]')?.addEventListener('click', () => {
+				if (index !== activeIndex) playStep(index);
+			});
+			step.addEventListener('pointerenter', () => {
+				hoveredStep = step;
+				updatePlayState();
+			});
+			step.addEventListener('pointerleave', () => {
+				hoveredStep = null;
+				updatePlayState();
+			});
+			step.addEventListener('focusin', (event) => {
+				if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) focusedStep = step;
+				updatePlayState();
+			});
+			step.addEventListener('focusout', () => {
+				focusedStep = null;
+				updatePlayState();
+			});
+		});
+
+		const sizeWatcher = new ResizeObserver((entries) => {
+			entries.forEach((entry) => {
+				const step = (entry.target as HTMLElement).closest<HTMLElement>('[data-step]');
+				if (step) drawRing(step);
+			});
+		});
+		steps.forEach((step) => {
+			const button = step.querySelector('[data-step-button]');
+			if (button) sizeWatcher.observe(button);
+		});
+
+		new IntersectionObserver(([entry]) => {
+			isOnScreen = entry.isIntersecting;
+			updatePlayState();
+		}).observe(section);
+
+		playStep(0);
+	}
+
+	const onePlace = document.querySelector<HTMLElement>('[data-one-place]');
+	if (onePlace) {
+		showDatesAroundToday(onePlace);
+		startOnePlaceStepper(onePlace);
+	}
+</script>
+
+<style>
+	.one-place {
+		padding-block: var(--section-space);
+	}
+
+	.one-place-layout {
+		display: grid;
+		gap: 20px;
+	}
+
+	.one-place-text {
+		display: grid;
+		gap: 16px;
+	}
+
+	.one-place-title span {
+		display: block;
+	}
+
+	.step-list {
+		display: grid;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.step {
+		--ring-line: 3px;
+		--ring-hidden-offset: 1.01;
+		position: relative;
+	}
+
+	.step-ring {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+	}
+
+	.step-ring svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.step-ring path {
+		fill: none;
+		stroke: color-mix(in oklab, var(--color-text) 16%, var(--color-chip));
+		stroke-dasharray: 1 2;
+		stroke-dashoffset: var(--ring-hidden-offset);
+		stroke-linecap: round;
+		stroke-width: var(--ring-line);
+	}
+
+	.step:not([aria-current]) .step-ring {
+		visibility: hidden;
+	}
+
+	.step-button {
+		display: block;
+		width: 100%;
+		padding: 16px 20px;
+		border: 0;
+		border-radius: var(--radius-well);
+		background-color: var(--color-chip);
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition: background-color 150ms var(--ease-settle);
+	}
+
+	.step-button:focus-visible {
+		outline: 2px solid var(--color-text);
+		outline-offset: 2px;
+	}
+
+	.step[aria-current] .step-button {
+		background-color: var(--color-card);
+	}
+
+	.step-title {
+		display: block;
+		color: var(--color-text-secondary);
+		font-family: var(--font-main);
+		font-size: 19px;
+		font-weight: 700;
+		letter-spacing: var(--text-display-letter-spacing);
+		line-height: 1.15;
+		text-wrap: balance;
+		transition: color 200ms var(--ease-settle);
+	}
+
+	.step[aria-current] .step-title {
+		color: var(--color-text);
+	}
+
+	.step-summary-frame {
+		display: grid;
+		grid-template-rows: 0fr;
+		opacity: 0;
+		transition:
+			grid-template-rows 200ms var(--ease-fly),
+			opacity 200ms var(--ease-fly);
+	}
+
+	.step[aria-current] .step-summary-frame {
+		grid-template-rows: 1fr;
+		opacity: 1;
+	}
+
+	.step-summary-clip {
+		overflow: hidden;
+	}
+
+	.step-summary {
+		display: block;
+		max-width: 46ch;
+		padding-top: 8px;
+		color: var(--color-text-secondary);
+		font-size: 0.9375rem;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+
+	.one-place-picture {
+		width: 100%;
+		margin: 0;
+	}
+
+	@media (hover: hover) {
+		.step:not([aria-current]) .step-button:hover {
+			background-color: var(--color-border);
+		}
+	}
+
+	@media (min-width: 810px) {
+		.one-place {
+			margin-top: var(--section-space);
+		}
+
+		.step-button {
+			padding: 20px 24px;
+			border-radius: var(--radius-card);
+		}
+
+		.step-title {
+			font-size: 22px;
+		}
+
+		.one-place-layout {
+			grid-template-columns: 1fr 1fr;
+			align-items: center;
+			gap: 32px;
+		}
+
+		.one-place-text {
+			gap: 40px;
+		}
+
+		.step {
+			--ring-line: 4px;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.one-place-layout {
+			gap: 64px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.step-ring {
+			display: none;
+		}
+
+		.step-button,
+		.step-title,
+		.step-summary-frame {
+			transition: none;
+		}
+	}
+</style>

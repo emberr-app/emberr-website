@@ -1,0 +1,45 @@
+---
+import ButtonLink from './ButtonLink.astro';
+import { outlineIconMarkup } from './icons';
+
+interface Props {
+	fallbackHref: string;
+}
+
+const { fallbackHref } = Astro.props;
+---
+
+<div class="main-download" data-main-download>
+	<ButtonLink href={fallbackHref} size="large">
+		<svg class="main-download-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('download')} />
+		<span data-main-download-label>Download Emberr</span>
+	</ButtonLink>
+</div>
+
+<script>
+	import { mainDownloadByPlatform } from '../data/downloadOptions';
+	import { detectVisitorPlatform } from '../scripts/visitorPlatform';
+
+	function pointMainButtonsAtVisitorPlatform() {
+		const visitorPlatform = detectVisitorPlatform();
+		if (!visitorPlatform) return;
+		const mainDownload = mainDownloadByPlatform[visitorPlatform];
+		document.querySelectorAll<HTMLElement>('[data-main-download]').forEach((wrapper) => {
+			const mainLink = wrapper.querySelector<HTMLAnchorElement>('a');
+			const mainLabel = wrapper.querySelector<HTMLElement>('[data-main-download-label]');
+			if (!mainLink || !mainLabel) return;
+			mainLink.href = mainDownload.href;
+			mainLabel.textContent = mainDownload.label;
+		});
+	}
+
+	pointMainButtonsAtVisitorPlatform();
+</script>
+
+<style>
+	.main-download-icon {
+		width: 20px;
+		height: 20px;
+		margin-inline: -2px;
+	}
+</style>

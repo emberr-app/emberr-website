@@ -1,317 +1,437 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import profilePhoto from '../assets/profile-photo.jpg';
-import type { HighlightColorName } from '../components/icons';
-import TextLink from '../components/TextLink.astro';
-import DocumentPage from '../layouts/DocumentPage.astro';
+import skyBackdrop from '../assets/backdrops/feature-backdrop-sky.jpg';
+import sandBackdrop from '../assets/backdrops/feature-backdrop-sand.jpg';
+import pinkBackdrop from '../assets/backdrops/optional-ai-backdrop.jpg';
+import AboutCard from '../components/AboutCard.astro';
+import BackdropLinkCard from '../components/BackdropLinkCard.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import { filledCommunityIconMarkup, type CommunityIconName } from '../components/communityIcons';
+import EdgeStretch from '../components/EdgeStretch.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import type { IconName } from '../components/icons';
+import Layout from '../layouts/Layout.astro';
 import { contactEmailAddress, siteLinks } from '../siteLinks';
-
-interface HelpCard {
-	title: string;
-	description: string;
-	linkLabel: string;
-	href: string;
-	color: HighlightColorName;
-}
 
 interface Principle {
 	name: string;
 	description: string;
 }
 
-interface ContactWay {
-	name: string;
+interface HelpCard {
+	title: string;
+	description: string;
 	linkLabel: string;
 	href: string;
-	reason: string;
+	icon: IconName;
+}
+
+interface ContactCard {
+	name: string;
+	handle: string;
+	href: string;
+	icon: CommunityIconName;
+	backdrop: ImageMetadata;
 }
 
 const pageTitle = 'About · Emberr';
 const pageDescription =
-	'Emberr is a private, open source workspace built full time by one developer. Why it exists, where it is going, and how to get in touch.';
+	'Emberr is a private, open source workspace, built in the open. Why it exists, what it stands for, where it is going, and how to get in touch.';
 
 const emailLink = `mailto:${contactEmailAddress}`;
 
 const principles: Principle[] = [
-	{ name: 'Private', description: 'Your notes live on your devices. No account, no tracking, and sync is encrypted end to end.' },
-	{ name: 'Open', description: 'Every line of code is public under the AGPL, so anyone can check what Emberr does.' },
-	{ name: 'Yours to take', description: 'Export your notes to Markdown or an Obsidian vault at any time. No lock-in.' },
-	{ name: 'Made with care', description: 'Design comes first. Every screen should feel calm, clear and quick.' },
-	{ name: 'Every platform counts', description: 'Android and Linux get the same features and polish as every other platform.' },
-	{ name: 'Independent', description: 'No investors. Emberr answers to the people who use it, and nobody else.' }
+	{ name: 'Private', description: 'Your notes stay on your devices.' },
+	{ name: 'Open', description: 'Every line of code is public.' },
+	{ name: 'Yours to take', description: 'Export to Markdown any time.' },
+	{ name: 'Made with care', description: 'Calm, clear and quick.' },
+	{ name: 'Every platform counts', description: 'Android and Linux are never second.' },
+	{ name: 'Independent', description: 'No investors, just the people who use it.' }
 ];
 
 const helpCards: HelpCard[] = [
 	{
 		title: 'Open source contributors',
-		description: 'Developers who want to help build Emberr with Kotlin and Compose Multiplatform.',
+		description: 'Help build Emberr with Kotlin and Compose.',
 		linkLabel: 'Read the contributing guide',
 		href: siteLinks.contributing,
-		color: 'blue'
+		icon: 'code'
 	},
 	{
 		title: 'A partner',
-		description: 'Someone who believes in Emberr and wants to grow it closely with me, in development, design, marketing or anything else.',
+		description: 'Grow Emberr with me, in code, design or marketing.',
 		linkLabel: 'Email me',
 		href: emailLink,
-		color: 'yellow'
+		icon: 'handshake'
+	},
+	{
+		title: 'Support Emberr',
+		description: 'If Emberr is part of your day, a small donation means a lot.',
+		linkLabel: 'Ways to donate',
+		href: '/donate',
+		icon: 'heart'
 	}
 ];
 
-const contactWays: ContactWay[] = [
-	{ name: 'Email', linkLabel: contactEmailAddress, href: emailLink, reason: 'Questions, partnerships and anything else.' },
-	{ name: 'Reddit', linkLabel: 'r/Emberr', href: siteLinks.reddit, reason: 'Ideas, help and news, with other people who use Emberr.' },
-	{ name: 'GitHub', linkLabel: 'Open an issue', href: siteLinks.issues, reason: 'Bug reports and feature requests.' },
-	{ name: 'X', linkLabel: '@emberr_app', href: siteLinks.x, reason: 'Updates and new releases.' },
-	{ name: 'Security', linkLabel: 'Report privately', href: '/security#reporting-a-vulnerability', reason: "Found a security issue? Please don't post it in public." }
+const contactCards: ContactCard[] = [
+	{ name: 'Email', handle: contactEmailAddress, href: emailLink, icon: 'email', backdrop: pinkBackdrop },
+	{ name: 'GitHub', handle: 'Issues', href: siteLinks.issues, icon: 'github', backdrop: skyBackdrop },
+	{ name: 'Reddit', handle: 'r/Emberr', href: siteLinks.reddit, icon: 'reddit', backdrop: sandBackdrop },
+	{ name: 'X', handle: '@emberr_app', href: siteLinks.x, icon: 'x', backdrop: skyBackdrop },
+	{ name: 'Security', handle: 'Report a vulnerability', href: '/security#reporting-a-vulnerability', icon: 'shield', backdrop: pinkBackdrop }
 ];
 ---
 
-<DocumentPage title={pageTitle} description={pageDescription}>
-	<div class="about-page">
-		<h1>About Emberr</h1>
-		<p class="about-summary">A private workspace, built in the open by one developer, full time.</p>
-
-		<div class="profile spaced-block">
-			<div class="profile-photo">
-				<Image src={profilePhoto} alt="Benny's profile picture, a cat in a green hood" widths={[88, 176, 264]} sizes="88px" />
+<Layout title={pageTitle} description={pageDescription}>
+	<SiteHeader />
+	<main>
+		<section class="page-width about-hero" aria-labelledby="about-title">
+			<div class="about-hero-text">
+				<p class="section-label">About</p>
+				<h1 id="about-title" class="about-title">Notes without the noise.</h1>
+				<p class="about-hero-lead">A private workspace, built in the open.</p>
+				<div class="about-hero-buttons">
+					<ButtonLink href="/donate">Support Emberr</ButtonLink>
+					<ButtonLink href="#contact" variant="secondary">Get in touch</ButtonLink>
+				</div>
 			</div>
+			<div class="team-member">
+				<Image
+					class="team-photo"
+					src={profilePhoto}
+					alt="Benny's profile picture, a cat in a green hood"
+					widths={[260, 300, 520, 600]}
+					sizes="(min-width: 810px) 300px, 260px"
+					loading="eager"
+				/>
+				<p class="team-name">Benny</p>
+				<p class="team-role">Developer</p>
+				<div class="team-links">
+					<a class="team-link touch-target" href={siteLinks.developerProfile} aria-label="Benny on GitHub">
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" set:html={filledCommunityIconMarkup('github')} />
+					</a>
+					<a class="team-link touch-target" href={siteLinks.developerX} aria-label="Benny on X">
+						<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" set:html={filledCommunityIconMarkup('x')} />
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="page-width about-section about-story" aria-labelledby="why-title">
 			<div>
-				<p class="profile-name">Benny</p>
-				<p class="profile-role">Developer · <a href={siteLinks.developerProfile}>GitHub</a></p>
+				<h2 id="why-title" class="about-heading">Why Emberr exists</h2>
+				<p class="section-lead about-lead">
+					Why build a notes app when Notion and Obsidian already exist? Because using them got annoying.
+				</p>
 			</div>
-		</div>
-
-		<section class="spaced-block" aria-labelledby="support">
-			<h2 id="support">Support Emberr</h2>
-			<p>
-				If Emberr has become part of your day, you can support it with a small donation. It means a lot to me.
-			</p>
-			<TextLink href="/donate">Ways to donate</TextLink>
+			<div class="about-story-text">
+				<p>
+					Notion feels heavier every year, with AI and extra features in every corner, while its Android app lags behind and
+					Linux isn't officially supported. Obsidian is great, but it's a Markdown editor at heart, and not everyone wants to
+					learn Markdown or type its symbols all day.
+				</p>
+				<p>
+					Both are closed source, so nobody can check what happens to your notes. Private, open source alternatives do exist,
+					and some are great at what they do. But many feel slow, clunky or dated, especially on Android and Linux.
+				</p>
+				<p>
+					Emberr aims for the ease of Notion: type / and pick a block. If you prefer Markdown, type # for a heading or - for a
+					list and it turns into the right block, and your notes export as Markdown files.
+				</p>
+				<p>
+					And I put design first, the way Arc did for browsers: every screen and every interaction should feel calm, clear and
+					quick. Emberr is the app I wanted: private, and a pleasure to use on the devices people use every day.
+				</p>
+				<h3 class="about-story-subheading">Built full time</h3>
+				<p>
+					Emberr started as a side project. Now I work on it full time, with no company or team behind it yet. If Emberr is
+					useful to you, sharing it with someone who'd like it helps more than you might think.
+				</p>
+			</div>
 		</section>
 
-		<section class="spaced-block" aria-labelledby="why-title">
-			<h2 id="why-title">Why Emberr exists</h2>
-			<p>Why build a notes app when Notion and Obsidian already exist? Because using them got annoying.</p>
-			<p>
-				Notion feels heavier every year, with AI and extra features in every corner, while its Android app lags behind and
-				Linux isn't officially supported. Obsidian is great, but it's a Markdown editor at heart, and not
-				everyone wants to learn Markdown or type its symbols all day.
-			</p>
-			<p>
-				Both are closed source, so nobody can check what happens to your notes. Private, open source alternatives do exist,
-				and some are great at what they do. But many feel slow, clunky or dated, especially on Android and
-				Linux.
-			</p>
-			<p>
-				Emberr aims for the ease of Notion: type / and pick a block. If you prefer Markdown, type # for a heading or - for a
-				list and it turns into the right block, and your notes export as Markdown files.
-			</p>
-			<p>
-				And I put design first, the way Arc did for browsers: every screen and every interaction should feel calm, clear and
-				quick. Emberr is the app I wanted: private, and a pleasure to use on the devices people use every day.
-			</p>
-		</section>
-
-		<section class="spaced-block" aria-labelledby="full-time-title">
-			<h2 id="full-time-title">Built full time</h2>
-			<p>
-				Emberr started as a side project. Now I work on it full time, with no company or team behind it yet. If Emberr is
-				useful to you, sharing it with someone who'd like it helps more than you might think.
-			</p>
-		</section>
-
-		<section class="spaced-block" aria-labelledby="principles-title">
-			<h2 id="principles-title">What Emberr stands for</h2>
+		<section class="page-width about-section" aria-labelledby="principles-title">
+			<h2 id="principles-title" class="about-heading">What Emberr stands for</h2>
 			<ul class="principles">
 				{
 					principles.map((principle) => (
 						<li class="principle">
-							<h3>{principle.name}</h3>
-							<p>{principle.description}</p>
+							<h3 class="principle-name">{principle.name}</h3>
+							<p class="principle-description">{principle.description}</p>
 						</li>
 					))
 				}
 			</ul>
 		</section>
 
-		<section class="spaced-block" aria-labelledby="plans-title">
-			<h2 id="plans-title">Where it's going</h2>
-			<p>
-				For now, the focus is simple: make Emberr better with every release. If it ever grows enough to support itself, I'd
-				love to turn it into a small startup, with a few people building it together. Either way, Emberr stays open source,
-				and contributions are always welcome.
-			</p>
-			<p>Right now, I'm looking for two kinds of help.</p>
-			<div class="help-cards">
+		<section class="page-width about-section" aria-labelledby="plans-title">
+			<h2 id="plans-title" class="about-heading">Where it's going</h2>
+			<p class="section-lead about-lead">Better with every release, maybe a small team one day, and open source either way.</p>
+			<ul class="help-cards">
 				{
-					helpCards.map((helpCard) => (
-						<div class:list={['help-card', `tint-${helpCard.color}`]}>
-							<h3>{helpCard.title}</h3>
-							<p>{helpCard.description}</p>
-							<TextLink href={helpCard.href}>{helpCard.linkLabel}</TextLink>
-						</div>
-					))
-				}
-			</div>
-		</section>
-
-		<section class="spaced-block" aria-labelledby="contact">
-			<h2 id="contact">Get in touch</h2>
-			<ul class="contact-list">
-				{
-					contactWays.map((way) => (
-						<li class="contact-row">
-							<span class="contact-name">{way.name}</span>
-							<span class="contact-details">
-								<a href={way.href}>{way.linkLabel}</a>
-								<span class="contact-reason">{way.reason}</span>
-							</span>
+					helpCards.map((card) => (
+						<li>
+							<AboutCard title={card.title} description={card.description} linkLabel={card.linkLabel} href={card.href} icon={card.icon} />
 						</li>
 					))
 				}
 			</ul>
 		</section>
-	</div>
-</DocumentPage>
+
+		<section id="contact" class="page-width about-section" aria-labelledby="contact-title">
+			<h2 id="contact-title" class="about-heading">Get in touch</h2>
+			<ul class="contact-cards">
+				{
+					contactCards.map((card) => (
+						<li>
+							<BackdropLinkCard
+								href={card.href}
+								name={card.name}
+								handle={card.handle}
+								icon={card.icon}
+								backdrop={card.backdrop}
+								imageSizes="(min-width: 1200px) 20vw, (min-width: 810px) 33vw, 100vw"
+							/>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</main>
+	<SiteFooter />
+	<EdgeStretch />
+</Layout>
 
 <style>
-	.about-summary {
-		max-width: 38rem;
-		font-size: 1.25rem;
-	}
-
-	.spaced-block {
-		margin-top: 56px;
-	}
-
-	.about-page .spaced-block h2 {
-		margin-top: 0;
-	}
-
-	.profile {
-		display: flex;
-		align-items: center;
-		gap: 20px;
-	}
-
-	.profile-photo {
-		flex-shrink: 0;
-		width: 88px;
-		height: 88px;
-		overflow: hidden;
-		border-radius: 50%;
-		background-color: var(--color-oat);
-	}
-
-	.profile-photo :global(img) {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.about-page .profile-name {
-		margin-top: 0;
-		color: var(--color-text);
-		font-size: 1.25rem;
-		font-weight: 500;
-	}
-
-	.about-page .profile-role {
-		margin-top: 2px;
-	}
-
-	.about-page .principles {
+	.about-hero {
 		display: grid;
-		gap: 24px 32px;
-		margin-top: 24px;
+		gap: 48px;
+		padding-top: 48px;
+		padding-bottom: calc(var(--section-space) / 2);
+	}
+
+	.about-title {
+		max-width: 900px;
+		margin-top: var(--section-label-gap);
+		font-size: 44px;
+		line-height: 1.02;
+		text-wrap: balance;
+	}
+
+	.about-hero-lead {
+		max-width: 600px;
+		margin-top: 28px;
+		color: color-mix(in srgb, var(--color-text) 80%, transparent);
+		font-size: 18px;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.about-hero-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 36px;
+	}
+
+	.team-member {
+		display: flex;
+		flex-direction: column;
+		width: 260px;
+	}
+
+	.team-photo {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: var(--radius-base);
+		background: var(--color-chip);
+		outline: 1px solid var(--color-border);
+		outline-offset: -1px;
+	}
+
+	.team-name {
+		margin-top: 20px;
+		color: var(--color-text);
+		font-weight: 700;
+		font-size: var(--text-card-title-size);
+		line-height: var(--text-card-title-line-height);
+	}
+
+	.team-role {
+		margin-top: 2px;
+		color: var(--color-text-secondary);
+		font-size: var(--text-card-size);
+		line-height: 1.4;
+	}
+
+	.team-links {
+		display: flex;
+		gap: 4px;
+		margin: 8px 0 0 -10px;
+	}
+
+	.team-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-base);
+		color: var(--color-text-secondary);
+		transition:
+			color 150ms var(--ease-settle),
+			background-color 150ms var(--ease-settle);
+	}
+
+	@media (hover: hover) {
+		.team-link:hover {
+			background-color: var(--color-hover-wash);
+			color: var(--color-text);
+		}
+	}
+
+	.about-section {
+		padding-block: calc(var(--section-space) / 2);
+	}
+
+	.about-section:last-child {
+		padding-bottom: var(--section-space);
+	}
+
+	.about-heading {
+		font-size: 32px;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	.about-lead {
+		margin-top: 20px;
+	}
+
+	.about-story {
+		display: grid;
+		gap: 32px;
+	}
+
+	.about-story-text {
+		display: grid;
+		gap: 16px;
+		max-width: 707px;
+		color: var(--color-text-card);
+		font-size: var(--text-body-size);
+		line-height: 1.6;
+	}
+
+	.about-story-subheading {
+		margin-top: 16px;
+		color: var(--color-text);
+		font-size: 22px;
+		line-height: 1.2;
+	}
+
+	.principles {
+		display: grid;
+		gap: 24px;
+		margin: 32px 0 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.about-page .principle {
-		margin-top: 0;
+	.principle {
 		padding-top: 16px;
 		border-top: 1px solid var(--color-border);
 	}
 
-	.about-page .principle h3 {
-		margin-top: 0;
+	.principle-name {
+		font-size: var(--text-card-title-size);
+		line-height: var(--text-card-title-line-height);
 	}
 
-	.about-page .principle p {
+	.principle-description {
 		margin-top: 4px;
+		color: var(--color-text-card);
+		font-size: var(--text-body-size);
+		line-height: var(--text-body-line-height);
 	}
 
 	.help-cards {
 		display: grid;
 		gap: 16px;
-		margin-top: 24px;
-	}
-
-	.help-card {
-		padding: 24px;
-		border-radius: 24px;
-		background-color: var(--card-tint, var(--color-card));
-		box-shadow: var(--shadow-card);
-	}
-
-	.about-page .help-card h3 {
-		margin-top: 0;
-	}
-
-	.about-page .help-card p {
-		margin-top: 4px;
-	}
-
-	.about-page .contact-list {
-		margin-top: 24px;
+		margin: 32px 0 0;
 		padding: 0;
 		list-style: none;
-		border-top: 1px solid var(--color-border);
 	}
 
-	.about-page .contact-row {
+	.contact-cards {
 		display: grid;
-		gap: 4px;
-		margin-top: 0;
-		padding-block: 16px;
-		border-bottom: 1px solid var(--color-border);
-		color: var(--color-text);
+		gap: 12px;
+		margin: 32px 0 0;
+		padding: 0;
+		list-style: none;
 	}
 
-	.contact-name {
-		font-weight: 500;
-	}
+	@media (min-width: 810px) {
+		.about-hero {
+			padding-top: 64px;
+		}
 
-	.contact-details {
-		display: grid;
-		gap: 2px;
-	}
+		.about-title {
+			font-size: 72px;
+		}
 
-	.contact-reason {
-		color: var(--color-text-secondary);
-		font-size: 0.9375rem;
-	}
+		.about-hero-lead {
+			font-size: 20px;
+		}
 
-	@media (min-width: 640px) {
-		.about-page .principles {
-			grid-template-columns: repeat(2, 1fr);
+		.about-heading {
+			font-size: 40px;
+		}
+
+		.team-member {
+			width: 300px;
+		}
+
+		.principles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 32px 40px;
+			margin-top: 40px;
 		}
 
 		.help-cards {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			margin-top: 40px;
 		}
 
-		.about-page .contact-row {
-			grid-template-columns: 8rem 1fr;
-			gap: 24px;
+		.contact-cards {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			margin-top: 40px;
 		}
 	}
 
-	@media (min-width: 768px) {
-		.spaced-block {
-			margin-top: 64px;
+	@media (min-width: 1200px) {
+		.about-hero {
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: start;
+			padding-top: 136px;
+			gap: 64px;
+		}
+
+		.about-story {
+			grid-template-columns: minmax(0, 505fr) minmax(0, 707fr);
+			gap: 80px;
+		}
+
+		.principles {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.contact-cards {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 	}
 </style>

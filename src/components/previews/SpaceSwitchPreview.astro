@@ -1,0 +1,205 @@
+---
+// The spaces card's preview: the desktop sidebar's spaces and folders, switching from Personal to Work.
+import '../../styles/app-preview.css';
+import { appScreenIcons } from '../appScreenIcons';
+
+interface SpaceInSidebar {
+	name: string;
+	folders: string[];
+}
+
+const spaces: SpaceInSidebar[] = [
+	{ name: 'Personal', folders: ['Travel', 'Fitness', 'Finance'] },
+	{ name: 'Work', folders: ['Clients', 'Meeting notes', 'Hiring'] },
+	{ name: 'School', folders: ['Biology', 'Thesis', 'Reading'] }
+];
+
+const firstSpaceIndex = 0;
+const spaceOpenedOnPlayIndex = 1;
+---
+
+<div
+	class="space-window card-preview-window app-theme app-theme-dark-grey app-desktop"
+	role="img"
+	aria-label={`The Emberr sidebar on desktop with three spaces: ${spaces.map((space) => space.name).join(', ')}. Clicking the second dot at the bottom switches from the ${spaces[firstSpaceIndex].name} space and its folders to the ${spaces[spaceOpenedOnPlayIndex].name} space.`}
+	data-space-preview
+>
+	<div class="space-contents" aria-hidden="true">
+		{
+			spaces.map((space, spaceIndex) => (
+				<div class:list={['space-page', { 'space-page-open': spaceIndex === firstSpaceIndex }]} data-space-page>
+					<p class="space-header">{space.name}</p>
+					<div class="sidebar-section-header">
+						<span>Notes</span>
+						<svg class="sidebar-section-chevron" viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+						<span class="icon-pill sidebar-notes-pill">
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.sort} /></span>
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.newFolder} /></span>
+							<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.newNote} /></span>
+						</span>
+					</div>
+					{space.folders.map((folder) => (
+						<div class="space-row">
+							<span class="space-row-icon"><svg viewBox="0 0 24 24" set:html={appScreenIcons.folder} /></span>
+							<span>{folder}</span>
+						</div>
+					))}
+				</div>
+			))
+		}
+	</div>
+	<div class="space-bar" aria-hidden="true">
+		<div class="space-dots">
+			{
+				spaces.map((_, spaceIndex) => (
+					<span class="space-dot-slot">
+						<span class:list={['space-dot', { 'space-dot-active': spaceIndex === firstSpaceIndex }]} data-space-dot />
+					</span>
+				))
+			}
+		</div>
+		<span class="sidebar-space-plus"><svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} /></span>
+	</div>
+</div>
+
+<script>
+	import { onFeatureCardAction } from '../../scripts/featureCardActions';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const pauseBeforeSwitchInMilliseconds = 300;
+	const spaceOpenedOnPlayIndex = 1;
+	const firstSpaceIndex = 0;
+
+	function prepareSpacePreview(preview: HTMLElement) {
+		const spacePages = Array.from(preview.querySelectorAll<HTMLElement>('[data-space-page]'));
+		const spaceDots = Array.from(preview.querySelectorAll<HTMLElement>('[data-space-dot]'));
+
+		function openSpace(openedIndex: number) {
+			spacePages.forEach((page, index) => page.classList.toggle('space-page-open', index === openedIndex));
+			spaceDots.forEach((dot, index) => dot.classList.toggle('space-dot-active', index === openedIndex));
+		}
+
+		async function switchSpace(isStillPlaying: () => boolean) {
+			await waitMilliseconds(pauseBeforeSwitchInMilliseconds);
+			if (!isStillPlaying()) return;
+			openSpace(spaceOpenedOnPlayIndex);
+		}
+
+		onFeatureCardAction(preview, { play: switchSpace, reset: () => openSpace(firstSpaceIndex) });
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-space-preview]').forEach(prepareSpacePreview);
+</script>
+
+<style>
+	.space-window {
+		--window-width: 300;
+		--window-height: 290;
+		--space-change: 220ms var(--ease-app-standard);
+		display: flex;
+		flex-direction: column;
+		padding: 0 calc(5 * var(--dp));
+		background-color: var(--app-surface);
+		color: var(--app-on-surface);
+	}
+
+	.space-contents {
+		display: grid;
+		flex: 1;
+		padding-top: calc(8 * var(--dp));
+	}
+
+	.space-page {
+		grid-area: 1 / 1;
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity var(--space-change),
+			visibility 0ms 220ms;
+	}
+
+	.space-page-open {
+		opacity: 1;
+		visibility: visible;
+		transition: opacity var(--space-change);
+	}
+
+	.space-header {
+		display: flex;
+		align-items: center;
+		height: calc(32 * var(--dp));
+		margin-top: calc(12 * var(--dp));
+		padding-left: calc(20 * var(--dp));
+		font-size: calc(14 * var(--dp));
+		font-weight: 700;
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.space-row {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--dp));
+		min-height: calc(40 * var(--dp));
+		margin: calc(2 * var(--dp)) calc(8 * var(--dp));
+		padding: 0 calc(12 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 92%, transparent);
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+	}
+
+	.space-row-icon {
+		display: grid;
+		flex: 0 0 calc(26 * var(--dp));
+		place-items: center;
+	}
+
+	.space-row-icon svg {
+		width: calc(24 * var(--dp));
+		height: calc(24 * var(--dp));
+	}
+
+	.space-bar {
+		position: relative;
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		height: calc(44 * var(--dp));
+	}
+
+	.space-dots {
+		display: flex;
+		gap: calc(4 * var(--dp));
+	}
+
+	.space-dot-slot {
+		display: grid;
+		place-items: center;
+		width: calc(24 * var(--dp));
+		height: calc(44 * var(--dp));
+	}
+
+	.space-dot {
+		width: calc(8 * var(--dp));
+		height: calc(8 * var(--dp));
+		border-radius: calc(4 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-on-surface) 28%, transparent);
+		transition:
+			width var(--space-change),
+			background-color var(--space-change);
+	}
+
+	.space-dot-active {
+		width: calc(22 * var(--dp));
+		background-color: var(--app-on-surface);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.space-page,
+		.space-page-open,
+		.space-dot {
+			transition: none;
+		}
+	}
+</style>

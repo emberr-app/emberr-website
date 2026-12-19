@@ -1,0 +1,91 @@
+---
+// A whole-card link on /about with an icon, an arrow, a title, one line and a link label.
+import PlainIcon from './PlainIcon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+	title: string;
+	description: string;
+	linkLabel: string;
+	href: string;
+	icon: IconName;
+}
+
+const { title, description, linkLabel, href, icon } = Astro.props;
+---
+
+<a class="about-card hover-wash" href={href}>
+	<span class="about-card-top">
+		<span class="about-card-icon">
+			<PlainIcon icon={icon} size={20} />
+		</span>
+		<span class="about-card-arrow">
+			<PlainIcon icon="arrowUpRight" size={16} />
+		</span>
+	</span>
+	<span class="about-card-title">{title}</span>
+	<span class="about-card-description">{description}</span>
+	<span class="about-card-link">{linkLabel}</span>
+</a>
+
+<style>
+	.about-card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		padding: 20px 20px 22px;
+		overflow: hidden;
+		border-radius: var(--radius-card);
+		background-color: var(--color-card);
+		text-decoration: none;
+	}
+
+	.about-card-top {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		margin-bottom: 16px;
+	}
+
+	.about-card-icon {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-base);
+		background-color: var(--color-chip-raised);
+		box-shadow: var(--shadow-chip-raised);
+		color: var(--color-text);
+	}
+
+	.about-card-arrow :global(.plain-icon) {
+		color: var(--color-text-secondary);
+	}
+
+	.about-card-title {
+		font-size: var(--text-card-title-size);
+		font-weight: 700;
+		line-height: var(--text-card-title-line-height);
+		letter-spacing: var(--text-display-letter-spacing);
+	}
+
+	.about-card-description {
+		margin-top: 6px;
+		color: var(--color-text-card);
+		font-size: var(--text-card-size);
+		line-height: var(--text-card-line-height);
+		text-wrap: pretty;
+	}
+
+	.about-card-link {
+		margin-top: auto;
+		padding-top: 16px;
+		font-size: var(--text-card-size);
+		font-weight: 500;
+		line-height: var(--text-card-line-height);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+</style>

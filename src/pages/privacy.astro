@@ -1,12 +1,18 @@
 ---
-import { Content as PrivacyPolicy } from '../documents/privacy-policy.md';
+import SectionNavigation from '../components/SectionNavigation.astro';
+import { Content as PrivacyPolicy, getHeadings } from '../documents/privacy-policy.md';
 import DocumentPage from '../layouts/DocumentPage.astro';
+import { sectionLinksFromHeadings } from '../sectionLinks';
 
 const pageTitle = 'Privacy Policy · Emberr';
 const pageDescription =
 	'How Emberr handles your data: no accounts, no analytics, no ads and no tracking. Your notes, tasks and reminders are stored only on your device.';
+const sectionLinks = sectionLinksFromHeadings(getHeadings());
 ---
 
-<DocumentPage title={pageTitle} description={pageDescription} tint="green">
-	<PrivacyPolicy />
+<DocumentPage title={pageTitle} description={pageDescription}>
+	<SectionNavigation slot="aside" label="On this page" groups={[{ title: 'On this page', links: sectionLinks }]} />
+	<div data-section-content>
+		<PrivacyPolicy />
+	</div>
 </DocumentPage>

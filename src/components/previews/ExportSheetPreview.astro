@@ -1,0 +1,384 @@
+---
+import '../../styles/app-preview.css';
+import { appScreenIcons, type AppScreenIconName } from '../appScreenIcons';
+
+interface ExportFormat {
+	label: string;
+	subtitle: string;
+}
+
+interface ExportSwitchRow {
+	label: string;
+	icon: AppScreenIconName;
+}
+
+const exportFormats: ExportFormat[] = [
+	{ label: 'Emberr Backup', subtitle: 'Everything, to restore in Emberr' },
+	{ label: 'Markdown Vault', subtitle: 'Notes as Markdown files for Obsidian and other apps' }
+];
+
+const backupOnlyRows: ExportSwitchRow[] = [
+	{ label: 'Daily Notes', icon: 'daily' },
+	{ label: 'Calendar', icon: 'calendar' }
+];
+
+const spaceCount = 2;
+const [backupFormat, markdownVaultFormat] = exportFormats;
+---
+
+<div
+	class="export-window card-preview-window app-theme app-theme-dark-grey app-desktop"
+	role="img"
+	aria-label={`The Export window in Emberr on desktop, with Format, Select Spaces, Daily Notes and Calendar. The format changes from ${backupFormat.label} to ${markdownVaultFormat.label}, which hides Daily Notes and Calendar and leaves the Export and Close buttons.`}
+	data-export-preview
+>
+	<div class="export-dialog" aria-hidden="true">
+		<div class="export-header">
+			<p class="export-title">Export</p>
+			<p class="export-subtitle">Choose what to save.</p>
+		</div>
+		<div class="export-row">
+			<svg class="export-row-icon" viewBox="0 0 24 24" set:html={appScreenIcons.fileText} />
+			<span class="export-row-label">Format</span>
+			<span class="export-value" data-format-value-button>
+				<span data-format-value>{backupFormat.label}</span>
+				<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+			</span>
+		</div>
+		<div class="export-row">
+			<svg class="export-row-icon" viewBox="0 0 24 24" set:html={appScreenIcons.folder} />
+			<span class="export-row-label">Select Spaces</span>
+			<span class="export-value">
+				<span>All {spaceCount} spaces</span>
+				<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+			</span>
+		</div>
+		<div class="export-backup-rows" data-backup-only-rows>
+			<div class="export-backup-rows-inner">
+				{
+					backupOnlyRows.map((row) => (
+						<div class="export-row">
+							<svg class="export-row-icon" viewBox="0 0 24 24" set:html={appScreenIcons[row.icon]} />
+							<span class="export-row-label">{row.label}</span>
+							<span class="export-switch">
+								<span class="export-switch-thumb" />
+							</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+		<span class="export-button export-button-primary">Export</span>
+		<span class="export-button export-button-secondary">Close</span>
+		<div class="export-menu" data-format-menu>
+			{
+				exportFormats.map((format, index) => (
+					<div class:list={['export-menu-option', { 'export-menu-option-selected': index === 0 }]} data-format-option>
+						<span class="export-menu-text">
+							<span class="export-menu-label">{format.label}</span>
+							<span class="export-menu-subtitle">{format.subtitle}</span>
+						</span>
+						<span class="export-menu-dot" />
+					</div>
+				))
+			}
+		</div>
+	</div>
+</div>
+
+<script>
+	import { onFeatureCardAction } from '../../scripts/featureCardActions';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const pauseBeforeHoverInMilliseconds = 300;
+	const pauseBeforeMenuInMilliseconds = 200;
+	const pauseBeforeHighlightInMilliseconds = 600;
+	const pauseBeforePickInMilliseconds = 500;
+
+	function prepareExportPreview(preview: HTMLElement) {
+		const valueButton = preview.querySelector<HTMLElement>('[data-format-value-button]');
+		const formatValue = preview.querySelector<HTMLElement>('[data-format-value]');
+		const formatMenu = preview.querySelector<HTMLElement>('[data-format-menu]');
+		const formatOptions = Array.from(preview.querySelectorAll<HTMLElement>('[data-format-option]'));
+		const backupOnlyRows = preview.querySelector<HTMLElement>('[data-backup-only-rows]');
+		if (!valueButton || !formatValue || !formatMenu || !backupOnlyRows || formatOptions.length < 2) return;
+		const [backupOption, markdownVaultOption] = formatOptions;
+
+		const optionLabel = (option: HTMLElement): string => {
+			return option.querySelector('.export-menu-label')?.textContent ?? '';
+		};
+
+		const showFormat = (chosenOption: HTMLElement) => {
+			formatValue.textContent = optionLabel(chosenOption);
+			formatOptions.forEach((option) => option.classList.toggle('export-menu-option-selected', option === chosenOption));
+			backupOnlyRows.classList.toggle('is-folded', chosenOption === markdownVaultOption);
+		};
+
+		const closeMenu = () => {
+			formatMenu.classList.remove('is-open');
+			valueButton.classList.remove('is-active');
+			markdownVaultOption.classList.remove('is-highlighted');
+		};
+
+		const pickMarkdownVault = async (isStillPlaying: () => boolean) => {
+			await waitMilliseconds(pauseBeforeHoverInMilliseconds);
+			if (!isStillPlaying()) return;
+			valueButton.classList.add('is-active');
+			await waitMilliseconds(pauseBeforeMenuInMilliseconds);
+			if (!isStillPlaying()) return;
+			formatMenu.classList.add('is-open');
+			await waitMilliseconds(pauseBeforeHighlightInMilliseconds);
+			if (!isStillPlaying()) return;
+			markdownVaultOption.classList.add('is-highlighted');
+			await waitMilliseconds(pauseBeforePickInMilliseconds);
+			if (!isStillPlaying()) return;
+			closeMenu();
+			showFormat(markdownVaultOption);
+		};
+
+		const showBackupFormat = () => {
+			closeMenu();
+			showFormat(backupOption);
+		};
+
+		onFeatureCardAction(preview, { play: pickMarkdownVault, reset: showBackupFormat });
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-export-preview]').forEach(prepareExportPreview);
+</script>
+
+<style>
+	.export-window {
+		--window-width: 380;
+		--window-height: 320;
+		--export-fold: 300ms var(--ease-app-standard);
+		background-color: var(--app-surface);
+		color: var(--app-on-surface);
+	}
+
+	.export-dialog {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		border-radius: inherit;
+	}
+
+	.export-header {
+		padding: calc(28 * var(--dp)) calc(20 * var(--dp)) calc(16 * var(--dp));
+	}
+
+	.export-title {
+		font-size: calc(16 * var(--dp));
+		font-weight: 700;
+		line-height: calc(24 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.export-subtitle {
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.export-row {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		min-height: calc(48 * var(--dp));
+		margin: calc(2 * var(--dp)) calc(20 * var(--dp));
+		padding: calc(10 * var(--dp)) calc(12 * var(--dp));
+	}
+
+	.export-row-icon {
+		width: calc(18 * var(--dp));
+		height: calc(18 * var(--dp));
+		margin-right: calc(14 * var(--dp));
+	}
+
+	.export-row-label {
+		flex: 1;
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.export-value {
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--dp));
+		padding: calc(6 * var(--dp)) calc(10 * var(--dp));
+		border-radius: calc(8 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 70%, transparent);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+		white-space: nowrap;
+		transition: background-color 150ms var(--ease-settle);
+	}
+
+	.export-value.is-active {
+		background-color: color-mix(in srgb, var(--app-on-surface) 8%, transparent);
+	}
+
+	.export-value svg {
+		width: calc(14 * var(--dp));
+		height: calc(14 * var(--dp));
+	}
+
+	.export-backup-rows {
+		display: grid;
+		flex-shrink: 0;
+		grid-template-rows: 1fr;
+		transition: grid-template-rows var(--export-fold);
+	}
+
+	.export-backup-rows.is-folded {
+		grid-template-rows: 0fr;
+	}
+
+	.export-backup-rows-inner {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.export-switch {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		width: calc(39 * var(--dp));
+		height: calc(24 * var(--dp));
+		padding: 0 calc(3 * var(--dp));
+		border-radius: calc(12 * var(--dp));
+		background-color: var(--app-primary);
+	}
+
+	.export-switch-thumb {
+		width: calc(18 * var(--dp));
+		height: calc(18 * var(--dp));
+		border-radius: 50%;
+		background-color: var(--app-surface);
+	}
+
+	.export-button {
+		display: grid;
+		flex-shrink: 0;
+		place-items: center;
+		height: calc(46 * var(--dp));
+		margin: 0 calc(20 * var(--dp));
+		border-radius: calc(12 * var(--dp));
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.export-button-primary {
+		margin-top: calc(16 * var(--dp));
+		background-color: var(--app-primary);
+		color: var(--app-on-primary);
+	}
+
+	.export-button-secondary {
+		margin-top: calc(10 * var(--dp));
+		background-color: var(--app-surface-high);
+		color: var(--app-on-surface);
+	}
+
+	.export-menu {
+		position: absolute;
+		top: calc(147 * var(--dp));
+		right: calc(32 * var(--dp));
+		width: calc(280 * var(--dp));
+		padding: calc(4 * var(--dp)) 0;
+		border: var(--app-border-width) solid var(--app-soft-border);
+		border-radius: calc(18 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-surface) 92%, transparent);
+		-webkit-backdrop-filter: blur(calc(32 * var(--dp)));
+		backdrop-filter: blur(calc(32 * var(--dp)));
+		box-shadow: var(--app-shadow);
+		opacity: 0;
+		visibility: hidden;
+		transform: scale(0.96);
+		transform-origin: top right;
+		transition:
+			opacity 120ms var(--ease-fly),
+			transform 120ms var(--ease-fly),
+			visibility 0ms 120ms;
+	}
+
+	.export-menu.is-open {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+		transition:
+			opacity 120ms var(--ease-fly),
+			transform 120ms var(--ease-fly);
+	}
+
+	.export-menu-option {
+		display: flex;
+		align-items: center;
+		margin: calc(2 * var(--dp)) calc(8 * var(--dp));
+		padding: calc(10 * var(--dp)) calc(12 * var(--dp));
+		border-radius: calc(12 * var(--dp));
+		transition: background-color 150ms var(--ease-settle);
+	}
+
+	.export-menu-option.is-highlighted {
+		background-color: color-mix(in srgb, var(--app-on-surface) 8%, transparent);
+	}
+
+	.export-menu-option-selected {
+		background-color: color-mix(in srgb, var(--app-primary) 12%, transparent);
+	}
+
+	.export-menu-text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.export-menu-label {
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.export-menu-option-selected .export-menu-label {
+		color: var(--app-primary);
+	}
+
+	.export-menu-subtitle {
+		overflow: hidden;
+		color: color-mix(in srgb, var(--app-on-surface) 60%, transparent);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.export-menu-dot {
+		flex: 0 0 calc(8 * var(--dp));
+		height: calc(8 * var(--dp));
+		margin-left: calc(12 * var(--dp));
+		border-radius: 50%;
+		background-color: var(--app-primary);
+		visibility: hidden;
+	}
+
+	.export-menu-option-selected .export-menu-dot {
+		visibility: visible;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.export-value,
+		.export-backup-rows,
+		.export-menu,
+		.export-menu.is-open,
+		.export-menu-option {
+			transition: none;
+		}
+	}
+</style>

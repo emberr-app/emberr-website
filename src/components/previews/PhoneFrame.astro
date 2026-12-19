@@ -1,0 +1,77 @@
+---
+import '../../styles/app-preview.css';
+import PhoneStatusBar from './PhoneStatusBar.astro';
+---
+
+<div class="phone-preview">
+	<div class="phone-frame">
+		<div class="phone-window app-theme app-theme-dark-grey">
+			<PhoneStatusBar />
+			<slot />
+			<span class="phone-home-bar" aria-hidden="true"></span>
+		</div>
+	</div>
+</div>
+
+<style>
+	.phone-preview {
+		container-type: inline-size;
+		display: grid;
+		justify-items: center;
+		width: 100%;
+	}
+
+	.phone-frame {
+		--dp: min(1.1px, 100cqw / 364);
+		position: relative;
+		margin-bottom: calc(-226 * var(--dp));
+		padding: calc(10 * var(--dp));
+		border-radius: calc(54 * var(--dp));
+		background-color: #0b0b0b;
+		box-shadow:
+			inset 0 0 0 calc(2 * var(--dp)) #4a4a4a,
+			var(--shadow-preview-window);
+	}
+
+	.phone-frame::before,
+	.phone-frame::after {
+		content: '';
+		position: absolute;
+		right: calc(-3 * var(--dp));
+		width: calc(3 * var(--dp));
+		border-radius: 0 calc(2 * var(--dp)) calc(2 * var(--dp)) 0;
+		background-color: #3a3a3a;
+	}
+
+	.phone-frame::before {
+		top: calc(140 * var(--dp));
+		height: calc(56 * var(--dp));
+	}
+
+	.phone-frame::after {
+		top: calc(220 * var(--dp));
+		height: calc(110 * var(--dp));
+	}
+
+	.phone-window {
+		position: relative;
+		display: grid;
+		grid-template-rows: auto 1fr;
+		width: calc(344 * var(--dp));
+		height: calc(736 * var(--dp));
+		overflow: hidden;
+		border-radius: calc(44 * var(--dp));
+	}
+
+	.phone-home-bar {
+		position: absolute;
+		bottom: calc(10 * var(--dp));
+		left: 50%;
+		z-index: 2;
+		width: calc(108 * var(--dp));
+		height: calc(4 * var(--dp));
+		border-radius: calc(2 * var(--dp));
+		background-color: var(--app-on-surface);
+		translate: -50% 0;
+	}
+</style>

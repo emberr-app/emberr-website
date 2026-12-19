@@ -1,7 +1,3 @@
-# What's New
-
-On Linux and Windows, Emberr updates itself from inside the app. On Android, get the newest version through Obtainium, Google Play or the latest APK in the [download section](/#download).
-
 ## 1.3.2
 
 *December 12, 2026*

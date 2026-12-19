@@ -1,0 +1,304 @@
+---
+import '../../styles/app-preview.css';
+import { appScreenIcons } from '../appScreenIcons';
+
+interface ThemeSideColors {
+	background: string;
+	onBackground: string;
+	surface: string;
+	onSurface: string;
+	secondary: string;
+	primary: string;
+	outline: string;
+}
+
+interface ColorTheme {
+	name: string;
+	light: ThemeSideColors;
+	dark: ThemeSideColors;
+}
+
+const colorThemes: ColorTheme[] = [
+	{
+		name: 'Emberr',
+		light: { background: '#ffffff', onBackground: '#000000', surface: '#efefef', onSurface: '#0d0d0d', secondary: '#0d0d0d', primary: '#0d0d0d', outline: '#848484' },
+		dark: { background: '#000000', onBackground: '#ffffff', surface: '#1e1e1e', onSurface: '#efefef', secondary: '#efefef', primary: '#efefef', outline: '#848484' }
+	},
+	{
+		name: 'Soft',
+		light: { background: '#f2f2f2', onBackground: '#1c1c1c', surface: '#e6e6e6', onSurface: '#1c1c1c', secondary: '#1c1c1c', primary: '#1c1c1c', outline: '#848484' },
+		dark: { background: '#101010', onBackground: '#e6e6e6', surface: '#1c1c1c', onSurface: '#e6e6e6', secondary: '#e6e6e6', primary: '#e6e6e6', outline: '#8a8a8a' }
+	},
+	{
+		name: 'High Contrast',
+		light: { background: '#ffffff', onBackground: '#000000', surface: '#ebebeb', onSurface: '#000000', secondary: '#0040c0', primary: '#000000', outline: '#3d3d3d' },
+		dark: { background: '#000000', onBackground: '#ffffff', surface: '#141414', onSurface: '#ffffff', secondary: '#ffd600', primary: '#ffffff', outline: '#c2c2c2' }
+	},
+	{
+		name: 'Terracotta',
+		light: { background: '#fffbf7', onBackground: '#2b1d14', surface: '#f5ede6', onSurface: '#2b1d14', secondary: '#e0662b', primary: '#2b1d14', outline: '#8c7a6e' },
+		dark: { background: '#16110d', onBackground: '#f3e6da', surface: '#241c16', onSurface: '#f3e6da', secondary: '#f08a4b', primary: '#f3e6da', outline: '#8f7f72' }
+	},
+	{
+		name: 'Paper',
+		light: { background: '#f6f0e3', onBackground: '#3b2f22', surface: '#ece3d0', onSurface: '#3b2f22', secondary: '#8a6a3f', primary: '#3b2f22', outline: '#8e7f68' },
+		dark: { background: '#1e1a14', onBackground: '#e8dcc4', surface: '#2b251d', onSurface: '#e8dcc4', secondary: '#c49a62', primary: '#e8dcc4', outline: '#9a8c74' }
+	},
+	{
+		name: 'Nord',
+		light: { background: '#eceff4', onBackground: '#2e3440', surface: '#d8dee9', onSurface: '#2e3440', secondary: '#5e81ac', primary: '#2e3440', outline: '#7b8394' },
+		dark: { background: '#2e3440', onBackground: '#eceff4', surface: '#3b4252', onSurface: '#e5e9f0', secondary: '#88c0d0', primary: '#e5e9f0', outline: '#8d96a8' }
+	}
+];
+
+const firstSelectedThemeName = 'Emberr';
+const themePickedOnPlayName = 'Nord';
+
+function themeSideStyle(colors: ThemeSideColors): string {
+	return [
+		`--half-background: ${colors.background}`,
+		`--half-on-background: ${colors.onBackground}`,
+		`--half-surface: ${colors.surface}`,
+		`--half-on-surface: ${colors.onSurface}`,
+		`--half-secondary: ${colors.secondary}`
+	].join('; ');
+}
+
+function pickedThemeStyle(theme: ColorTheme): string {
+	return (['light', 'dark'] as const)
+		.flatMap((side) => [
+			`--picked-${side}-background: ${theme[side].background}`,
+			`--picked-${side}-on-background: ${theme[side].onBackground}`,
+			`--picked-${side}-primary: ${theme[side].primary}`,
+			`--picked-${side}-outline: ${theme[side].outline}`
+		])
+		.join('; ');
+}
+
+const themePickedOnPlay = colorThemes.find((theme) => theme.name === themePickedOnPlayName)!;
+---
+
+<div
+	class="theme-window card-preview-window app-theme app-theme-dark-grey app-desktop"
+	style={pickedThemeStyle(themePickedOnPlay)}
+	role="img"
+	aria-label={`The Theme settings in Emberr on desktop: a grid of color themes, each showing its light and dark side. ${firstSelectedThemeName} is selected, then ${themePickedOnPlayName} is picked and the app takes its colors.`}
+	data-theme-preview
+>
+	<div class="theme-grid" aria-hidden="true">
+		{
+			colorThemes.map((theme) => (
+				<div
+					class:list={['theme-card', { 'theme-card-selected': theme.name === firstSelectedThemeName }]}
+					data-theme-card={theme.name}
+				>
+					<div class="theme-sides">
+						{(['light', 'dark'] as const).map((side) => (
+							<div class="theme-side" style={themeSideStyle(theme[side])}>
+								<span class="theme-line theme-line-title" />
+								<span class="theme-line theme-line-text" />
+								<span class="theme-line theme-line-text-short" />
+								<span class="theme-surface">
+									<span class="theme-line theme-line-surface" />
+								</span>
+								<span class="theme-accent" />
+							</div>
+						))}
+					</div>
+					<div class="theme-label-row">
+						<span class="theme-label">{theme.name}</span>
+						<svg class="theme-check" viewBox="0 0 24 24" set:html={appScreenIcons.check} />
+					</div>
+				</div>
+			))
+		}
+	</div>
+</div>
+
+<script>
+	import { onFeatureCardAction } from '../../scripts/featureCardActions';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const pauseBeforePickingInMilliseconds = 300;
+
+	function prepareThemePreview(preview: HTMLElement) {
+		const themeCards = Array.from(preview.querySelectorAll<HTMLElement>('[data-theme-card]'));
+		const firstSelectedCard = preview.querySelector<HTMLElement>('.theme-card-selected');
+		const cardPickedOnPlay = themeCards.at(-1);
+		if (!firstSelectedCard || !cardPickedOnPlay) return;
+
+		const selectCard = (chosenCard: HTMLElement) => {
+			themeCards.forEach((card) => card.classList.toggle('theme-card-selected', card === chosenCard));
+		};
+
+		const pickTheme = async (isStillPlaying: () => boolean) => {
+			await waitMilliseconds(pauseBeforePickingInMilliseconds);
+			if (!isStillPlaying()) return;
+			selectCard(cardPickedOnPlay);
+			preview.classList.add('theme-picked');
+		};
+
+		const showFirstTheme = () => {
+			selectCard(firstSelectedCard);
+			preview.classList.remove('theme-picked');
+		};
+
+		onFeatureCardAction(preview, { play: pickTheme, reset: showFirstTheme });
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-theme-preview]').forEach(prepareThemePreview);
+</script>
+
+<style>
+	.theme-window {
+		--window-width: 420;
+		--window-height: 300;
+		--theme-card-border: color-mix(in srgb, var(--app-outline) 20%, transparent);
+		--theme-change: 400ms var(--ease-settle);
+		transition:
+			background-color var(--theme-change),
+			color var(--theme-change);
+	}
+
+	:global(:root[data-theme='dark']) .theme-window {
+		--theme-card-border: rgba(255, 255, 255, 0.15);
+	}
+
+	.theme-window.theme-picked {
+		--app-background: var(--picked-light-background);
+		--app-on-background: var(--picked-light-on-background);
+		--app-primary: var(--picked-light-primary);
+		--app-outline: var(--picked-light-outline);
+	}
+
+	:global(:root[data-theme='dark']) .theme-window.theme-picked {
+		--app-background: var(--picked-dark-background);
+		--app-on-background: var(--picked-dark-on-background);
+		--app-primary: var(--picked-dark-primary);
+		--app-outline: var(--picked-dark-outline);
+	}
+
+	.theme-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: calc(14 * var(--dp));
+		padding: calc(14 * var(--dp)) calc(16 * var(--dp));
+	}
+
+	.theme-sides {
+		position: relative;
+		display: flex;
+		aspect-ratio: 1.25;
+		overflow: hidden;
+		border-radius: calc(14 * var(--dp));
+	}
+
+	.theme-sides::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 calc(0.5 * var(--dp)) var(--theme-card-border);
+		transition: box-shadow var(--theme-change);
+	}
+
+	.theme-card-selected .theme-sides::after {
+		box-shadow: inset 0 0 0 calc(2 * var(--dp)) var(--app-primary);
+	}
+
+	.theme-side {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		padding: calc(10 * var(--dp));
+		background-color: var(--half-background);
+	}
+
+	.theme-line {
+		display: block;
+		flex-shrink: 0;
+		border-radius: calc(4 * var(--dp));
+		background-color: color-mix(in srgb, var(--half-on-background) 35%, transparent);
+	}
+
+	.theme-line-title {
+		width: 70%;
+		height: calc(6 * var(--dp));
+		background-color: var(--half-on-background);
+	}
+
+	.theme-line-text {
+		width: 90%;
+		height: calc(4 * var(--dp));
+		margin-top: calc(8 * var(--dp));
+	}
+
+	.theme-line-text-short {
+		width: 60%;
+		height: calc(4 * var(--dp));
+		margin-top: calc(4 * var(--dp));
+	}
+
+	.theme-surface {
+		display: block;
+		flex: 1;
+		margin-top: calc(10 * var(--dp));
+		padding: calc(6 * var(--dp));
+		border-radius: calc(6 * var(--dp));
+		background-color: var(--half-surface);
+	}
+
+	.theme-line-surface {
+		width: 80%;
+		height: calc(4 * var(--dp));
+		background-color: color-mix(in srgb, var(--half-on-surface) 50%, transparent);
+	}
+
+	.theme-accent {
+		flex-shrink: 0;
+		width: calc(28 * var(--dp));
+		height: calc(8 * var(--dp));
+		margin-top: calc(8 * var(--dp));
+		border-radius: calc(4 * var(--dp));
+		background-color: var(--half-secondary);
+	}
+
+	.theme-label-row {
+		display: flex;
+		align-items: center;
+		padding: calc(8 * var(--dp)) calc(6 * var(--dp)) calc(4 * var(--dp));
+	}
+
+	.theme-label {
+		flex: 1;
+		overflow: hidden;
+		color: var(--app-on-background);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		transition: color var(--theme-change);
+	}
+
+	.theme-check {
+		width: calc(16 * var(--dp));
+		height: calc(16 * var(--dp));
+		color: var(--app-primary);
+		opacity: 0;
+		transition: opacity var(--theme-change);
+	}
+
+	.theme-card-selected .theme-check {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.theme-window,
+		.theme-sides::after,
+		.theme-label,
+		.theme-check {
+			transition: none;
+		}
+	}
+</style>

@@ -1,16 +1,16 @@
 ---
 import TextLink from '../components/TextLink.astro';
 import DocumentPage from '../layouts/DocumentPage.astro';
-import { supportOptions } from '../supportOptions';
+import { supportOptions } from '../data/supportOptions';
 
 const pageTitle = 'Donate · Emberr';
 const pageDescription = 'Emberr is free with no ads. Support its development with a monthly or one-time donation.';
 ---
 
-<DocumentPage title={pageTitle} description={pageDescription}>
+<DocumentPage title={pageTitle} description={pageDescription} layout="centered">
 	<div class="donate-page">
 		<h1>Donate</h1>
-		<p class="donate-summary">
+		<p>
 			We're working hard to make Emberr a calm, private home for your notes and plans. If you like what we do, please
 			consider supporting us.
 		</p>
@@ -18,7 +18,7 @@ const pageDescription = 'Emberr is free with no ads. Support its development wit
 		<div class="donate-cards">
 			{
 				supportOptions.map((option) => (
-					<div class:list={['donate-card', `tint-${option.color}`]}>
+					<div class="donate-card page-card">
 						<h2>{option.name}</h2>
 						<p>{option.description}</p>
 						{option.isAvailable ? (
@@ -39,11 +39,6 @@ const pageDescription = 'Emberr is free with no ads. Support its development wit
 </DocumentPage>
 
 <style>
-	.donate-summary {
-		max-width: 38rem;
-		font-size: 1.25rem;
-	}
-
 	.donate-cards {
 		display: grid;
 		gap: 16px;
@@ -51,36 +46,29 @@ const pageDescription = 'Emberr is free with no ads. Support its development wit
 	}
 
 	.donate-card {
-		padding: 24px;
-		border-radius: 24px;
-		background-color: var(--card-tint, var(--color-card));
-		box-shadow: var(--shadow-card);
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.donate-card :global(.text-link),
+	.donate-link-unavailable {
+		margin-top: auto;
 	}
 
 	.donate-link-unavailable {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		color: var(--color-text-soft);
-		font-family: var(--font-main);
+		color: var(--color-text-quiet);
 		font-size: 0.9375rem;
 		font-weight: 500;
 		cursor: default;
 	}
 
 	.donate-unavailable-note {
-		display: block;
 		color: var(--color-text-secondary);
-		font-size: 0.875rem;
-	}
-
-	.donate-page .donate-card h2 {
-		margin-top: 0;
-		font-size: 1.25rem;
-	}
-
-	.donate-page .donate-card p {
-		margin-top: 4px;
+		font-size: var(--text-card-size);
 	}
 
 	@media (min-width: 640px) {

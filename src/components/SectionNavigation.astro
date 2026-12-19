@@ -1,0 +1,258 @@
+---
+import type { SectionGroup } from '../sectionLinks';
+
+interface Props {
+	label: string;
+	groups: SectionGroup[];
+}
+
+const { label, groups } = Astro.props;
+---
+
+<nav class="section-navigation" aria-label={label}>
+	{
+		groups.map((group) => (
+			<details class="section-group" open>
+				<summary class="section-group-title">
+					{group.title}
+					<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+					</svg>
+				</summary>
+				<div class="section-list-area" data-section-list-area>
+					<span class="section-indicator" aria-hidden="true" data-section-indicator>
+						<span class="section-indicator-dot" />
+					</span>
+					<ol class="section-list">
+						{group.links.map((link) => (
+							<li>
+								<a class="section-link" href={`#${link.slug}`} data-section-link={link.slug}>
+									<span class="section-dot" aria-hidden="true" />
+									{link.label}
+								</a>
+							</li>
+						))}
+					</ol>
+				</div>
+			</details>
+		))
+	}
+</nav>
+
+<script>
+	import { clamp } from '../scripts/clamp';
+	import { runOnScrollFrames } from '../scripts/scrollFrames';
+
+	const sectionLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
+	const sectionHeadings = sectionLinks.map((link) => document.getElementById(link.dataset.sectionLink ?? ''));
+	const sectionContent = document.querySelector<HTMLElement>('[data-section-content]');
+	const readingLineShareOfScreen = 0.3;
+	const sectionSwitchLengthInMilliseconds = 200;
+	const bottomTolerancePixels = 2;
+	let shownSectionIndex = -1;
+	let switchEndTimer = 0;
+
+	function readingLine(): number {
+		return window.innerHeight * readingLineShareOfScreen;
+	}
+
+	function isScrolledToBottom(): boolean {
+		return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - bottomTolerancePixels;
+	}
+
+	function currentSectionIndex(): number {
+		if (isScrolledToBottom()) return sectionLinks.length - 1;
+		let currentIndex = 0;
+		sectionHeadings.forEach((heading, index) => {
+			if (heading && heading.getBoundingClientRect().top <= readingLine()) currentIndex = index;
+		});
+		return currentIndex;
+	}
+
+	function sectionBottomOf(sectionIndex: number): number | null {
+		const nextHeading = sectionHeadings[sectionIndex + 1];
+		if (nextHeading) return nextHeading.getBoundingClientRect().top;
+		return sectionContent ? sectionContent.getBoundingClientRect().bottom : null;
+	}
+
+	function readingProgressIn(sectionIndex: number): number {
+		if (isScrolledToBottom()) return 1;
+		const heading = sectionHeadings[sectionIndex];
+		const sectionBottom = sectionBottomOf(sectionIndex);
+		if (!heading || sectionBottom === null) return 0;
+		const sectionTop = heading.getBoundingClientRect().top;
+		return clamp((readingLine() - sectionTop) / (sectionBottom - sectionTop), 0, 1);
+	}
+
+	function moveIndicatorTo(sectionIndex: number, readingProgress: number) {
+		const currentLink = sectionLinks[sectionIndex];
+		const currentListArea = currentLink.closest<HTMLElement>('[data-section-list-area]');
+		document.querySelectorAll<HTMLElement>('[data-section-list-area]').forEach((listArea) => {
+			const indicator = listArea.querySelector<HTMLElement>('[data-section-indicator]');
+			if (!indicator) return;
+			indicator.hidden = listArea !== currentListArea;
+			if (indicator.hidden) return;
+			if (shownSectionIndex !== -1 && shownSectionIndex !== sectionIndex) {
+				indicator.classList.add('section-indicator-switching');
+				window.clearTimeout(switchEndTimer);
+				switchEndTimer = window.setTimeout(
+					() => indicator.classList.remove('section-indicator-switching'),
+					sectionSwitchLengthInMilliseconds
+				);
+			}
+			const indicatorTop = currentLink.offsetTop + (currentLink.offsetHeight - indicator.offsetHeight) / 2;
+			indicator.style.transform = `translateY(${indicatorTop}px)`;
+			indicator.style.setProperty('--reading-progress', readingProgress.toFixed(3));
+		});
+		shownSectionIndex = sectionIndex;
+	}
+
+	function markCurrentLink(sectionIndex: number) {
+		sectionLinks.forEach((link, index) => {
+			if (index === sectionIndex) {
+				link.setAttribute('aria-current', 'location');
+			} else {
+				link.removeAttribute('aria-current');
+			}
+		});
+	}
+
+	function showReadingPosition() {
+		const sectionIndex = currentSectionIndex();
+		moveIndicatorTo(sectionIndex, readingProgressIn(sectionIndex));
+		markCurrentLink(sectionIndex);
+	}
+
+	if (sectionLinks.length > 0) {
+		runOnScrollFrames(showReadingPosition);
+		document.querySelectorAll('details.section-group').forEach((group) => group.addEventListener('toggle', showReadingPosition));
+	}
+</script>
+
+<style>
+	.section-navigation {
+		font-family: var(--font-main);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.section-group + .section-group {
+		margin-top: 24px;
+	}
+
+	.section-group-title {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		width: fit-content;
+		border-radius: var(--radius-label);
+		font-size: 22px;
+		font-weight: 500;
+		line-height: 1;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.section-group-title::-webkit-details-marker {
+		display: none;
+	}
+
+	.section-group-title svg {
+		width: 16px;
+		height: 16px;
+		transition: transform 200ms var(--ease-settle);
+	}
+
+	.section-group:not([open]) .section-group-title svg {
+		transform: rotate(180deg);
+	}
+
+	.section-list-area {
+		position: relative;
+		margin-top: 16px;
+	}
+
+	.section-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.section-link {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		min-height: 36px;
+		padding-block: 6px;
+		line-height: 1.3;
+		border-radius: var(--radius-label);
+		color: var(--color-text-secondary);
+		font-size: 16px;
+		text-decoration: none;
+		transition: color 100ms var(--ease-settle);
+	}
+
+	@media (hover: hover) {
+		.section-link:hover {
+			color: var(--color-text);
+		}
+	}
+
+	.section-dot {
+		flex: 0 0 6px;
+		height: 6px;
+		border-radius: 50%;
+		background-color: var(--color-border);
+		transition: opacity 200ms var(--ease-settle);
+	}
+
+	.section-link[aria-current] .section-dot {
+		opacity: 0;
+	}
+
+	.section-link[aria-current] {
+		color: var(--color-text);
+	}
+
+	.section-indicator {
+		--reading-progress: 0;
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 1;
+		width: 6px;
+		height: 20px;
+		border-radius: 999px;
+		background-color: color-mix(in srgb, var(--color-text) 16%, transparent);
+		pointer-events: none;
+		transition: transform 200ms var(--ease-settle);
+	}
+
+	.section-indicator-dot {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background-color: var(--color-text);
+		transform: translateY(calc(var(--reading-progress) * 14px));
+	}
+
+	.section-indicator-switching .section-indicator-dot {
+		transition: transform 200ms var(--ease-settle);
+	}
+
+	.section-indicator[hidden] {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.section-group-title svg,
+		.section-link,
+		.section-indicator,
+		.section-indicator-switching .section-indicator-dot,
+		.section-dot {
+			transition: none;
+		}
+	}
+</style>

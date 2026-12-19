@@ -1,7 +1,8 @@
 ---
-import ButtonLink from './ButtonLink.astro';
+import { getImage } from 'astro:assets';
 import EmberrLogo from './EmberrLogo.astro';
 import { siteLinks } from '../siteLinks';
+import wordmarkBackdrop from '../assets/backdrops/stepper-backdrop.jpg';
 
 interface FooterLink {
 	label: string;
@@ -17,8 +18,9 @@ const footerGroups: FooterGroup[] = [
 	{
 		title: 'Product',
 		links: [
-			{ label: 'Features', href: '/#features' },
-			{ label: 'Privacy', href: '/#privacy' },
+			{ label: 'Features', href: '/features' },
+			{ label: 'Privacy', href: '/privacy' },
+			{ label: 'Security', href: '/security' },
 			{ label: 'FAQ', href: '/#faq' },
 			{ label: 'Download', href: '/#download' }
 		]
@@ -28,9 +30,7 @@ const footerGroups: FooterGroup[] = [
 		links: [
 			{ label: 'About', href: '/about' },
 			{ label: 'Releases', href: siteLinks.releases },
-			{ label: 'Source code', href: siteLinks.github },
-			{ label: 'Privacy policy', href: '/privacy' },
-			{ label: 'Security', href: '/security' }
+			{ label: 'Source code', href: siteLinks.github }
 		]
 	},
 	{
@@ -45,19 +45,18 @@ const footerGroups: FooterGroup[] = [
 		]
 	}
 ];
+
+const wordmarkImage = await getImage({ src: wordmarkBackdrop, width: 1600, format: 'webp' });
 ---
 
 <footer class="site-footer">
+	<div class="footer-page-edge" aria-hidden="true"></div>
 	<div class="page-width footer-content">
-		<div class="footer-closing">
-			<p class="footer-closing-title">Your notes, on your own devices.</p>
-			<ButtonLink href="/#download" variant="light">Download Emberr</ButtonLink>
-		</div>
 		<div class="footer-columns">
-			<div>
-				<a class="footer-brand" href="/">
+			<div class="footer-brand-column">
+				<a class="footer-brand touch-target" href="/">
 					<EmberrLogo size={24} />
-					<span>emberr</span>
+					<span class="footer-wordmark">emberr</span>
 				</a>
 				<p class="footer-tagline">Free and open source. Your data stays on your device.</p>
 			</div>
@@ -68,7 +67,7 @@ const footerGroups: FooterGroup[] = [
 						<ul class="footer-links">
 							{group.links.map((link) => (
 								<li>
-									<a href={link.href}>{link.label}</a>
+									<a class="touch-target" href={link.href}>{link.label}</a>
 								</li>
 							))}
 						</ul>
@@ -77,138 +76,181 @@ const footerGroups: FooterGroup[] = [
 			}
 		</div>
 		<div class="footer-bottom">
-			<p>
-				Licensed under the <a href={siteLinks.license}>GNU AGPL-3.0</a>
-			</p>
-			<p>Icons by <a href="https://reicon.dev">Reicon</a>, based on Solar Icons</p>
-			<p>Made by <a href={siteLinks.developerProfile}>Benny</a></p>
+			<div class="footer-credits">
+				<p>
+					Licensed under the <a class="touch-target" href={siteLinks.license}>GNU AGPL-3.0</a>
+				</p>
+				<p>Icons by <a class="touch-target" href="https://reicon.dev">Reicon</a>, based on Solar Icons</p>
+			</div>
+			<p>Made by <a class="touch-target" href={siteLinks.developerProfile}>Benny</a></p>
+		</div>
+		<div class="giant-wordmark" aria-hidden="true">
+			<span class="giant-wordmark-text" style={`--wordmark-image: url(${wordmarkImage.src})`}>emberr.</span>
 		</div>
 	</div>
 </footer>
 
 <style>
 	.site-footer {
-		--color-text: var(--color-on-inverse);
-		--color-text-secondary: var(--color-on-inverse-muted);
-		border-top: 1px solid var(--color-inverse-border);
-		background-color: var(--color-inverse);
-		color: var(--color-text);
-		font-family: var(--font-main);
+		--color-text: var(--color-footer-text);
+		--color-text-secondary: var(--color-footer-muted);
+		--footer-edge-height: 24px;
+		--footer-edge-radius: 24px;
+		--wordmark-brightness: 0.8;
+		margin-top: 48px;
+		overflow: clip;
+		background: linear-gradient(transparent var(--footer-edge-height), var(--color-footer-background) var(--footer-edge-height));
+		color: var(--color-footer-muted);
+		font-size: 14px;
+		line-height: 1.5;
+	}
+
+	.footer-page-edge {
+		height: var(--footer-edge-height);
+		border-radius: 0 0 var(--footer-edge-radius) var(--footer-edge-radius);
+		box-shadow: 0 0 0 var(--footer-edge-radius) var(--color-footer-background);
 	}
 
 	.footer-content {
-		padding-block: 80px 40px;
-	}
-
-	.footer-closing {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 32px;
-		padding-bottom: 72px;
-		border-bottom: 1px solid var(--color-inverse-border);
-	}
-
-	.footer-closing-title {
-		max-width: 14em;
-		font-family: var(--font-main);
-		font-size: clamp(2.25rem, 5vw, 3.5rem);
-		line-height: 1.05;
-		text-wrap: balance;
+		padding-top: 56px;
 	}
 
 	.footer-columns {
 		display: grid;
-		grid-template-columns: 1fr;
-		gap: 40px;
-		padding-top: 56px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 48px 32px;
+	}
+
+	.footer-brand-column {
+		grid-column: 1 / -1;
 	}
 
 	.footer-brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 10px;
-		font-family: var(--font-main);
-		font-size: 1.375rem;
-		line-height: 1;
+		gap: 8px;
+		color: var(--color-footer-text);
 		text-decoration: none;
 	}
 
+	.footer-wordmark {
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: var(--text-display-letter-spacing);
+		line-height: 1;
+	}
+
 	.footer-tagline {
-		max-width: 20rem;
+		max-width: 300px;
 		margin-top: 16px;
-		color: var(--color-text-secondary);
-		font-size: 0.875rem;
-		line-height: 1.5;
+		text-wrap: pretty;
 	}
 
 	.footer-heading {
-		font-size: 0.75rem;
-		font-weight: 700;
-		line-height: 1.4;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		margin-bottom: 16px;
+		color: var(--color-footer-text);
+		font-size: 14px;
+		font-weight: 500;
+		letter-spacing: normal;
+		line-height: 1.5;
 	}
 
 	.footer-links {
 		display: grid;
-		gap: 8px;
-		margin: 16px 0 0;
+		gap: 10px;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.footer-links a {
-		color: var(--color-text-secondary);
-		font-size: 0.875rem;
+		line-height: 1.35;
 		text-decoration: none;
-		transition: color 250ms ease;
-	}
-
-	@media (hover: hover) {
-		.footer-links a:hover {
-			color: var(--color-text);
-		}
+		transition: color 150ms var(--ease-settle);
 	}
 
 	.footer-bottom {
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 8px 24px;
+		flex-direction: column;
+		gap: 8px;
 		margin-top: 56px;
-		padding-top: 24px;
-		border-top: 1px solid var(--color-inverse-border);
-		color: var(--color-text-secondary);
-		font-size: 0.8125rem;
+		padding-top: 32px;
+		border-top: 1px solid var(--color-footer-border);
+		color: var(--color-footer-quiet);
+		font-size: 13px;
+		line-height: 1.5;
+	}
+
+	.footer-bottom a {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		transition: color 150ms var(--ease-settle);
+	}
+
+	.giant-wordmark {
+		container-type: inline-size;
+		margin-top: 48px;
+	}
+
+	.giant-wordmark-text {
+		display: block;
+		height: 0.66em;
+		overflow: hidden;
+		background: var(--wordmark-image) center / cover;
+		background-clip: text;
+		color: transparent;
+		filter: brightness(var(--wordmark-brightness));
+		font-size: 29cqw;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 0.8;
+		text-align: center;
+		user-select: none;
+		white-space: nowrap;
 	}
 
 	@media (hover: hover) {
+		.footer-links a:hover,
 		.footer-bottom a:hover {
-			color: var(--color-text);
+			color: var(--color-footer-text);
 		}
 	}
 
-	@media (min-width: 640px) {
-		.footer-columns {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 48px;
+	@media (min-width: 810px) {
+		.site-footer {
+			--footer-edge-height: 48px;
+			--footer-edge-radius: 40px;
 		}
-	}
 
-	@media (min-width: 960px) {
 		.footer-content {
-			padding-block: 120px 48px;
+			padding-top: 96px;
 		}
 
-		.footer-closing {
+		.footer-columns {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.footer-bottom {
 			flex-direction: row;
 			align-items: flex-end;
 			justify-content: space-between;
+			gap: 32px;
+			margin-top: 96px;
 		}
 
+		.giant-wordmark {
+			margin-top: 64px;
+		}
+	}
+
+	@media (min-width: 1200px) {
 		.footer-columns {
-			grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+			grid-template-columns: minmax(0, 1.3fr) repeat(6, minmax(0, 1fr));
+		}
+
+		.footer-brand-column {
+			grid-column: 1 / 5;
 		}
 	}
 </style>

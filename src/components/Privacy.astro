@@ -1,83 +1,75 @@
 ---
-import Marker from './Marker.astro';
-import PlainIcon from './PlainIcon.astro';
-import TextLink from './TextLink.astro';
-import { privacyPromises } from '../privacyPromises';
+import ButtonChevron from './ButtonChevron.astro';
+import ButtonLink from './ButtonLink.astro';
+import PreviewBackdrop from './PreviewBackdrop.astro';
+import PrivacyPreview from './previews/PrivacyPreview.astro';
+import privacyBackdrop from '../assets/backdrops/feature-backdrop-sage.jpg';
+import { privacySummary } from '../data/privacyTopics';
 ---
 
 <section id="privacy" class="page-width privacy" aria-labelledby="privacy-title">
-	<div class="privacy-panel tint-red">
-		<div class="section-intro section-intro-centered">
-			<h2 id="privacy-title" class="section-heading">
-				<span class="heading-strong">We never see your notes.</span>
-				<span class="heading-soft">No account, no tracking, no ads.</span>
-			</h2>
-			<p class="section-summary">The short version of our privacy policy.</p>
-			<TextLink href="/privacy">Read the full privacy policy</TextLink>
+	<div class="privacy-text">
+		<p class="section-label">Privacy</p>
+		<h2 class="section-heading privacy-title" id="privacy-title">
+			<span>We have no way</span>
+			<span>to see your notes.</span>
+		</h2>
+		<p class="section-lead">{privacySummary}</p>
+		<div class="privacy-buttons">
+			<ButtonLink href="/privacy" size="small">
+				Read the full privacy policy
+				<ButtonChevron />
+			</ButtonLink>
+			<ButtonLink href="/security" size="small" variant="secondary">
+				Security policy
+				<ButtonChevron />
+			</ButtonLink>
 		</div>
-		<ul class="privacy-list">
-			{
-				privacyPromises.map((promise) => (
-					<li class="privacy-item">
-						<PlainIcon icon={promise.icon} size={22} />
-						<span>
-							{promise.text}
-							{promise.highlightedEnding && <Marker color="yellow">{promise.highlightedEnding}</Marker>}
-						</span>
-					</li>
-				))
-			}
-		</ul>
+	</div>
+	<div class="privacy-picture">
+		<PreviewBackdrop image={privacyBackdrop} imageSizes="(min-width: 1200px) 50vw, 100vw">
+			<PrivacyPreview />
+		</PreviewBackdrop>
 	</div>
 </section>
 
 <style>
 	.privacy {
+		display: grid;
+		align-items: center;
+		gap: 40px;
 		padding-block: var(--section-space);
 	}
 
-	.privacy-panel {
-		padding: 48px 20px;
-		border-radius: 24px;
-		background-color: var(--card-tint, var(--color-card));
-		box-shadow: var(--shadow-card);
+	.privacy-text {
+		display: grid;
+		justify-items: start;
+		gap: 24px;
+		min-width: 0;
 	}
 
-	.privacy-panel .section-intro {
-		gap: 16px;
+	.privacy-title span {
+		display: block;
 	}
 
-	.privacy-list {
-		max-width: 42rem;
-		margin: var(--section-heading-gap) auto 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.privacy-item {
+	.privacy-buttons {
 		display: flex;
-		align-items: flex-start;
-		gap: 16px;
-		padding-block: 16px;
-		border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 
-	.privacy-item :global(.plain-icon) {
-		margin-top: calc((1lh - 22px) / 2);
+	.privacy-picture {
+		min-width: 0;
 	}
 
-	.privacy-item:first-child {
-		padding-top: 0;
-	}
-
-	.privacy-item:last-child {
-		border-bottom: none;
+	.privacy-picture > :global(.preview-backdrop) {
 		padding-bottom: 0;
 	}
 
-	@media (min-width: 960px) {
-		.privacy-panel {
-			padding: 96px 64px;
+	@media (min-width: 1200px) {
+		.privacy {
+			grid-template-columns: 1fr 1fr;
+			gap: 64px;
 		}
 	}
 </style>

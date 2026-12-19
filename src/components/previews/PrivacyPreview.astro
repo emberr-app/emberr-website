@@ -1,0 +1,259 @@
+---
+// The privacy section's preview: Emberr's Privacy & Security settings on Android, where App Lock turns on.
+import '../../styles/app-preview.css';
+import { appScreenIcons } from '../appScreenIcons';
+import PhoneFrame from './PhoneFrame.astro';
+---
+
+<div data-privacy-preview>
+	<PhoneFrame>
+		<div
+			class="privacy-screen"
+			role="img"
+			aria-label="Emberr's Privacy & Security settings on Android: App Lock is on and locks the app after 1 minute. Screen Security and AI Features are off."
+		>
+			<div class="screen-top-bar" aria-hidden="true">
+				<span class="round-button"><svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronLeft} /></span>
+				<span class="screen-title">Privacy &amp; Security</span>
+				<span class="top-bar-spacer"></span>
+			</div>
+			<div class="screen-content" aria-hidden="true">
+				<div class="settings-group">
+					<p class="settings-group-title">Security</p>
+					<div class="settings-card">
+						<div class="settings-row">
+							<span class="settings-row-title">App Lock</span>
+							<span class="settings-switch is-on" data-app-lock-switch><span class="settings-switch-thumb"></span></span>
+						</div>
+						<div class="settings-reveal is-open" data-auto-lock-row>
+							<div class="settings-reveal-inner">
+								<div class="settings-divider"></div>
+								<div class="settings-row">
+									<span class="settings-row-title">Auto-Lock</span>
+									<span class="settings-value">After 1 minute</span>
+									<svg class="settings-chevron" viewBox="0 0 24 24" set:html={appScreenIcons.settingsChevron} />
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="settings-group">
+					<div class="settings-card">
+						<div class="settings-row">
+							<span class="settings-row-title">Screen Security</span>
+							<span class="settings-switch"><span class="settings-switch-thumb"></span></span>
+						</div>
+					</div>
+					<p class="settings-footnote">Hides Emberr's content in Recents.</p>
+				</div>
+				<div class="settings-group">
+					<p class="settings-group-title">AI</p>
+					<div class="settings-card">
+						<div class="settings-row">
+							<span class="settings-row-title">AI Features</span>
+							<span class="settings-switch"><span class="settings-switch-thumb"></span></span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</PhoneFrame>
+</div>
+
+<script>
+	import { playWhileInView } from '../../scripts/playWhileInView';
+	import { prefersReducedMotion } from '../../scripts/prefersReducedMotion';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const pauseBeforeAppLockInMilliseconds = 700;
+	const pauseBeforeAutoLockInMilliseconds = 250;
+
+	function prepareAppLockAction(preview: HTMLElement) {
+		const appLockSwitch = preview.querySelector<HTMLElement>('[data-app-lock-switch]');
+		const autoLockRow = preview.querySelector<HTMLElement>('[data-auto-lock-row]');
+		if (!appLockSwitch || !autoLockRow) return;
+
+		const turnOnAppLock = async (isStillPlaying: () => boolean) => {
+			await waitMilliseconds(pauseBeforeAppLockInMilliseconds);
+			if (!isStillPlaying()) return;
+			appLockSwitch.classList.add('is-on');
+			await waitMilliseconds(pauseBeforeAutoLockInMilliseconds);
+			if (!isStillPlaying()) return;
+			autoLockRow.classList.add('is-open');
+		};
+
+		const turnOffAppLock = () => {
+			appLockSwitch.classList.remove('is-on');
+			autoLockRow.classList.remove('is-open');
+		};
+
+		turnOffAppLock();
+		playWhileInView(preview, { play: turnOnAppLock, reset: turnOffAppLock });
+	}
+
+	const privacyPreview = document.querySelector<HTMLElement>('[data-privacy-preview]');
+	if (privacyPreview && !prefersReducedMotion()) {
+		prepareAppLockAction(privacyPreview);
+	}
+</script>
+
+<style>
+	.privacy-screen {
+		position: relative;
+		grid-area: 2 / 1;
+		overflow: hidden;
+		background-color: var(--app-background);
+	}
+
+	.screen-top-bar {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(10 * var(--dp)) calc(16 * var(--dp)) calc(16 * var(--dp));
+	}
+
+	.screen-top-bar .round-button {
+		color: var(--app-primary);
+	}
+
+	.screen-title,
+	.settings-row-title {
+		font-size: calc(15 * var(--dp));
+		line-height: calc(22.5 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.screen-title {
+		color: var(--app-on-surface);
+		font-weight: 700;
+	}
+
+	.top-bar-spacer {
+		width: calc(44 * var(--dp));
+	}
+
+	.screen-content {
+		padding-top: calc(78 * var(--dp));
+	}
+
+	.settings-group {
+		padding: calc(22 * var(--dp)) calc(16 * var(--dp)) 0;
+	}
+
+	.settings-group-title,
+	.settings-footnote,
+	.settings-value {
+		font-size: calc(13 * var(--dp));
+		line-height: calc(19.5 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.settings-group-title {
+		padding: 0 0 calc(10 * var(--dp)) calc(6 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-background) 55%, transparent);
+		font-weight: 500;
+	}
+
+	.settings-card {
+		overflow: hidden;
+		border-radius: calc(18 * var(--dp));
+		background-color: var(--app-surface);
+		color: var(--app-on-surface);
+	}
+
+	.settings-row {
+		display: flex;
+		align-items: center;
+		min-height: calc(60 * var(--dp));
+		padding: calc(12 * var(--dp)) calc(16 * var(--dp));
+	}
+
+	.settings-row-title {
+		flex: 1;
+	}
+
+	.settings-divider {
+		height: calc(1 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-on-surface) 5%, transparent);
+	}
+
+	.settings-footnote {
+		padding: calc(8 * var(--dp)) calc(16 * var(--dp)) 0;
+		color: color-mix(in srgb, var(--app-on-background) 50%, transparent);
+	}
+
+	.settings-value {
+		margin-right: calc(8 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 55%, transparent);
+	}
+
+	.settings-chevron {
+		width: calc(18 * var(--dp));
+		height: calc(18 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 25%, transparent);
+	}
+
+	.settings-switch {
+		position: relative;
+		flex-shrink: 0;
+		width: calc(52 * var(--dp));
+		height: calc(32 * var(--dp));
+		margin-left: calc(12 * var(--dp));
+		border-radius: calc(16 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-on-surface) 10%, transparent);
+		transition: background-color 250ms var(--ease-settle);
+	}
+
+	.settings-switch-thumb {
+		position: absolute;
+		top: 50%;
+		left: calc(16 * var(--dp));
+		width: calc(16 * var(--dp));
+		height: calc(16 * var(--dp));
+		border-radius: 50%;
+		background-color: var(--app-outline);
+		transform: translate(-50%, -50%);
+		transition:
+			left 250ms var(--ease-settle),
+			width 250ms var(--ease-settle),
+			height 250ms var(--ease-settle),
+			background-color 250ms var(--ease-settle);
+	}
+
+	.settings-switch.is-on {
+		background-color: var(--app-primary);
+	}
+
+	.settings-switch.is-on .settings-switch-thumb {
+		left: calc(36 * var(--dp));
+		width: calc(24 * var(--dp));
+		height: calc(24 * var(--dp));
+		background-color: var(--app-surface);
+	}
+
+	.settings-reveal {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows 300ms var(--ease-settle);
+	}
+
+	.settings-reveal.is-open {
+		grid-template-rows: 1fr;
+	}
+
+	.settings-reveal-inner {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.settings-switch,
+		.settings-switch-thumb,
+		.settings-reveal {
+			transition: none;
+		}
+	}
+</style>

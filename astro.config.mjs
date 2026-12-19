@@ -1,23 +1,21 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 
 const hiddenPages = ['/compare/'];
 
 export default defineConfig({
   site: 'https://emberr.app',
-  integrations: [react(), sitemap({ filter: (page) => !hiddenPages.some((path) => page.endsWith(path)) })],
+  integrations: [sitemap({ filter: (page) => !hiddenPages.some((path) => page.endsWith(path)) })],
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Alegreya',
-      cssVariable: '--font-alegreya',
-      fallbacks: ['Georgia', 'serif'],
+      name: 'Outfit',
+      cssVariable: '--font-outfit',
+      fallbacks: ['system-ui', 'sans-serif'],
       options: {
         variants: [
-          { src: ['./src/assets/fonts/alegreya_latin_variable.woff2'], weight: '400 900', style: 'normal', display: 'swap' },
-          { src: ['./src/assets/fonts/alegreya_latin_italic_variable.woff2'], weight: '400 900', style: 'italic', display: 'swap' }
+          { src: ['./src/assets/fonts/outfit_variable.woff2'], weight: '100 900', style: 'normal', display: 'swap' }
         ]
       }
     },

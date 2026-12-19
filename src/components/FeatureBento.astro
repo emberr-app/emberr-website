@@ -1,0 +1,187 @@
+---
+// The feature grid: cards with a playing app preview, a title and one short line each.
+import ButtonLink from './ButtonLink.astro';
+import CalendarWeekPreview from './previews/CalendarWeekPreview.astro';
+import CanvasPreview from './previews/CanvasPreview.astro';
+import ExportSheetPreview from './previews/ExportSheetPreview.astro';
+import PreviewBackdrop from './PreviewBackdrop.astro';
+import SlashMenuPreview from './previews/SlashMenuPreview.astro';
+import SpaceSwitchPreview from './previews/SpaceSwitchPreview.astro';
+import ThemePreview from './previews/ThemePreview.astro';
+import TodayTasksWidgetPreview from './previews/TodayTasksWidgetPreview.astro';
+import type { FeatureCard } from '../data/features';
+import sageBackdrop from '../assets/backdrops/feature-backdrop-sage.jpg';
+import skyBackdrop from '../assets/backdrops/feature-backdrop-sky.jpg';
+import sandBackdrop from '../assets/backdrops/feature-backdrop-sand.jpg';
+
+interface Props {
+	cards: FeatureCard[];
+	allFeaturesHref?: string;
+	titleTag?: 'h1' | 'h2';
+}
+
+const { cards, allFeaturesHref, titleTag: TitleTag = 'h2' } = Astro.props;
+const featureBackdrops = [sageBackdrop, skyBackdrop, sandBackdrop];
+---
+
+<section id="features" class="page-width feature-bento" aria-labelledby="features-title">
+	<TitleTag id="features-title" class="section-heading feature-bento-title">
+		<span>One app for</span>
+		<span>how you think.</span>
+	</TitleTag>
+	<div class="feature-grid">
+		{
+			cards.map((card, index) => (
+				<article class:list={['grid-card', 'feature-card', { 'feature-card-wide': card.isWide }]} data-feature-card>
+					<div class="feature-preview">
+						<PreviewBackdrop image={featureBackdrops[index % featureBackdrops.length]} imageSizes="(min-width: 810px) 66vw, 100vw">
+							{card.preview === 'blockEditor' && <SlashMenuPreview />}
+							{card.preview === 'canvas' && <CanvasPreview />}
+							{card.preview === 'themes' && <ThemePreview />}
+							{card.preview === 'calendar' && <CalendarWeekPreview />}
+							{card.preview === 'widgets' && <TodayTasksWidgetPreview />}
+							{card.preview === 'spaces' && <SpaceSwitchPreview />}
+							{card.preview === 'importExport' && <ExportSheetPreview />}
+						</PreviewBackdrop>
+					</div>
+					<h3 class="feature-card-title">{card.title}</h3>
+					<p class="feature-card-text">{card.description}</p>
+				</article>
+			))
+		}
+	</div>
+	{
+		allFeaturesHref && (
+			<div class="all-features">
+				<ButtonLink href={allFeaturesHref} size="small" variant="secondary">
+					See all features
+				</ButtonLink>
+			</div>
+		)
+	}
+</section>
+
+<script>
+	import { playFeatureCard, resetFeatureCard } from '../scripts/featureCardActions';
+	import { prefersReducedMotion } from '../scripts/prefersReducedMotion';
+
+	const cardPlayThreshold = 0.6;
+
+	const featureCardElements = Array.from(document.querySelectorAll<HTMLElement>('[data-feature-card]'));
+	const hasMousePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+	function playCardsOnHover(cards: HTMLElement[]) {
+		cards.forEach((card) => {
+			card.addEventListener('mouseenter', () => playFeatureCard(card));
+			card.addEventListener('mouseleave', () => resetFeatureCard(card));
+		});
+	}
+
+	function playCardsOnceInView(cards: HTMLElement[]) {
+		const cardObserver = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					const card = entry.target as HTMLElement;
+					playFeatureCard(card);
+					cardObserver.unobserve(card);
+				});
+			},
+			{ threshold: cardPlayThreshold }
+		);
+		cards.forEach((card) => cardObserver.observe(card));
+	}
+
+	if (!prefersReducedMotion()) {
+		if (hasMousePointer) {
+			playCardsOnHover(featureCardElements);
+		} else {
+			playCardsOnceInView(featureCardElements);
+		}
+	}
+</script>
+
+<style>
+	.feature-bento {
+		padding-block: var(--section-space);
+	}
+
+	.feature-bento-title span {
+		display: block;
+	}
+
+	.feature-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+		margin-top: var(--section-heading-gap);
+	}
+
+	.all-features {
+		display: flex;
+		justify-content: center;
+		margin-top: 32px;
+	}
+
+	.feature-preview {
+		container-type: size;
+		display: grid;
+		height: 232px;
+		margin-bottom: 20px;
+	}
+
+	.feature-preview > :global(.preview-backdrop) {
+		place-items: center;
+		padding: 0;
+		border-radius: calc(var(--radius-card) - 8px);
+	}
+
+	.feature-card-title {
+		padding: 0 12px;
+		font-size: 17px;
+		line-height: 1.3;
+	}
+
+	.feature-card-text {
+		margin-top: 6px;
+		padding: 0 12px;
+		color: var(--color-text-card);
+		font-size: 14px;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.feature-preview :global(.card-preview-window) {
+		width: calc(100cqw - 32px);
+		height: calc(100cqh - 32px);
+	}
+
+	@media (min-width: 810px) {
+		.feature-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.feature-card-wide,
+		.feature-card:last-child {
+			grid-column: span 2;
+		}
+
+		.feature-preview {
+			height: 248px;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.feature-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.feature-card:last-child:not(.feature-card-wide) {
+			grid-column: auto;
+		}
+
+		.feature-card-wide {
+			grid-column: span 2;
+		}
+	}
+</style>

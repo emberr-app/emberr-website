@@ -11,7 +11,7 @@ interface NavigationLink {
 }
 
 const navigationLinks: NavigationLink[] = [
-	{ label: 'Features', href: '/#features' },
+	{ label: 'Features', href: '/features' },
 	{ label: "What's New", href: '/whats-new' },
 	{ label: 'FAQ', href: '/#faq' },
 	{ label: 'About', href: '/about' },
@@ -21,31 +21,31 @@ const navigationLinks: NavigationLink[] = [
 
 <header class="site-header">
 	<div class="header-bar">
-		<a class="brand" href="/">
-			<EmberrLogo size={24} />
-			<span class="brand-name">emberr</span>
-		</a>
-		<span class="header-divider" aria-hidden="true"></span>
-		<div class="header-end">
+		<div class="header-start">
+			<a class="brand touch-target" href="/">
+				<EmberrLogo size={24} />
+				<span class="brand-name">emberr</span>
+			</a>
 			<nav class="site-nav" aria-label="Main">
 				{navigationLinks.map((link) => <a class="nav-link" href={link.href}>{link.label}</a>)}
 			</nav>
-			<span class="nav-divider" aria-hidden="true"></span>
-			<a class="header-icon-button" href={siteLinks.github} aria-label="GitHub">
+		</div>
+		<div class="header-end">
+			<a class="header-icon-button touch-target" href={siteLinks.github} aria-label="GitHub">
 				<PlainIcon icon="github" size={20} />
 			</a>
-			<button class="header-icon-button theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
+			<button class="header-icon-button touch-target theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
 				<svg class="theme-toggle-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('moon')} />
 				<svg class="theme-toggle-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('sun')} />
 			</button>
 			<span class="header-download">
-				<ButtonLink href="/#download" size="small">Download</ButtonLink>
+				<ButtonLink href="/#download" size="small" variant="primary">Download</ButtonLink>
 			</span>
-			<a class="header-icon-button header-download-icon" href="/#download" aria-label="Download">
+			<a class="header-icon-button touch-target header-download-icon" href="/#download" aria-label="Download">
 				<PlainIcon icon="download" size={20} />
 			</a>
 			<button
-				class="header-icon-button menu-toggle"
+				class="header-icon-button touch-target menu-toggle"
 				type="button"
 				aria-label="Menu"
 				aria-expanded="false"
@@ -56,10 +56,10 @@ const navigationLinks: NavigationLink[] = [
 				<svg class="menu-toggle-close" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('close')} />
 			</button>
 		</div>
+		<nav id="site-menu" class="site-menu" aria-label="Main" hidden data-site-menu>
+			{navigationLinks.map((link) => <a class="site-menu-link" href={link.href}>{link.label}</a>)}
+		</nav>
 	</div>
-	<nav id="site-menu" class="site-menu" aria-label="Main" hidden data-site-menu>
-		{navigationLinks.map((link) => <a class="site-menu-link" href={link.href}>{link.label}</a>)}
-	</nav>
 </header>
 
 <script>
@@ -122,52 +122,96 @@ const navigationLinks: NavigationLink[] = [
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 20px var(--page-gutter) 0;
+		padding-top: 8px;
 		pointer-events: none;
 	}
 
 	.header-bar {
+		--header-divider-color: color-mix(in srgb, var(--color-text) 25%, transparent);
+		position: relative;
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 16px;
-		max-width: 100%;
-		height: 52px;
-		padding: 0 6px 0 14px;
-		border-radius: 14px;
+		width: fit-content;
+		max-width: min(var(--page-max-width), calc(100% - 2 * var(--page-margin)));
+		height: 64px;
+		margin-inline: auto;
+		padding-inline: var(--page-inset);
+		border-radius: var(--radius-well);
 		background-color: var(--color-header-background);
-		-webkit-backdrop-filter: blur(20px) saturate(1.6);
-		backdrop-filter: blur(20px) saturate(1.6);
-		box-shadow: var(--shadow-raised);
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
 		pointer-events: auto;
+	}
+
+	.header-start {
+		display: flex;
+		align-items: center;
+		gap: 48px;
 	}
 
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: 12px;
 		text-decoration: none;
+	}
+
+	.brand-name {
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: var(--text-display-letter-spacing);
+		line-height: 1;
+	}
+
+	.header-end {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.site-nav {
+		display: none;
+	}
+
+	.nav-link {
+		display: inline-flex;
+		align-items: center;
+		height: 36px;
+		padding-inline: 14px;
+		border-radius: var(--radius-base);
+		color: var(--color-text);
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 21px;
+		text-decoration: none;
+		transition: background-color 150ms var(--ease-settle);
+	}
+
+	@media (hover: hover) {
+		.nav-link:hover {
+			background-color: var(--color-hover-wash);
+		}
 	}
 
 	.header-icon-button {
 		display: inline-grid;
 		place-items: center;
-		width: 38px;
-		height: 38px;
+		width: 36px;
+		height: 36px;
 		padding: 0;
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-base);
 		background-color: transparent;
 		color: var(--color-text);
 		cursor: pointer;
-		transition: background-color 200ms ease;
+		transition: background-color 150ms var(--ease-settle);
 	}
 
 	@media (hover: hover) {
 		.header-icon-button:hover {
-			background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+			background-color: var(--color-hover-wash);
 		}
 	}
 
@@ -185,45 +229,8 @@ const navigationLinks: NavigationLink[] = [
 		display: block;
 	}
 
-	.brand-name {
-		font-family: var(--font-main);
-		font-size: 1.375rem;
-		line-height: 1;
-	}
-
-	.header-divider {
-		flex-shrink: 0;
-		width: 1px;
-		height: 24px;
-		margin: 0 -8px 0 2px;
-		background-color: color-mix(in srgb, var(--color-text) 30%, transparent);
-	}
-
-	.header-end {
-		display: flex;
-		align-items: center;
-		gap: 4px;
-	}
-
-	.site-nav {
+	.header-download {
 		display: none;
-	}
-
-	.nav-link {
-		padding: 6px 10px;
-		color: var(--color-text-secondary);
-		font-family: var(--font-main);
-		font-size: 0.9375rem;
-		text-decoration: none;
-		transition: color 200ms ease;
-	}
-
-	@media (hover: hover) {
-		.nav-link:hover {
-			color: var(--color-text);
-			text-decoration: underline;
-			text-underline-offset: 5px;
-		}
 	}
 
 	.menu-toggle svg {
@@ -243,17 +250,13 @@ const navigationLinks: NavigationLink[] = [
 	.site-menu {
 		position: absolute;
 		top: calc(100% + 8px);
-		left: 50%;
+		right: 0;
+		left: 0;
 		display: flex;
 		flex-direction: column;
-		width: min(320px, calc(100% - 2 * var(--page-gutter)));
 		padding: 8px;
-		transform: translateX(-50%);
-		border-radius: 14px;
-		background-color: var(--color-header-background);
-		-webkit-backdrop-filter: blur(20px) saturate(1.6);
-		backdrop-filter: blur(20px) saturate(1.6);
-		box-shadow: var(--shadow-raised);
+		border-radius: var(--radius-well);
+		background-color: var(--color-menu-background);
 		pointer-events: auto;
 	}
 
@@ -266,49 +269,71 @@ const navigationLinks: NavigationLink[] = [
 		align-items: center;
 		min-height: 44px;
 		padding: 0 12px;
-		border-radius: 10px;
+		border-radius: var(--radius-base);
 		color: var(--color-text);
-		font-family: var(--font-main);
 		font-size: 1rem;
+		font-weight: 500;
 		text-decoration: none;
 	}
 
 	@media (hover: hover) {
 		.site-menu-link:hover {
-			background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+			background-color: var(--color-hover-wash);
 		}
 	}
 
-	.header-download {
-		display: none;
+	@media (min-width: 384px) {
+		.header-download {
+			display: contents;
+		}
+
+		.header-download :global(.button-link) {
+			margin-left: 8px;
+		}
+
+		.header-download-icon {
+			display: none;
+		}
 	}
 
-	.nav-divider {
-		display: none;
-		flex-shrink: 0;
-		width: 1px;
-		height: 24px;
-		margin-inline: 4px;
-		background-color: color-mix(in srgb, var(--color-text) 30%, transparent);
+	@media (max-width: 879.98px) {
+		.header-end::before {
+			content: '';
+			width: 1px;
+			height: 20px;
+			margin-right: 4px;
+			background-color: var(--header-divider-color);
+		}
 	}
 
-	@media (min-width: 768px) {
+	@media (min-width: 880px) {
+		.header-start {
+			gap: 16px;
+		}
+
 		.site-nav {
 			display: flex;
 			align-items: center;
 		}
 
-		.header-download {
-			display: contents;
+		.site-nav::before,
+		.site-nav::after {
+			content: '';
+			width: 1px;
+			height: 20px;
+			background-color: var(--header-divider-color);
 		}
 
-		.nav-divider {
-			display: block;
+		.site-nav::before {
+			margin-right: 8px;
+		}
+
+		.site-nav::after {
+			margin-left: 8px;
 		}
 
 		.menu-toggle,
-		.site-menu,
-		.header-download-icon {
+		.site-menu {
 			display: none;
 		}
 	}
