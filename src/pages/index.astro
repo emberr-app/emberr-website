@@ -1,4 +1,5 @@
 ---
+// The home page, with its JSON-LD for the app, the FAQ, the organization and the website.
 import emberrIcon from '../assets/emberr-icon.png';
 import socialCard from '../assets/social-card.png';
 import Community from '../components/Community.astro';
@@ -12,6 +13,7 @@ import Privacy from '../components/Privacy.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Layout from '../layouts/Layout.astro';
+import { blockTypeCountMoreThan, colorThemeCount, languageCount } from '../data/appFacts';
 import { homeFaqQuestions } from '../data/faqQuestions';
 import { homeFeatureCards } from '../data/features';
 import { readLatestReleaseManifest } from '../latestReleaseManifest';
@@ -40,13 +42,13 @@ const softwareApplicationData = {
 	isAccessibleForFree: true,
 	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 	featureList: [
-		'Block editor with more than 20 block types, including to-do lists, tables, databases, canvases, code and voice notes',
+		`Block editor with more than ${blockTypeCountMoreThan} block types, including to-do lists, tables, databases, canvases, code and voice notes`,
 		'Daily notes and a calendar with reminders, categories, and all-day and repeating events',
 		'Works fully offline with no account',
 		'Sync over your own network or your own WebDAV server, encrypted on your device',
 		'Import Markdown and Obsidian notes, .ics calendars and .vcf contacts',
 		'Export notes to Markdown or PDF, or everything as a Markdown vault or backup',
-		'13 color themes and 18 languages',
+		`${colorThemeCount} color themes and ${languageCount} languages`,
 		'Optional AI chat with a local model or your own API key'
 	],
 	license: 'https://www.gnu.org/licenses/agpl-3.0.html',
