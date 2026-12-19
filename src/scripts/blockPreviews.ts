@@ -1,3 +1,4 @@
+// Makes the block cards' previews on /features respond like the app: editing, ticking, copying, playing and the database tools.
 import { appScreenIcons } from '../components/appScreenIcons';
 import { edgeDrawingBetween, type Point } from './canvasEdges';
 
@@ -148,19 +149,22 @@ function startTablePreviews(root: ParentNode) {
 	});
 }
 
+/** Picks the color class for a matched Python token from the pattern group that matched it. */
+function codeTokenClass(stringToken: string | undefined, commentToken: string | undefined, keywordToken: string | undefined): string {
+	if (stringToken) return 'code-string';
+	if (commentToken) return 'code-comment';
+	if (keywordToken) return 'code-keyword';
+	return 'code-function';
+}
+
+/** Returns the Python code as escaped HTML with strings, comments, keywords and function names colored. */
 function highlightedPython(code: string): string {
 	let highlighted = '';
 	let lastIndex = 0;
 	for (const match of code.matchAll(pythonTokenPattern)) {
 		const [token, stringToken, commentToken, keywordToken] = match;
 		const tokenStart = match.index ?? 0;
-		const tokenClass = stringToken
-			? 'code-string'
-			: commentToken
-				? 'code-comment'
-				: keywordToken
-					? 'code-keyword'
-					: 'code-function';
+		const tokenClass = codeTokenClass(stringToken, commentToken, keywordToken);
 		highlighted += escapeHtml(code.slice(lastIndex, tokenStart));
 		highlighted += `<span class="${tokenClass}">${escapeHtml(token)}</span>`;
 		lastIndex = tokenStart + token.length;
