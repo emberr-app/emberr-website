@@ -1,0 +1,46 @@
+---
+// A large feature card: a tall preview on a photo backdrop, then the feature's title and one line.
+import type { ImageMetadata } from 'astro';
+import PreviewBackdrop from './PreviewBackdrop.astro';
+import type { FeatureSummary } from '../data/features';
+
+interface Props {
+	feature: FeatureSummary;
+	backdrop: ImageMetadata;
+	isPreviewOpenAtBottom?: boolean;
+}
+
+const { feature, backdrop, isPreviewOpenAtBottom = false } = Astro.props;
+---
+
+<article class="grid-card">
+	<div class:list={['large-feature-preview', { 'large-feature-preview-open-bottom': isPreviewOpenAtBottom }]}>
+		<PreviewBackdrop image={backdrop} imageSizes="(min-width: 810px) 50vw, 100vw">
+			<slot />
+		</PreviewBackdrop>
+	</div>
+	<h3 class="grid-card-title">{feature.title}</h3>
+	<p class="grid-card-text">{feature.description}</p>
+</article>
+
+<style>
+	.large-feature-preview {
+		display: grid;
+		margin-bottom: 20px;
+	}
+
+	.large-feature-preview > :global(.preview-backdrop) {
+		padding: 24px;
+		border-radius: calc(var(--radius-card) - 8px);
+	}
+
+	.large-feature-preview-open-bottom > :global(.preview-backdrop) {
+		padding-bottom: 0;
+	}
+
+	@media (min-width: 810px) {
+		.large-feature-preview {
+			height: 440px;
+		}
+	}
+</style>

@@ -1,0 +1,376 @@
+---
+// The canvas card's board: art history lecture notes on Impressionism, with Monet's Impression, Sunrise, a group of three painters, labeled arrows and a handwritten note, where the pen circles one card.
+import { Image } from 'astro:assets';
+import '../../styles/app-preview.css';
+import { edgeDrawingBetween, type CardBox } from '../../scripts/canvasEdges';
+import impressionSunrisePainting from '../../assets/canvas/impression-sunrise.jpg';
+
+type CardColor = 'blue' | 'yellow' | 'green';
+
+interface TextCard extends CardBox {
+	id: string;
+	text: string;
+	color?: CardColor;
+}
+
+interface BoardArrow {
+	from: string;
+	to: string;
+	label?: string;
+}
+
+const contentWidthInDp = 656;
+const contentHeightInDp = 410;
+const contentTopInDp = 64;
+const boardBottomSpaceInDp = 16;
+const boardHeightInDp = contentTopInDp + contentHeightInDp + boardBottomSpaceInDp;
+const boardZoom = 1;
+
+const boardTitle = 'Impressionism · Lecture 3';
+const photo = { id: 'photo', x: 336, y: 0, width: 240, height: 186 };
+const group = { title: 'Key painters', x: 0, y: 232, width: 656, height: 128 };
+const painterCardTop = 248;
+const painterCardWidth = 200;
+const painterCardHeight = 96;
+
+const cards: TextCard[] = [
+	{ id: 'painting', text: 'Impression, Sunrise\nLe Havre harbor · 1872\nGave the movement its name', x: 0, y: 40, width: 264, height: 96 },
+	{ id: 'monet', text: 'Monet\nLight on water\nWater Lilies', color: 'yellow', x: 16, y: painterCardTop, width: painterCardWidth, height: painterCardHeight },
+	{ id: 'renoir', text: 'Renoir\nPeople and parties\nThe Swing', color: 'blue', x: 228, y: painterCardTop, width: painterCardWidth, height: painterCardHeight },
+	{ id: 'degas', text: 'Degas\nDancers in motion\nThe Dance Class', color: 'green', x: 440, y: painterCardTop, width: painterCardWidth, height: painterCardHeight }
+];
+
+const arrows: BoardArrow[] = [
+	{ from: 'photo', to: 'painting' },
+	{ from: 'painting', to: 'monet', label: 'painted by' }
+];
+
+const note = { text: 'Museum trip on Saturday!', x: 228, y: 376 };
+const noteTextWidthInDp = 215;
+const noteLineHeightInDp = 24;
+const highlighterOverhangInDp = 2;
+const highlighterSlantInDp = 1;
+const noteMiddleY = note.y + noteLineHeightInDp / 2;
+const noteHighlighterPath = `M${note.x - highlighterOverhangInDp} ${noteMiddleY + highlighterSlantInDp} L${note.x + noteTextWidthInDp + highlighterOverhangInDp} ${noteMiddleY - highlighterSlantInDp}`;
+
+const penLoopCenter = { x: 116, y: 296 };
+const penLoopRadii = { x: 118, y: 62 };
+const penLoopStartAngle = -0.6 * Math.PI;
+const penLoopSweep = 2.15 * Math.PI;
+const penLoopPointCount = 72;
+const penLoopWobbleInDp = 3;
+const penLoopWobbleWaves = 3;
+
+/** Returns the pen's hand-drawn loop around the Monet card, slightly uneven and overlapping where it closes. */
+function penLoopPath(): string {
+	const points = Array.from({ length: penLoopPointCount }, (_, index) => {
+		const progress = index / (penLoopPointCount - 1);
+		const angle = penLoopStartAngle + progress * penLoopSweep;
+		const wobble = penLoopWobbleInDp * Math.sin(progress * penLoopWobbleWaves * Math.PI);
+		const x = penLoopCenter.x + (penLoopRadii.x + wobble) * Math.cos(angle);
+		const y = penLoopCenter.y + (penLoopRadii.y + wobble) * Math.sin(angle);
+		return `${x.toFixed(1)} ${y.toFixed(1)}`;
+	});
+	return `M${points.join(' L')}`;
+}
+
+/** Returns the inline style that places a box on the board. */
+function boxStyle(box: CardBox): string {
+	return `--box-x: ${box.x}; --box-y: ${box.y}; --box-width: ${box.width}; --box-height: ${box.height}`;
+}
+
+/** Returns the box of the photo or the text card with this id. */
+function boxOf(itemId: string): CardBox {
+	const item = itemId === photo.id ? photo : cards.find((candidate) => candidate.id === itemId)!;
+	return { x: item.x, y: item.y, width: item.width, height: item.height };
+}
+
+const arrowDrawings = arrows.map((arrow) => ({
+	label: arrow.label,
+	drawing: edgeDrawingBetween(boxOf(arrow.from), boxOf(arrow.to), boardZoom)
+}));
+
+const labeledArrowDrawings = arrowDrawings.filter((arrow) => arrow.label !== undefined);
+---
+
+<div class="canvas-board-frame" style={`--board-height-in-dp: ${boardHeightInDp}; --content-top-in-dp: ${contentTopInDp}`}>
+	<div
+		class="canvas-board app-theme app-theme-dark-grey app-desktop"
+		role="img"
+		aria-label={`An Emberr canvas called ${boardTitle}: Monet's painting Impression, Sunrise with an arrow to a card about it, which points to the Monet card in a group called ${group.title}, next to Renoir and Degas cards. The pen circles the Monet card above a highlighted handwritten note, ${note.text}`}
+		data-canvas-board
+	>
+		<div class="board-content" style={`--content-width: ${contentWidthInDp}; --content-height: ${contentHeightInDp}`}>
+			<span class="board-group-title" style={boxStyle(group)}>{group.title}</span>
+			<span class="board-group" style={boxStyle(group)} />
+			<svg class="board-layer" viewBox={`0 0 ${contentWidthInDp} ${contentHeightInDp}`} aria-hidden="true">
+				<path class="board-highlighter" d={noteHighlighterPath} />
+			</svg>
+			<svg class="board-layer board-arrows" viewBox={`0 0 ${contentWidthInDp} ${contentHeightInDp}`} aria-hidden="true">
+				{
+					arrowDrawings.map((arrow) => (
+						<g>
+							<path d={arrow.drawing.edgePath} />
+							<path d={arrow.drawing.arrowheadPath} />
+						</g>
+					))
+				}
+			</svg>
+			{
+				labeledArrowDrawings.map((arrow) => (
+					<span class="board-arrow-label" style={`--label-x: ${arrow.drawing.labelPoint.x}; --label-y: ${arrow.drawing.labelPoint.y}`}>
+						{arrow.label}
+					</span>
+				))
+			}
+			<span class="board-photo" style={boxStyle(photo)}>
+				<Image src={impressionSunrisePainting} alt="" widths={[640, 1280]} sizes="640px" />
+			</span>
+			{
+				cards.map((card) => (
+					<span
+						class:list={['board-card', card.color && `board-card-${card.color}`]}
+						style={boxStyle(card)}
+					>
+						{card.text}
+					</span>
+				))
+			}
+			<span class="board-note" style={`--box-x: ${note.x}; --box-y: ${note.y}`}>{note.text}</span>
+			<svg class="board-layer" viewBox={`0 0 ${contentWidthInDp} ${contentHeightInDp}`} aria-hidden="true">
+				<path class="board-pen-loop" d={penLoopPath()} pathLength="1" data-pen-loop />
+			</svg>
+		</div>
+		<span class="board-title-pill blurred-button">{boardTitle}</span>
+	</div>
+</div>
+
+<script>
+	import { prefersReducedMotion } from '../../scripts/prefersReducedMotion';
+
+	const boardVisibleShare = 0.6;
+
+	/** Hides the pen loop, then draws it once the board is mostly in view. */
+	function drawPenLoopWhenSeen(board: HTMLElement) {
+		const penLoop = board.querySelector<SVGPathElement>('[data-pen-loop]');
+		if (!penLoop || prefersReducedMotion()) return;
+		penLoop.classList.add('is-hidden');
+
+		// Draws the loop the first time the board scrolls into view.
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				penLoop.classList.add('is-drawing');
+				penLoop.classList.remove('is-hidden');
+				observer.disconnect();
+			},
+			{ threshold: boardVisibleShare }
+		);
+		observer.observe(board);
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-canvas-board]').forEach(drawPenLoopWhenSeen);
+</script>
+
+<style>
+	.canvas-board-frame {
+		--board-width-in-dp: 640;
+		--largest-dp: 0.8px;
+		container-type: inline-size;
+		height: 100%;
+	}
+
+	.canvas-board {
+		--dp: min(var(--largest-dp), calc(100cqw / var(--board-width-in-dp)));
+		--highlighter-strength: 35%;
+		position: relative;
+		height: 100%;
+		overflow: hidden;
+		border-radius: var(--radius-preview);
+		background-image: radial-gradient(
+			circle,
+			color-mix(in srgb, var(--app-on-surface) 18%, transparent) calc(1 * var(--dp)),
+			transparent calc(1.2 * var(--dp))
+		);
+		background-size: calc(16 * var(--dp)) calc(16 * var(--dp));
+		box-shadow:
+			0 0 0 4px var(--color-window-rim),
+			var(--shadow-preview-notification);
+		user-select: none;
+	}
+
+	:global(:root[data-theme='dark']) .canvas-board {
+		--highlighter-strength: 55%;
+	}
+
+	.board-content {
+		position: absolute;
+		top: calc(var(--content-top-in-dp) * var(--dp));
+		left: calc(24 * var(--dp));
+		width: calc(var(--content-width) * var(--dp));
+		height: calc(var(--content-height) * var(--dp));
+	}
+
+	.board-layer {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.board-highlighter {
+		fill: none;
+		stroke: color-mix(in srgb, var(--app-highlight-yellow) var(--highlighter-strength), transparent);
+		stroke-width: 20;
+		stroke-linecap: round;
+	}
+
+	.board-arrows {
+		fill: none;
+		stroke: color-mix(in srgb, var(--app-on-surface) 45%, transparent);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.board-arrow-label {
+		position: absolute;
+		top: calc(var(--label-y) * var(--dp));
+		left: calc(var(--label-x) * var(--dp));
+		padding: calc(2 * var(--dp)) calc(6 * var(--dp));
+		border-radius: calc(4 * var(--dp));
+		background-color: var(--app-background);
+		color: color-mix(in srgb, var(--app-on-surface) 80%, transparent);
+		font-family: var(--app-default-font);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(20 * var(--dp));
+		white-space: nowrap;
+		transform: translate(-50%, -50%);
+	}
+
+	.board-card {
+		position: absolute;
+		top: calc(var(--box-y) * var(--dp));
+		left: calc(var(--box-x) * var(--dp));
+		width: calc(var(--box-width) * var(--dp));
+		height: calc(var(--box-height) * var(--dp));
+		padding: calc(10 * var(--dp)) calc(12 * var(--dp));
+		overflow: hidden;
+		border-radius: calc(6 * var(--dp));
+		background-color: var(--app-surface);
+		color: var(--app-on-surface);
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+		white-space: pre;
+	}
+
+	.board-group-title {
+		position: absolute;
+		top: calc((var(--box-y) - 32) * var(--dp));
+		left: calc(var(--box-x) * var(--dp));
+		display: flex;
+		align-items: flex-end;
+		width: calc(var(--box-width) * var(--dp));
+		height: calc(32 * var(--dp));
+		padding: 0 0 calc(4 * var(--dp)) calc(4 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 75%, transparent);
+		font-size: calc(16 * var(--dp));
+		font-weight: 500;
+		line-height: calc(24 * var(--dp));
+	}
+
+	.board-group {
+		position: absolute;
+		top: calc(var(--box-y) * var(--dp));
+		left: calc(var(--box-x) * var(--dp));
+		width: calc(var(--box-width) * var(--dp));
+		height: calc(var(--box-height) * var(--dp));
+		border: calc(1 * var(--dp)) solid color-mix(in srgb, var(--app-outline) 35%, transparent);
+		border-radius: calc(10 * var(--dp));
+		background-color: var(--app-background);
+	}
+
+	.board-photo {
+		position: absolute;
+		top: calc(var(--box-y) * var(--dp));
+		left: calc(var(--box-x) * var(--dp));
+		width: calc(var(--box-width) * var(--dp));
+		height: calc(var(--box-height) * var(--dp));
+		overflow: hidden;
+		border-radius: calc(6 * var(--dp));
+	}
+
+	.board-photo :global(img) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.board-card-blue {
+		background-color: var(--app-highlight-blue);
+	}
+
+	.board-card-yellow {
+		background-color: var(--app-highlight-yellow);
+	}
+
+	.board-card-green {
+		background-color: var(--app-highlight-green);
+	}
+
+	.board-note {
+		position: absolute;
+		top: calc(var(--box-y) * var(--dp));
+		left: calc(var(--box-x) * var(--dp));
+		color: var(--app-on-surface);
+		font-family: var(--font-fuzzy-bubbles);
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+		white-space: nowrap;
+	}
+
+	.board-pen-loop {
+		fill: none;
+		stroke: var(--app-on-surface);
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-dasharray: 1 2;
+		stroke-dashoffset: 0;
+	}
+
+	.board-pen-loop.is-hidden {
+		stroke-dashoffset: 1.01;
+	}
+
+	.board-pen-loop.is-drawing {
+		transition: stroke-dashoffset 1200ms var(--ease-app-standard);
+	}
+
+	.board-title-pill {
+		position: absolute;
+		top: calc(20 * var(--dp));
+		left: calc(22 * var(--dp));
+		display: flex;
+		align-items: center;
+		height: calc(44 * var(--dp));
+		padding: 0 calc(16 * var(--dp));
+		border: var(--app-border-width) solid var(--app-border);
+		border-radius: calc(22 * var(--dp));
+		box-shadow: var(--app-shadow);
+		color: var(--app-primary);
+		font-size: calc(14 * var(--dp));
+		font-weight: 500;
+		line-height: calc(20 * var(--dp));
+	}
+
+	@media (max-width: 809.98px) {
+		.canvas-board-frame {
+			height: auto;
+			aspect-ratio: var(--board-width-in-dp) / var(--board-height-in-dp);
+			max-height: calc(var(--board-height-in-dp) * var(--largest-dp));
+		}
+	}
+</style>
