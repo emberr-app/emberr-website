@@ -1,4 +1,5 @@
 ---
+// The /features page: the full feature grid, the blocks gallery, Optional AI and the download section.
 import BlockGallery from '../components/BlockGallery.astro';
 import Downloads from '../components/Downloads.astro';
 import EdgeStretch from '../components/EdgeStretch.astro';
@@ -7,11 +8,12 @@ import OptionalAi from '../components/OptionalAi.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Layout from '../layouts/Layout.astro';
+import { blockTypeCountMoreThan } from '../data/appFacts';
 import { featureCards } from '../data/features';
 
 const pageTitle = 'Features · Emberr';
 const pageDescription =
-	'Everything in Emberr: a block editor with more than 20 blocks, a canvas, daily notes and a calendar, Android widgets, spaces, import and export, and optional AI.';
+	`Everything in Emberr: a block editor with more than ${blockTypeCountMoreThan} blocks, a canvas, daily notes and a calendar, Android widgets, spaces, import and export, and optional AI.`;
 ---
 
 <Layout title={pageTitle} description={pageDescription}>

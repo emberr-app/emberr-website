@@ -1,3 +1,6 @@
+// The hidden /compare page's facts: reasons to switch and a table for each app Emberr is compared with.
+import { homeScreenWidgetCount } from './appFacts';
+
 export interface ComparisonRow {
 	topic: string;
 	emberr: string;
@@ -73,7 +76,7 @@ export const comparisons: AppComparison[] = [
 		reasonsToSwitch: [
 			{ title: 'Calendar and reminders', description: 'Built in, with notifications.' },
 			{ title: 'No tracking', description: 'Nothing about you is sent anywhere.' },
-			{ title: 'Home screen widgets', description: '11 of them on Android.' }
+			{ title: 'Home screen widgets', description: `${homeScreenWidgetCount} of them on Android.` }
 		],
 		rows: [
 			{ topic: 'Account', emberr: 'None', otherApp: 'A 12-word key', isEmberrAhead: true },
@@ -81,7 +84,7 @@ export const comparisons: AppComparison[] = [
 			{ topic: 'Calendar', emberr: 'Built in', otherApp: 'No, just a database view', isEmberrAhead: true },
 			{ topic: 'Tracking', emberr: 'None', otherApp: 'Usage analytics', isEmberrAhead: true },
 			{ topic: 'Canvas', emberr: 'Built in', otherApp: 'No', isEmberrAhead: true },
-			{ topic: 'Android widgets', emberr: '11', otherApp: 'None', isEmberrAhead: true },
+			{ topic: 'Android widgets', emberr: String(homeScreenWidgetCount), otherApp: 'None', isEmberrAhead: true },
 			{ topic: 'AI', emberr: 'Built in, optional', otherApp: 'No', isEmberrAhead: true },
 			{ topic: 'Open source', emberr: 'Yes', otherApp: 'Source available, with limits', isEmberrAhead: true },
 			{ topic: 'Offline, encrypted sync', emberr: 'Yes', otherApp: 'Yes' },
@@ -130,7 +133,7 @@ export const comparisons: AppComparison[] = [
 			{ topic: 'Reminders', emberr: 'Built in', otherApp: 'Moved to Google Tasks', isEmberrAhead: true },
 			{ topic: 'Calendar', emberr: 'Built in', otherApp: 'No', isEmberrAhead: true },
 			{ topic: 'Tables and databases', emberr: 'Yes', otherApp: 'No', isEmberrAhead: true },
-			{ topic: 'Android widgets', emberr: '11', otherApp: '3', isEmberrAhead: true },
+			{ topic: 'Android widgets', emberr: String(homeScreenWidgetCount), otherApp: '3', isEmberrAhead: true },
 			{ topic: 'Platforms', emberr: 'Android, Linux, Windows', otherApp: 'Android, iPhone, web' }
 		],
 		whereOtherAppIsAhead: 'Keep still wins for quick sharing with family, and on iPhone.',

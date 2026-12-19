@@ -1,4 +1,7 @@
-export type FeatureCardPreview = 'blockEditor' | 'canvas' | 'themes' | 'calendar' | 'widgets' | 'spaces' | 'importExport';
+// The feature cards for home and /features, plus the feature lines that only llms.txt lists.
+import { blockTypeCountMoreThan, colorThemeCount, homeScreenWidgetCount, languageCount } from './appFacts';
+
+export type FeatureCardPreview ='blockEditor' | 'canvas' | 'themes' | 'calendar' | 'widgets' | 'spaces' | 'importExport';
 
 export interface FeatureSummary {
 	title: string;
@@ -18,7 +21,7 @@ export interface SyncPathway {
 export const featureCards: FeatureCard[] = [
 	{
 		title: 'Block editor',
-		description: 'Build notes from more than 20 blocks, like to-dos, tables and databases. Type / to add one.',
+		description: `Build notes from more than ${blockTypeCountMoreThan} blocks, like to-dos, tables and databases. Type / to add one.`,
 		preview: 'blockEditor',
 		isWide: true
 	},
@@ -29,7 +32,7 @@ export const featureCards: FeatureCard[] = [
 	},
 	{
 		title: 'Themes and languages',
-		description: '13 color themes, each with a light and a dark side, and the app in 18 languages.',
+		description: `${colorThemeCount} color themes, each with a light and a dark side, and the app in ${languageCount} languages.`,
 		preview: 'themes'
 	},
 	{
@@ -40,7 +43,7 @@ export const featureCards: FeatureCard[] = [
 	},
 	{
 		title: 'Widgets',
-		description: '11 home screen widgets on Android. Tick off a task without opening the app.',
+		description: `${homeScreenWidgetCount} home screen widgets on Android. Tick off a task without opening the app.`,
 		preview: 'widgets'
 	},
 	{
