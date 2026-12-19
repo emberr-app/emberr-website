@@ -1,0 +1,39 @@
+---
+import BlockGallery from '../components/BlockGallery.astro';
+import Downloads from '../components/Downloads.astro';
+import EdgeStretch from '../components/EdgeStretch.astro';
+import FeatureBento from '../components/FeatureBento.astro';
+import OptionalAi from '../components/OptionalAi.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import { featureCards } from '../data/features';
+
+const pageTitle = 'Features · Emberr';
+const pageDescription =
+	'Everything in Emberr: a block editor with more than 20 blocks, a canvas, daily notes and a calendar, Android widgets, spaces, import and export, and optional AI.';
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+	<SiteHeader />
+	<main class="features-page">
+		<FeatureBento cards={featureCards} titleTag="h1" />
+		<BlockGallery />
+		<OptionalAi />
+		<Downloads />
+	</main>
+	<SiteFooter />
+	<EdgeStretch />
+</Layout>
+
+<style>
+	.features-page > :global(.feature-bento) {
+		padding-top: 40px;
+	}
+
+	@media (min-width: 768px) {
+		.features-page > :global(.feature-bento) {
+			padding-top: 64px;
+		}
+	}
+</style>

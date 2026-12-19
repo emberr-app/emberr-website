@@ -1,6 +1,6 @@
 ---
 import ButtonLink from '../components/ButtonLink.astro';
-import { comparisons, comparisonsCheckedOn } from '../comparisons';
+import { comparisons, comparisonsCheckedOn } from '../data/comparisons';
 import DocumentPage from '../layouts/DocumentPage.astro';
 import { siteLinks } from '../siteLinks';
 
@@ -11,14 +11,14 @@ const pageDescription =
 
 <DocumentPage title={pageTitle} description={pageDescription}>
 	<h1>How Emberr compares</h1>
-	<p class="compare-summary">
+	<p>
 		Blocks like Notion, local like Obsidian, with a calendar and free sync built in.
 	</p>
 	<nav class="app-picker" aria-label="Compare Emberr with" data-app-picker>
 		<span class="app-picker-label">Coming from</span>
 		{
 			comparisons.map((comparison, index) => (
-				<a class="app-picker-link" href={`#${comparison.id}`} aria-current={index === 0 ? 'true' : undefined}>
+				<a class="app-picker-link touch-target" href={`#${comparison.id}`} aria-current={index === 0 ? 'true' : undefined}>
 					{comparison.otherAppName}
 				</a>
 			))
@@ -37,7 +37,7 @@ const pageDescription =
 				<h2 id={`${comparison.id}-title`}>Emberr vs {comparison.otherAppName}</h2>
 				<div class="reasons-to-switch">
 					{comparison.reasonsToSwitch.map((reason) => (
-						<div class:list={['reason-to-switch', `tint-${reason.color}`]}>
+						<div class="reason-to-switch page-card">
 							<h3>{reason.title}</h3>
 							<p>{reason.description}</p>
 						</div>
@@ -72,7 +72,7 @@ const pageDescription =
 
 				<p class="where-other-app-is-ahead">{comparison.whereOtherAppIsAhead}</p>
 
-				<div class="switching-card tint-orange">
+				<div class="switching-card page-card">
 					<p>
 						<strong>How to switch:</strong> {comparison.switchingStep}
 					</p>
@@ -127,36 +127,40 @@ const pageDescription =
 </script>
 
 <style>
-	.compare-summary {
-		max-width: 38rem;
-		font-size: 1.25rem;
-	}
-
 	.app-picker {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 8px;
+		gap: 4px;
 		margin-top: 32px;
 		padding-bottom: 24px;
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	.app-picker-label {
-		margin-right: 8px;
+		margin-right: 12px;
 		color: var(--color-text-secondary);
+		font-size: 14px;
 	}
 
 	.app-picker-link {
-		padding: 6px 14px;
-		border-radius: 8px;
+		display: inline-flex;
+		align-items: center;
+		height: 36px;
+		padding-inline: 14px;
+		border-radius: var(--radius-base);
 		color: var(--color-text-secondary);
+		font-size: 14px;
+		font-weight: 500;
 		text-decoration: none;
+		transition:
+			background-color 150ms var(--ease-settle),
+			color 150ms var(--ease-settle);
 		-webkit-tap-highlight-color: transparent;
 	}
 
 	.app-picker-link[aria-current='true'] {
-		background-color: var(--color-oat);
+		background-color: var(--color-tab-selected);
 		color: var(--color-text);
 	}
 
@@ -170,12 +174,11 @@ const pageDescription =
 		margin-top: 48px;
 	}
 
-	.comparison h2 {
+	:global(.document) .comparison h2 {
 		margin-top: 0;
-		font-size: clamp(1.75rem, 4vw, 2.25rem);
-		font-style: italic;
-		font-weight: 400;
-		line-height: 1.1;
+		font-size: 32px;
+		line-height: 1.05;
+		text-wrap: balance;
 	}
 
 	.reasons-to-switch {
@@ -184,34 +187,21 @@ const pageDescription =
 		margin-top: 32px;
 	}
 
-	.reason-to-switch,
-	.switching-card {
-		padding: 24px;
-		border-radius: 24px;
-		background-color: var(--card-tint, var(--color-card));
-		box-shadow: var(--shadow-card);
-	}
-
-	.comparison .reason-to-switch h3 {
-		margin-top: 0;
-	}
-
-	.reason-to-switch p {
-		margin-top: 4px;
-	}
-
 	.comparison .comparison-table {
 		margin-top: 40px;
 	}
 
+	.comparison-table thead td {
+		border-top-style: hidden;
+		border-left-style: hidden;
+	}
+
 	.comparison-table th[scope='row'] {
 		width: 28%;
-		font-size: 1rem;
 	}
 
 	.comparison-table th[scope='col'] {
 		width: 36%;
-		font-size: 1rem;
 	}
 
 	.comparison-table .emberr-cell {
@@ -240,9 +230,10 @@ const pageDescription =
 		margin-top: 40px;
 	}
 
-	.switching-card p {
+	.comparison .switching-card p {
 		flex: 1 1 20rem;
 		margin-top: 0;
+		font-size: var(--text-body-size);
 	}
 
 	.compare-checked {
@@ -251,12 +242,12 @@ const pageDescription =
 	}
 
 	@media (min-width: 768px) {
-		.reasons-to-switch {
-			grid-template-columns: repeat(3, 1fr);
+		:global(.document) .comparison h2 {
+			font-size: 40px;
 		}
 
-		.switching-card {
-			padding: 24px 32px;
+		.reasons-to-switch {
+			grid-template-columns: repeat(3, 1fr);
 		}
 	}
 
@@ -270,7 +261,7 @@ const pageDescription =
 			grid-template-columns: 1fr 1fr;
 			gap: 6px 16px;
 			padding-block: 16px;
-			border-bottom: 1px solid var(--color-border);
+			border-bottom: 1px solid var(--color-tab-box-border);
 		}
 
 		.comparison-table th[scope='row'] {
@@ -281,14 +272,14 @@ const pageDescription =
 		.comparison-table th[scope='row'],
 		.comparison-table td {
 			padding: 0;
-			border-bottom: none;
+			border: none;
 		}
 
 		.comparison-table td::before {
 			content: attr(data-app-name);
 			display: block;
 			margin-bottom: 2px;
-			color: var(--color-text-soft);
+			color: var(--color-text-quiet);
 			font-size: 0.8125rem;
 		}
 	}

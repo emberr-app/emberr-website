@@ -1,0 +1,53 @@
+<div class="phone-status-bar" aria-hidden="true">
+	<span>9:30</span>
+	<span class="status-camera"></span>
+	<span class="status-icons">
+		<svg class="status-wifi" viewBox="0 0 24 24"><path d="M12 21 .6 8.2a16.5 16.5 0 0 1 22.8 0Z" /></svg>
+		<span class="status-battery"></span>
+	</span>
+</div>
+
+<style>
+	.phone-status-bar {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: calc(36 * var(--dp));
+		padding: calc(8 * var(--dp)) calc(30 * var(--dp)) 0 calc(32 * var(--dp));
+		background-color: var(--app-background);
+		color: var(--app-on-surface);
+		font-size: calc(13 * var(--dp));
+		font-weight: 600;
+	}
+
+	.status-camera {
+		position: absolute;
+		top: calc(50% + 4 * var(--dp));
+		left: 50%;
+		width: calc(12 * var(--dp));
+		height: calc(12 * var(--dp));
+		border-radius: 50%;
+		background-color: #000000;
+		translate: -50% -50%;
+	}
+
+	.status-icons {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--dp));
+	}
+
+	.status-wifi {
+		width: calc(14 * var(--dp));
+		height: calc(14 * var(--dp));
+		fill: currentColor;
+	}
+
+	.status-battery {
+		width: calc(20 * var(--dp));
+		height: calc(10 * var(--dp));
+		border-radius: calc(3 * var(--dp));
+		background-color: currentColor;
+	}
+</style>

@@ -1,55 +1,51 @@
 ---
 import ButtonLink from '../components/ButtonLink.astro';
+import MainDownloadButton from '../components/MainDownloadButton.astro';
+import {
+	androidApkOption,
+	googlePlayOption,
+	linuxAppImageOption,
+	linuxTarballOption,
+	obtainiumOption,
+	windowsInstallerOption,
+	type DownloadOption
+} from '../data/downloadOptions';
 import DocumentPage from '../layouts/DocumentPage.astro';
-import { downloadLinks, latestReleaseManifestUrl } from '../siteLinks';
+import { readLatestReleaseManifest, type ReleaseFile } from '../latestReleaseManifest';
 
-interface ReleaseFile {
-	sha256: string;
-	sizeBytes: number;
+interface DownloadFile {
+	title: string;
+	options: DownloadOption[];
+	file: ReleaseFile;
+	note: string;
 }
 
-interface ReleaseManifest {
-	version: string;
-	androidApk: ReleaseFile;
-	tarball: ReleaseFile;
-	appImage: ReleaseFile;
-	windowsInstaller: ReleaseFile;
-}
+const manifest = await readLatestReleaseManifest();
 
-const manifestResponse = await fetch(latestReleaseManifestUrl);
-if (!manifestResponse.ok) {
-	throw new Error(`Could not read ${latestReleaseManifestUrl} (status ${manifestResponse.status})`);
-}
-const manifest: ReleaseManifest = await manifestResponse.json();
-
-const downloadFiles = [
+const downloadFiles: DownloadFile[] = [
 	{
 		title: 'Android',
-		buttons: [
-			{ label: 'Get it on Google Play', url: downloadLinks.googlePlay },
-			{ label: 'Add to Obtainium', url: downloadLinks.obtainium },
-			{ label: 'Download APK', url: downloadLinks.androidApk }
-		],
+		options: [googlePlayOption, obtainiumOption, androidApkOption],
 		file: manifest.androidApk,
-		note: 'Android may ask you to allow installing apps from your browser. Obtainium keeps Emberr up to date for you.'
+		note: `${androidApkOption.note} Obtainium keeps Emberr up to date for you.`
 	},
 	{
 		title: 'Linux tarball',
-		buttons: [{ label: 'Download tarball', url: downloadLinks.linuxTarball }],
+		options: [linuxTarballOption],
 		file: manifest.tarball,
-		note: 'Recommended for Linux. Adds Emberr to your app menu, for your user only, with no root needed.'
+		note: linuxTarballOption.note
 	},
 	{
 		title: 'Linux AppImage',
-		buttons: [{ label: 'Download AppImage', url: downloadLinks.linuxAppImage }],
+		options: [linuxAppImageOption],
 		file: manifest.appImage,
-		note: 'One file, nothing to install.'
+		note: linuxAppImageOption.note
 	},
 	{
 		title: 'Windows',
-		buttons: [{ label: 'Download installer', url: downloadLinks.windowsInstaller }],
+		options: [windowsInstallerOption],
 		file: manifest.windowsInstaller,
-		note: 'The installer isn\'t code-signed yet, so Windows may show "Windows protected your PC". Click More info, then Run anyway.'
+		note: windowsInstallerOption.note
 	}
 ];
 
@@ -61,48 +57,72 @@ const pageTitle = 'Download · Emberr';
 const pageDescription = `Download Emberr ${manifest.version} for Android, Linux and Windows, with file sizes and SHA-256 checksums.`;
 ---
 
-<DocumentPage title={pageTitle} description={pageDescription}>
-	<h1>Download Emberr</h1>
-	<p>
-		Version {manifest.version}, for Android, Linux and Windows. It's free and open source.
-		See <a href="/whats-new">what's new</a>.
-	</p>
+<DocumentPage title={pageTitle} description={pageDescription} layout="wide">
+	<div class="download-page">
+		<h1>Download Emberr</h1>
+		<p>
+			Version {manifest.version}, for Android, Linux and Windows. It's free and open source.
+			See <a href="/whats-new">what's new</a>.
+		</p>
 
-	<ul class="download-files">
-		{
-			downloadFiles.map((download) => (
-				<li class="download-file">
-					<div class="download-file-header">
-						<h2>{download.title}</h2>
-						<span class="download-file-size">{sizeInMegabytes(download.file.sizeBytes)}</span>
-					</div>
-					<p>{download.note}</p>
-					<p class="download-file-checksum">
-						SHA-256 <code>{download.file.sha256}</code>
-					</p>
-					<div class="download-file-buttons">
-						{download.buttons.map((button) => (
-							<ButtonLink href={button.url} variant="outline">
-								{button.label}
-							</ButtonLink>
-						))}
-					</div>
-				</li>
-			))
-		}
-	</ul>
+		<div class="download-card side-card">
+			<div class="download-main-button">
+				<MainDownloadButton fallbackHref="#download-files" />
+			</div>
+			<section class="download-check" aria-labelledby="check-your-download">
+				<h2 id="check-your-download">Check your download</h2>
+				<p>Make sure the file's SHA-256 matches the one in the list.</p>
+				<p>On Linux: <code>sha256sum Emberr-x86_64.AppImage</code></p>
+				<p>On Windows, in PowerShell: <code>Get-FileHash .\Emberr-Setup-x86_64.exe</code></p>
+			</section>
+		</div>
 
-	<h2>Check your download</h2>
-	<p>Make sure the file's SHA-256 matches the one above.</p>
-	<p>On Linux: <code>sha256sum Emberr-x86_64.AppImage</code></p>
-	<p>On Windows, in PowerShell: <code>Get-FileHash .\Emberr-Setup-x86_64.exe</code></p>
+		<ul id="download-files" class="download-files">
+			{
+				downloadFiles.map((download) => (
+					<li class="download-file">
+						<div class="download-file-header">
+							<h2>{download.title}</h2>
+							<span class="download-file-size">{sizeInMegabytes(download.file.sizeBytes)}</span>
+						</div>
+						<p>{download.note}</p>
+						<p class="download-file-checksum">
+							SHA-256 <code>{download.file.sha256}</code>
+						</p>
+						<div class="download-file-buttons">
+							{download.options.map((option) => (
+								<ButtonLink href={option.href} variant="secondary">
+									{option.buttonLabel}
+								</ButtonLink>
+							))}
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</div>
 </DocumentPage>
 
 <style>
-	:global(.document) .download-files {
+	.download-page {
+		display: flex;
+		flex-direction: column;
+		max-width: 800px;
+	}
+
+	.download-main-button {
 		margin-top: 32px;
+	}
+
+	.download-check {
+		order: 1;
+	}
+
+	:global(.document) .download-files {
+		margin-top: 48px;
 		padding: 0;
 		list-style: none;
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	:global(.document) .download-file {
@@ -124,18 +144,78 @@ const pageDescription = `Download Emberr ${manifest.version} for Android, Linux 
 
 	.download-file-size {
 		color: var(--color-text-secondary);
+		font-size: 15px;
+		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
 
 	:global(.document) .download-file-checksum {
-		margin-top: 12px;
-		font-size: 0.9375rem;
+		font-size: 15px;
 	}
 
 	.download-file-buttons {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 12px;
-		margin-top: 16px;
+		gap: 8px;
+		margin-top: 20px;
+	}
+
+	@media (min-width: 1024px) {
+		.download-page {
+			display: grid;
+			grid-template-columns: minmax(0, 800px) minmax(300px, 360px);
+			grid-template-areas:
+				'title card'
+				'lead card'
+				'files card';
+			grid-template-rows: auto auto 1fr;
+			justify-content: space-between;
+			align-items: start;
+			column-gap: 64px;
+			max-width: none;
+		}
+
+		.download-page h1 {
+			grid-area: title;
+		}
+
+		.download-page h1 + p {
+			grid-area: lead;
+		}
+
+		.download-card {
+			grid-area: card;
+		}
+
+		.download-files {
+			grid-area: files;
+		}
+
+		.download-main-button {
+			margin-top: 0;
+		}
+
+		.download-main-button :global(.button-link) {
+			width: 100%;
+		}
+
+		.download-check {
+			margin-top: 24px;
+			padding-top: 24px;
+			border-top: 1px solid var(--color-border);
+		}
+
+		:global(.document) .download-check h2 {
+			margin-top: 0;
+			font-size: var(--text-card-title-size);
+			line-height: var(--text-card-title-line-height);
+		}
+
+		:global(.document) .download-check p {
+			margin-top: 8px;
+			color: var(--color-text-card);
+			font-size: var(--text-card-size);
+			line-height: var(--text-card-line-height);
+		}
 	}
 </style>

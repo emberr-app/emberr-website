@@ -1,0 +1,635 @@
+---
+// The Optional AI preview: a chat panel beside a note, where a question is typed and answered.
+import '../../styles/app-preview.css';
+import { appScreenIcons } from '../appScreenIcons';
+import PreviewCheckbox from './PreviewCheckbox.astro';
+
+interface FollowUpItem {
+	text: string;
+	isChecked: boolean;
+}
+
+const interviewNotes = [
+	'Mei: gave up at checkout twice, too many steps',
+	'Tom: searches by brand, results show the store label first',
+	'Priya: loves reordering last week\'s basket',
+	'Sam: checkout asked for his card again, so he closed the app'
+];
+
+const followUps: FollowUpItem[] = [
+	{ text: 'Send the thank-you vouchers', isChecked: true },
+	{ text: 'Ask Mei about the coupon field', isChecked: false }
+];
+
+const pendingFollowUpCount = followUps.filter((item) => !item.isChecked).length;
+const doneFollowUpCount = followUps.length - pendingFollowUpCount;
+
+const chatSuggestions = ['What are my deadlines this week?', 'Summarize my recent notes', 'What tasks are still pending?'];
+
+const question = 'What did people complain about most?';
+const answer =
+	'Checkout came up the most. Mei gave up there twice because of the extra steps, and Sam closed the app when it asked for his card again. Search came next: Tom could not find items by brand.';
+const localModelName = 'qwen2.5-1.5b-instruct-q8_0.gguf';
+---
+
+<figure class="optional-ai-preview" data-optional-ai-preview>
+	<div
+		class="preview-window app-theme app-theme-dark-grey app-desktop"
+		role="img"
+		aria-label={`Emberr on a desktop computer: the note User interviews: grocery app is open, and in the Ask Emberr panel beside it someone types "${question}" The local model answers from their notes: ${answer}`}
+		data-preview-window
+	>
+		<div class="note-pane" aria-hidden="true">
+			<div class="note-content">
+				<span class="note-emoji">🛒</span>
+				<p class="note-title">User interviews: grocery app</p>
+				<div class="task-pills">
+					<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.pending} />{pendingFollowUpCount} Pending</span>
+					<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.done} />{doneFollowUpCount} Done</span>
+				</div>
+				<div class="note-blocks">
+					<p class="block body-text">Four calls so far, March 3 to 14. Rough notes, tidy up before Friday's review.</p>
+					<p class="block heading-2">What people said</p>
+					{
+						interviewNotes.map((item) => (
+							<div class="block list-row">
+								<span class="list-marker">
+									<span class="bullet" />
+								</span>
+								<span>{item}</span>
+							</div>
+						))
+					}
+					<p class="block heading-2">Follow up</p>
+					{
+						followUps.map((item) => (
+							<div class:list={['block', 'list-row', { 'checked-row': item.isChecked }]}>
+								<span class="list-marker">
+									<PreviewCheckbox isChecked={item.isChecked} />
+								</span>
+								<span>{item.text}</span>
+							</div>
+						))
+					}
+				</div>
+			</div>
+		</div>
+
+		<div class="chat-panel" aria-hidden="true" data-chat-panel data-chat-state="done">
+			<div class="chat-empty">
+				<svg class="chat-empty-icon" viewBox="0 0 24 24" set:html={appScreenIcons.autoAwesome} />
+				<p class="chat-empty-title">What's on your mind?</p>
+				<p class="chat-empty-subtitle">Everything runs privately on your device.</p>
+				<div class="chat-suggestions">
+					{chatSuggestions.map((suggestion) => <p class="chat-suggestion">{suggestion}</p>)}
+				</div>
+			</div>
+
+			<div class="chat-messages">
+				<div class="chat-message user-message" data-user-message>
+					<p class="chat-bubble">{question}</p>
+					<div class="message-actions">
+						<span class="message-action"><svg viewBox="0 0 24 24" set:html={appScreenIcons.copy} /></span>
+						<span class="message-action"><svg viewBox="0 0 24 24" set:html={appScreenIcons.pen} /></span>
+					</div>
+				</div>
+				<p class="thinking-indicator">Thinking<span class="thinking-dots">•••</span></p>
+				<div class="chat-message assistant-message">
+					<p class="chat-bubble" data-answer-text data-full-answer={answer}>{answer}</p>
+					<div class="message-actions">
+						<span class="message-action"><svg viewBox="0 0 24 24" set:html={appScreenIcons.copy} /></span>
+					</div>
+				</div>
+			</div>
+
+			<div class="chat-header">
+				<span class="round-button blurred-button header-button">
+					<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronLeft} />
+				</span>
+				<p class="chat-title">
+					<svg viewBox="0 0 24 24" set:html={appScreenIcons.autoAwesome} />
+					<span>Ask Emberr</span>
+				</p>
+				<span class="round-button blurred-button header-button">
+					<svg viewBox="0 0 24 24" set:html={appScreenIcons.menu} />
+				</span>
+			</div>
+
+			<div class="chat-input blurred-button">
+				<p class="input-line">
+					<span class="input-placeholder">Ask anything...</span>
+					<span data-typed-question data-full-question={question}></span><span class="input-caret"></span>
+				</p>
+				<div class="input-controls">
+					<div class="input-controls-start">
+						<span class="settings-button">
+							<svg viewBox="0 0 24 24" set:html={appScreenIcons.settings} />
+						</span>
+						<span class="model-pill">
+							<span class="model-name">{localModelName}</span>
+							<svg viewBox="0 0 24 24" set:html={appScreenIcons.arrowDropDown} />
+						</span>
+					</div>
+					<span class="send-button">
+						<svg class="send-arrow" viewBox="0 0 24 24" set:html={appScreenIcons.arrowForward} />
+						<svg class="send-pause" viewBox="0 0 24 24" set:html={appScreenIcons.pauseFilled} />
+					</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</figure>
+
+<script>
+	import { playWhileInView } from '../../scripts/playWhileInView';
+	import { prefersReducedMotion } from '../../scripts/prefersReducedMotion';
+	import { typeLetterByLetter } from '../../scripts/typeLetterByLetter';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	type ChatState = 'empty' | 'typing' | 'thinking' | 'answering' | 'done';
+
+	const millisecondsBeforeTyping = 700;
+	const millisecondsPerCharacter = 45;
+	const millisecondsBeforeSending = 400;
+	const thinkingMilliseconds = 1600;
+	const millisecondsPerWord = 70;
+	const messageAppearMilliseconds = 200;
+	const messageAppearDistance = 8;
+
+	function startChatAction(preview: HTMLElement) {
+		const previewWindow = preview.querySelector<HTMLElement>('[data-preview-window]');
+		const panel = preview.querySelector<HTMLElement>('[data-chat-panel]');
+		const typedQuestion = preview.querySelector<HTMLElement>('[data-typed-question]');
+		const answerText = preview.querySelector<HTMLElement>('[data-answer-text]');
+		const userMessage = preview.querySelector<HTMLElement>('[data-user-message]');
+		if (!previewWindow || !panel || !typedQuestion || !answerText || !userMessage) return;
+
+		const fullQuestion = typedQuestion.dataset.fullQuestion ?? '';
+		const answerWords = (answerText.dataset.fullAnswer ?? '').split(' ');
+		const flyEasing = getComputedStyle(document.documentElement).getPropertyValue('--ease-fly').trim();
+
+		const setState = (state: ChatState) => {
+			panel.dataset.chatState = state;
+		};
+
+		const setTypedText = (text: string) => {
+			typedQuestion.textContent = text;
+			panel.classList.toggle('has-typed-text', text.length > 0);
+		};
+
+		const showStartFrame = () => {
+			setTypedText('');
+			answerText.textContent = '';
+			setState('empty');
+		};
+
+		/** Types the question into the chat box, and returns false if playing stopped first. */
+		const typeQuestion = async (isStillPlaying: () => boolean): Promise<boolean> => {
+			setState('typing');
+			return typeLetterByLetter(fullQuestion, millisecondsPerCharacter, isStillPlaying, setTypedText);
+		};
+
+		const streamAnswer = async (isStillPlaying: () => boolean) => {
+			setState('answering');
+			for (let count = 1; count <= answerWords.length; count += 1) {
+				answerText.textContent = answerWords.slice(0, count).join(' ');
+				await waitMilliseconds(millisecondsPerWord);
+				if (!isStillPlaying()) return;
+			}
+			setState('done');
+		};
+
+		const play = async (isStillPlaying: () => boolean) => {
+			await waitMilliseconds(millisecondsBeforeTyping);
+			if (!isStillPlaying()) return;
+			const isTyped = await typeQuestion(isStillPlaying);
+			if (!isTyped) return;
+			await waitMilliseconds(millisecondsBeforeSending);
+			if (!isStillPlaying()) return;
+			setTypedText('');
+			setState('thinking');
+			userMessage.animate(
+				[
+					{ opacity: 0, transform: `translateY(${messageAppearDistance}px)` },
+					{ opacity: 1, transform: 'translateY(0)' }
+				],
+				{ duration: messageAppearMilliseconds, easing: flyEasing }
+			);
+			await waitMilliseconds(thinkingMilliseconds);
+			if (!isStillPlaying()) return;
+			await streamAnswer(isStillPlaying);
+		};
+
+		showStartFrame();
+		playWhileInView(previewWindow, { play, reset: showStartFrame });
+	}
+
+	const optionalAiPreview = document.querySelector<HTMLElement>('[data-optional-ai-preview]');
+	if (optionalAiPreview && !prefersReducedMotion()) {
+		startChatAction(optionalAiPreview);
+	}
+</script>
+
+<style>
+	.optional-ai-preview {
+		margin: 0;
+	}
+
+	.preview-window {
+		--dp: 0.8px;
+		display: flex;
+		width: 100%;
+		height: 600px;
+		overflow: hidden;
+		border-radius: var(--radius-preview);
+		box-shadow:
+			0 0 0 6px var(--color-window-rim),
+			var(--shadow-preview-window);
+		user-select: none;
+	}
+
+	.note-pane {
+		display: none;
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		background-color: var(--app-background);
+	}
+
+	.note-content {
+		max-width: calc(700 * var(--dp));
+		margin: 0 auto;
+		padding-top: calc(48 * var(--dp));
+	}
+
+	.note-pane .note-title {
+		padding-top: calc(12 * var(--dp));
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.note-blocks .heading-2:first-of-type {
+		margin-top: calc(16 * var(--dp));
+	}
+
+	.chat-panel {
+		--chat-divider-color: rgba(132, 132, 132, 0.2);
+		--chat-side-padding: calc(32 * var(--dp));
+		--chat-body-size: calc(16 * var(--dp));
+		--chat-body-line-height: calc(24 * var(--dp));
+		--chat-label-size: calc(14 * var(--dp));
+		--chat-label-line-height: calc(21 * var(--dp));
+		--chat-letter-spacing: calc(0.5 * var(--dp));
+		--chat-faded: color-mix(in srgb, var(--app-on-surface) 50%, transparent);
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		background-color: var(--app-background);
+		color: var(--app-on-surface);
+	}
+
+	.chat-header {
+		position: absolute;
+		inset: 0 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(20 * var(--dp)) calc(13 * var(--dp)) calc(8 * var(--dp));
+	}
+
+	.header-button svg {
+		width: calc(20 * var(--dp));
+		height: calc(20 * var(--dp));
+	}
+
+	.chat-title {
+		position: absolute;
+		left: 50%;
+		display: flex;
+		align-items: center;
+		gap: calc(8 * var(--dp));
+		color: var(--app-on-background);
+		font-size: var(--chat-body-size);
+		font-weight: 700;
+		line-height: var(--chat-body-line-height);
+		letter-spacing: var(--chat-letter-spacing);
+		white-space: nowrap;
+		transform: translateX(-50%);
+	}
+
+	.chat-title svg {
+		width: calc(20 * var(--dp));
+		height: calc(20 * var(--dp));
+		color: var(--app-primary);
+	}
+
+	.chat-empty {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 0 var(--chat-side-padding);
+		text-align: center;
+	}
+
+	.chat-empty-icon {
+		width: calc(40 * var(--dp));
+		height: calc(40 * var(--dp));
+		color: color-mix(in srgb, var(--app-primary) 80%, transparent);
+	}
+
+	.chat-empty-title {
+		margin-top: calc(20 * var(--dp));
+		color: var(--app-on-background);
+		font-size: calc(22 * var(--dp));
+		font-weight: 700;
+		line-height: calc(27.5 * var(--dp));
+	}
+
+	.chat-empty-subtitle {
+		margin-top: calc(6 * var(--dp));
+		font-size: var(--chat-label-size);
+		line-height: var(--chat-label-line-height);
+		letter-spacing: var(--chat-letter-spacing);
+	}
+
+	.chat-suggestions {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		padding-top: calc(36 * var(--dp));
+	}
+
+	.chat-suggestion {
+		margin: calc(5 * var(--dp)) 0;
+		padding: calc(16 * var(--dp)) calc(18 * var(--dp));
+		border-radius: calc(12 * var(--dp));
+		background-color: var(--app-surface);
+		font-size: var(--chat-body-size);
+		line-height: var(--chat-body-line-height);
+		letter-spacing: var(--chat-letter-spacing);
+		text-align: left;
+	}
+
+	.chat-messages {
+		display: flex;
+		flex-direction: column;
+		gap: calc(10 * var(--dp));
+		padding: calc(100 * var(--dp)) var(--chat-side-padding) 0;
+	}
+
+	.chat-message {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.user-message {
+		align-items: flex-end;
+	}
+
+	.assistant-message {
+		align-items: flex-start;
+	}
+
+	.chat-bubble {
+		width: 85%;
+		padding: calc(12 * var(--dp)) calc(16 * var(--dp));
+		font-size: var(--chat-body-size);
+		line-height: var(--chat-body-line-height);
+		letter-spacing: var(--chat-letter-spacing);
+	}
+
+	.user-message .chat-bubble {
+		border-radius: calc(20 * var(--dp)) calc(20 * var(--dp)) calc(6 * var(--dp)) calc(20 * var(--dp));
+		background-color: var(--app-surface);
+	}
+
+	.message-actions {
+		display: flex;
+		gap: calc(4 * var(--dp));
+		padding: calc(4 * var(--dp)) calc(4 * var(--dp)) 0;
+	}
+
+	.message-action {
+		display: grid;
+		place-items: center;
+		width: calc(28 * var(--dp));
+		height: calc(28 * var(--dp));
+		color: var(--chat-faded);
+	}
+
+	.message-action svg {
+		width: calc(15 * var(--dp));
+		height: calc(15 * var(--dp));
+	}
+
+	.thinking-indicator {
+		display: none;
+		gap: calc(4 * var(--dp));
+		padding: calc(2 * var(--dp)) 0 calc(4 * var(--dp)) calc(4 * var(--dp));
+		color: var(--app-primary);
+		font-size: var(--chat-label-size);
+		line-height: var(--chat-label-line-height);
+		letter-spacing: var(--chat-letter-spacing);
+	}
+
+	.thinking-dots {
+		animation: thinking-dots-pulse 500ms linear infinite alternate;
+	}
+
+	@keyframes thinking-dots-pulse {
+		from {
+			opacity: 0.2;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+
+	.chat-input {
+		position: absolute;
+		right: calc(16 * var(--dp));
+		bottom: calc(12 * var(--dp));
+		left: calc(16 * var(--dp));
+		min-height: calc(96 * var(--dp));
+		padding: calc(14 * var(--dp)) calc(18 * var(--dp));
+		border: var(--app-border-width) solid var(--app-border);
+		border-radius: calc(28 * var(--dp));
+		box-shadow: var(--app-shadow);
+	}
+
+	.input-line {
+		position: relative;
+		min-height: var(--chat-body-line-height);
+		color: var(--app-on-background);
+		font-size: var(--chat-body-size);
+		line-height: var(--chat-body-line-height);
+		letter-spacing: var(--chat-letter-spacing);
+		white-space: nowrap;
+		overflow: hidden;
+	}
+
+	.input-placeholder {
+		position: absolute;
+		inset: 0 auto auto 0;
+		color: color-mix(in srgb, var(--app-on-surface) 65%, transparent);
+	}
+
+	.has-typed-text .input-placeholder {
+		visibility: hidden;
+	}
+
+	.input-caret {
+		display: none;
+		width: calc(2 * var(--dp));
+		height: calc(20 * var(--dp));
+		margin-left: calc(1 * var(--dp));
+		vertical-align: calc(-4 * var(--dp));
+		background-color: var(--app-primary);
+		animation: input-caret-blink 1s steps(1) infinite;
+	}
+
+	@keyframes input-caret-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.input-controls {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: calc(14 * var(--dp));
+	}
+
+	.input-controls-start {
+		display: flex;
+		align-items: center;
+		gap: calc(6 * var(--dp));
+	}
+
+	.settings-button,
+	.send-button {
+		display: grid;
+		place-items: center;
+		width: calc(36 * var(--dp));
+		height: calc(36 * var(--dp));
+		border-radius: 50%;
+		background-color: var(--app-surface);
+	}
+
+	.settings-button svg,
+	.send-button svg {
+		grid-area: 1 / 1;
+		width: calc(18 * var(--dp));
+		height: calc(18 * var(--dp));
+	}
+
+	.model-pill {
+		display: flex;
+		align-items: center;
+		gap: calc(4 * var(--dp));
+		padding: calc(6 * var(--dp)) calc(14 * var(--dp));
+		border-radius: 999px;
+		background-color: var(--app-surface);
+	}
+
+	.model-name {
+		max-width: calc(110 * var(--dp));
+		overflow: hidden;
+		font-size: var(--chat-label-size);
+		line-height: var(--chat-label-line-height);
+		letter-spacing: var(--chat-letter-spacing);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.model-pill svg {
+		width: calc(16 * var(--dp));
+		height: calc(16 * var(--dp));
+	}
+
+	.send-button {
+		color: color-mix(in srgb, var(--app-on-surface) 40%, transparent);
+		transition:
+			background-color 200ms var(--ease-settle),
+			color 200ms var(--ease-settle);
+	}
+
+	.send-pause {
+		visibility: hidden;
+	}
+
+	[data-chat-state='empty'] .chat-messages,
+	[data-chat-state='typing'] .chat-messages {
+		visibility: hidden;
+	}
+
+	[data-chat-state='thinking'] .chat-empty,
+	[data-chat-state='answering'] .chat-empty,
+	[data-chat-state='done'] .chat-empty {
+		visibility: hidden;
+	}
+
+	[data-chat-state='typing'] .input-caret {
+		display: inline-block;
+	}
+
+	[data-chat-state='thinking'] .thinking-indicator {
+		display: flex;
+	}
+
+	[data-chat-state='thinking'] .assistant-message {
+		display: none;
+	}
+
+	.has-typed-text .send-button,
+	[data-chat-state='thinking'] .send-button,
+	[data-chat-state='answering'] .send-button {
+		background-color: var(--app-primary);
+		color: var(--app-on-primary);
+	}
+
+	[data-chat-state='thinking'] .send-arrow,
+	[data-chat-state='answering'] .send-arrow {
+		visibility: hidden;
+	}
+
+	[data-chat-state='thinking'] .send-pause,
+	[data-chat-state='answering'] .send-pause {
+		visibility: visible;
+	}
+
+	:global(:root[data-theme='dark']) .chat-panel {
+		--chat-divider-color: rgba(255, 255, 255, 0.15);
+	}
+
+	@media (min-width: 810px) {
+		.preview-window {
+			--dp: 0.7px;
+			height: auto;
+			aspect-ratio: 4 / 3;
+		}
+
+		.note-pane {
+			display: block;
+		}
+
+		.chat-panel {
+			flex: 0 0 calc(400 * var(--dp));
+			box-shadow: inset max(1px, var(--app-border-width)) 0 0 var(--chat-divider-color);
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.preview-window {
+			--dp: 0.8px;
+			aspect-ratio: 16 / 9;
+		}
+	}
+</style>

@@ -2,7 +2,7 @@
 
 The landing page for [Emberr](https://github.com/emberr-app/Emberr) at https://emberr.app.
 
-Built with [Astro](https://astro.build) as a fully static site. The download cards are the only React island; everything else is plain HTML and CSS.
+Built with [Astro](https://astro.build) as a fully static site: plain HTML and CSS, with small scripts where a part moves or responds. There are no React islands.
 
 ## Commands
 

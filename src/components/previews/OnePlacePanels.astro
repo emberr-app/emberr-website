@@ -1,0 +1,358 @@
+---
+import '../../styles/app-preview.css';
+import { appScreenIcons, type AppScreenIconName } from '../appScreenIcons';
+import CalendarScreen from './CalendarScreen.astro';
+import EmberrLogo from '../EmberrLogo.astro';
+import PreviewCheckbox from './PreviewCheckbox.astro';
+import PreviewDateStrip from './PreviewDateStrip.astro';
+import { englishShortMonthDay, localIsoDate } from '../../scripts/datesAroundToday';
+import { calendarCategories, type CalendarDay } from './calendarScreen';
+
+interface TodayTask {
+	text: string;
+	isChecked?: boolean;
+	reminderTime?: string;
+}
+
+const writeStep = 0;
+const planStep = 1;
+const remindStep = 2;
+
+const menuItems = ['Mushroom risotto', 'Green salad with pears', 'Lemon tart'];
+const menuHeadingAppearsAt = 500;
+const firstMenuItemAppearsAt = 1300;
+const millisecondsBetweenMenuItems = 800;
+const reminderAppearsAt = 1800;
+const notificationAppearsAt = 400;
+
+const headerPillIcons: AppScreenIconName[] = ['inbox', 'calendar', 'more'];
+
+const dateStripDayOffsets = [-1, 0, 1, 2, 3, 4, 5];
+
+const todayTasks: TodayTask[] = [
+	{ text: 'Morning run', isChecked: true },
+	{ text: 'Order the wine', reminderTime: '5:00 PM' },
+	{ text: 'Pick up flowers' }
+];
+
+const { personal, health } = calendarCategories;
+const calendarFirstVisibleHour = 16;
+const calendarVisibleHourCount = 5;
+const reminderTimeInHours = 17;
+
+const calendarToday: CalendarDay = {
+	items: [
+		{ title: 'Order the wine', startHour: reminderTimeInHours, endHour: reminderTimeInHours + 0.5, isTask: true },
+		{ title: 'Call the bakery', startHour: 16, endHour: 16.5, category: personal },
+		{ title: 'Yoga', startHour: 18, endHour: 19, category: health }
+	]
+};
+
+const buildDate = new Date();
+const shortMonthDay = englishShortMonthDay.format(buildDate);
+const isoDate = localIsoDate(buildDate);
+---
+
+<div class="step-window app-theme app-theme-dark-grey app-desktop" aria-hidden="true">
+	<div class="step-screen is-active" data-step-screen data-screen-steps={writeStep}>
+		<span class="note-emoji">🍝</span>
+		<p class="note-title">Dinner on Saturday</p>
+		<div class="note-blocks">
+			<p class="block body-text">Six of us at seven. Ana doesn't eat meat.</p>
+			<p class="block heading-2" data-appear-step={writeStep} data-appear-at={menuHeadingAppearsAt}>Menu</p>
+			{
+				menuItems.map((item, index) => (
+					<div
+						class="block list-row"
+						data-appear-step={writeStep}
+						data-appear-at={firstMenuItemAppearsAt + index * millisecondsBetweenMenuItems}
+					>
+						<span class="list-marker">
+							<span class="bullet" />
+						</span>
+						<span>{item}</span>
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="step-screen" data-step-screen data-screen-steps={planStep}>
+		<div class="today-header">
+			<p class="today-title">Today</p>
+			<div class="header-buttons">
+				<span class="round-button">
+					<svg viewBox="0 0 24 24" set:html={appScreenIcons.history} />
+				</span>
+				<span class="icon-pill">
+					{
+						headerPillIcons.map((icon) => (
+							<span class="pill-item">
+								<svg viewBox="0 0 24 24" set:html={appScreenIcons[icon]} />
+							</span>
+						))
+					}
+				</span>
+			</div>
+		</div>
+		<PreviewDateStrip dayOffsets={dateStripDayOffsets} />
+		<div class="task-pills">
+			<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.pending} />2 Pending</span>
+			<span class="task-pill"><svg viewBox="0 0 24 24" set:html={appScreenIcons.done} />1 Done</span>
+		</div>
+		<div class="note-blocks">
+			<p class="block body-text">Slept well. Dinner on Saturday is almost planned.</p>
+			<p class="block heading-2">To do</p>
+			{
+				todayTasks.map((task) => (
+					<div class:list={['block', 'list-row', { 'checked-row': task.isChecked }]}>
+						<span class="list-marker">
+							<PreviewCheckbox isChecked={task.isChecked ?? false} />
+						</span>
+						<span class="task-text">
+							<span>{task.text}</span>
+							{task.reminderTime && (
+								<span class="reminder-text" data-appear-step={planStep} data-appear-at={reminderAppearsAt}>
+									<span data-short-month-day>{shortMonthDay}</span>, {task.reminderTime}
+								</span>
+							)}
+						</span>
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="step-screen calendar-step-screen" data-step-screen data-screen-steps={remindStep}>
+		<CalendarScreen
+			view="day"
+			days={[calendarToday]}
+			firstVisibleHour={calendarFirstVisibleHour}
+			visibleHourCount={calendarVisibleHourCount}
+			currentTimeInHours={reminderTimeInHours}
+		/>
+	</div>
+
+	<div class="notification is-waiting" data-appear-step={remindStep} data-appear-at={notificationAppearsAt}>
+		<p class="notification-app">
+			<span class="notification-icon"><EmberrLogo size={12} /></span>
+			<span>Emberr</span>
+			<span class="notification-time">· now</span>
+		</p>
+		<p class="notification-title">Daily: <span data-iso-date>{isoDate}</span></p>
+		<p class="notification-text">Order the wine</p>
+	</div>
+</div>
+
+<script>
+	import { englishShortMonthDay, localIsoDate } from '../../scripts/datesAroundToday';
+
+	const today = new Date();
+	document.querySelectorAll<HTMLElement>('[data-short-month-day]').forEach((label) => {
+		label.textContent = englishShortMonthDay.format(today);
+	});
+	document.querySelectorAll<HTMLElement>('[data-iso-date]').forEach((label) => {
+		label.textContent = localIsoDate(today);
+	});
+</script>
+
+<style>
+	.step-window {
+		--dp: 0.75px;
+		--app-notification-muted: color-mix(in srgb, var(--app-on-surface) 72%, transparent);
+		position: relative;
+		display: grid;
+		width: 100%;
+		height: calc(430 * var(--dp));
+		overflow: hidden;
+		border-radius: var(--radius-preview);
+		box-shadow:
+			0 0 0 6px var(--color-window-rim),
+			var(--shadow-preview-window);
+		user-select: none;
+	}
+
+	.step-screen {
+		grid-area: 1 / 1;
+		align-self: start;
+		min-width: 0;
+		opacity: 0;
+		filter: blur(2px);
+		visibility: hidden;
+		transition:
+			opacity 350ms var(--ease-fly),
+			filter 350ms var(--ease-fly),
+			visibility 0s 350ms;
+	}
+
+	.calendar-step-screen {
+		--calendar-smallest-width: 540;
+		--step-window-dp: var(--dp);
+		align-self: stretch;
+		container-type: inline-size;
+	}
+
+	.calendar-step-screen > :global(.calendar-screen) {
+		--dp: clamp(0.62px, 100cqw / var(--calendar-smallest-width), var(--step-window-dp));
+	}
+
+	.step-screen.is-active {
+		opacity: 1;
+		filter: none;
+		visibility: visible;
+		transition:
+			opacity 350ms var(--ease-fly) 100ms,
+			filter 350ms var(--ease-fly) 100ms,
+			visibility 0s;
+	}
+
+	.step-window .note-title {
+		padding-top: calc(12 * var(--dp));
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.today-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: calc(12 * var(--dp));
+		padding: calc(16 * var(--dp)) calc(20 * var(--dp)) calc(14 * var(--dp)) calc(32 * var(--dp));
+	}
+
+	.today-title {
+		padding: calc(10 * var(--dp)) 0 calc(8 * var(--dp));
+		font-size: calc(22 * var(--dp));
+		font-weight: 700;
+		line-height: calc(27.5 * var(--dp));
+	}
+
+	.step-window :global(.date-strip) {
+		margin-bottom: calc(12 * var(--dp));
+		padding: 0 calc(16 * var(--dp));
+	}
+
+	.step-window :global(.date-chip.date-chip-today) {
+		font-weight: 600;
+	}
+
+	.task-text {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.reminder-text {
+		padding: calc(2 * var(--dp)) 0 calc(4 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-background) 50%, transparent);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(20 * var(--dp));
+	}
+
+	.notification {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+		z-index: 1;
+		width: min(320px, calc(100% - 24px));
+		padding: 14px 16px 15px;
+		border-radius: 14px;
+		background-color: var(--app-background);
+		box-shadow: var(--shadow-preview-notification);
+		color: var(--app-on-surface);
+		font-family: var(--app-default-font);
+	}
+
+	:root[data-theme='dark'] .notification {
+		background-color: var(--app-surface);
+	}
+
+	.notification-app {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--app-notification-muted);
+		font-size: 12px;
+		line-height: 16px;
+	}
+
+	.notification-icon {
+		display: grid;
+		place-items: center;
+		width: 18px;
+		height: 18px;
+		border-radius: 50%;
+		background-color: var(--app-primary);
+		color: var(--app-on-primary);
+	}
+
+	.notification-time {
+		color: var(--app-outline);
+	}
+
+	.notification-title {
+		margin-top: 8px;
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 20px;
+	}
+
+	.notification-text {
+		color: var(--app-notification-muted);
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	.step-window .is-waiting {
+		display: none;
+	}
+
+	.step-window .is-appearing {
+		animation: part-appears 300ms var(--ease-fly) both;
+	}
+
+	.step-window .reminder-text.is-appearing {
+		animation-duration: 220ms;
+	}
+
+	.step-window .notification.is-appearing {
+		animation: notification-arrives 450ms var(--ease-fly) both;
+	}
+
+	@keyframes part-appears {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes notification-arrives {
+		from {
+			opacity: 0;
+			transform: translateY(-12px);
+		}
+
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.step-window {
+			--dp: 1px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.step-screen,
+		.step-screen.is-active {
+			transition: none;
+		}
+	}
+</style>

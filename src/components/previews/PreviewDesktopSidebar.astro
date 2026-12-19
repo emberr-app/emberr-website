@@ -1,0 +1,318 @@
+---
+// The desktop app's floating sidebar inside the hero window: search, today's dates, overview rows, favorites and folders.
+import { appScreenIcons, type AppScreenIconName } from '../appScreenIcons';
+import PreviewDateStrip from './PreviewDateStrip.astro';
+
+interface OverviewRow {
+	label: string;
+	count: string;
+	icon: AppScreenIconName;
+}
+
+interface FolderRow {
+	name: string;
+	icon: AppScreenIconName;
+	isChild?: boolean;
+}
+
+const dateStripDayOffsets = [-1, 0, 1, 2];
+
+const overviewRows: OverviewRow[] = [
+	{ label: 'Tasks', count: '3 left', icon: 'tasks' },
+	{ label: 'Bookmarks', count: '3 saved', icon: 'bookmark' },
+	{ label: 'Images', count: '12 saved', icon: 'images' },
+	{ label: 'Documents', count: '2 attached', icon: 'documents' }
+];
+
+const folderRows: FolderRow[] = [
+	{ name: 'Work', icon: 'folder' },
+	{ name: 'Fitness', icon: 'folder' },
+	{ name: 'Gym plan', icon: 'note', isChild: true },
+	{ name: 'Finance', icon: 'folder' },
+	{ name: 'Travel', icon: 'folder' }
+];
+---
+
+<div class="sidebar" aria-hidden="true">
+	<div class="sidebar-top-row">
+		<span class="sidebar-toggle"><svg viewBox="0 0 24 24" set:html={appScreenIcons.sidebar} /></span>
+		<div class="header-buttons">
+			<span class="round-button">
+				<svg viewBox="0 0 24 24" set:html={appScreenIcons.history} />
+			</span>
+			<span class="icon-pill">
+				<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.inbox} /></span>
+				<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.calendar} /></span>
+				<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.more} /></span>
+			</span>
+		</div>
+	</div>
+	<div class="search-field">
+		<svg viewBox="0 0 24 24" set:html={appScreenIcons.search} />
+		<span>Search anything</span>
+	</div>
+	<PreviewDateStrip dayOffsets={dateStripDayOffsets} />
+	{
+		overviewRows.map((row) => (
+			<div class="sidebar-row overview-row">
+				<span class="row-icon">
+					<svg viewBox="0 0 24 24" set:html={appScreenIcons[row.icon]} />
+				</span>
+				<span class="row-label">{row.label}</span>
+				<span class="row-count">{row.count}</span>
+			</div>
+		))
+	}
+	<div class="sidebar-separator"></div>
+	<p class="space-name">Personal</p>
+	<div class="sidebar-section-header">
+		<span>Favorites</span>
+		<svg class="sidebar-section-chevron" viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+	</div>
+	<div class="sidebar-row sidebar-row-active">
+		<span class="row-icon row-emoji">🗻</span>
+		<span class="row-label">Japan trip</span>
+		<svg class="row-star" viewBox="0 0 24 24" set:html={appScreenIcons.star} />
+	</div>
+	<div class="sidebar-row">
+		<span class="row-icon"><svg viewBox="0 0 24 24" set:html={appScreenIcons.canvas} /></span>
+		<span class="row-label">Project map</span>
+		<svg class="row-star" viewBox="0 0 24 24" set:html={appScreenIcons.star} />
+	</div>
+	<div class="sidebar-section-header">
+		<span>Notes</span>
+		<svg class="sidebar-section-chevron" viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+		<span class="icon-pill sidebar-notes-pill">
+			<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.sort} /></span>
+			<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.newFolder} /></span>
+			<span class="pill-item"><svg viewBox="0 0 24 24" set:html={appScreenIcons.newNote} /></span>
+		</span>
+	</div>
+	{
+		folderRows.map((row) => (
+			<div class:list={['sidebar-row', 'folder-row', { 'folder-row-child': row.isChild }]}>
+				<span class="row-icon">
+					<svg viewBox="0 0 24 24" set:html={appScreenIcons[row.icon]} />
+				</span>
+				<span class="row-label">{row.name}</span>
+			</div>
+		))
+	}
+	<span class="round-button sidebar-ai-button">
+		<svg viewBox="0 0 24 24" set:html={appScreenIcons.sparkle} />
+	</span>
+	<div class="space-bar">
+		<span class="space-dot"></span>
+		<span class="sidebar-space-plus"><svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} /></span>
+	</div>
+</div>
+
+<style>
+	.sidebar {
+		position: absolute;
+		top: calc(12 * var(--dp));
+		bottom: calc(12 * var(--dp));
+		left: calc(12 * var(--dp));
+		z-index: 1;
+		display: flex;
+		width: calc(350 * var(--dp));
+		flex-direction: column;
+		overflow: hidden;
+		padding: 0 calc(5 * var(--dp));
+		border-radius: calc(18 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-surface) 85%, transparent);
+		-webkit-backdrop-filter: blur(calc(24 * var(--dp)));
+		backdrop-filter: blur(calc(24 * var(--dp)));
+		color: var(--app-on-surface);
+	}
+
+	.sidebar > * {
+		flex-shrink: 0;
+	}
+
+	.sidebar-top-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: calc(16 * var(--dp)) calc(8 * var(--dp)) 0;
+	}
+
+	.sidebar-toggle {
+		display: grid;
+		place-items: center;
+		width: calc(48 * var(--dp));
+		height: calc(48 * var(--dp));
+	}
+
+	.sidebar-toggle svg {
+		width: calc(24 * var(--dp));
+		height: calc(24 * var(--dp));
+		transform: scaleX(-1);
+	}
+
+	.search-field {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--dp));
+		height: calc(44 * var(--dp));
+		margin: calc(14 * var(--dp)) calc(8 * var(--dp)) 0;
+		padding: 0 calc(8 * var(--dp)) 0 calc(16 * var(--dp));
+		border-radius: calc(22 * var(--dp));
+		background-color: var(--app-background);
+		box-shadow: var(--app-shadow);
+		color: color-mix(in srgb, var(--app-on-surface) 45%, transparent);
+		font-family: var(--app-default-font);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(20 * var(--dp));
+		letter-spacing: calc(0.25 * var(--dp));
+	}
+
+	.search-field svg {
+		width: calc(16 * var(--dp));
+		height: calc(16 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 55%, transparent);
+	}
+
+	.sidebar :global(.date-strip) {
+		padding: calc(20 * var(--dp)) calc(8 * var(--dp)) calc(12 * var(--dp));
+	}
+
+	.sidebar :global(.date-chip.date-chip-today) {
+		background-color: var(--app-primary);
+		color: var(--app-on-primary);
+	}
+
+	.sidebar-row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--dp));
+		min-height: calc(40 * var(--dp));
+		margin: calc(2 * var(--dp)) calc(8 * var(--dp));
+		padding: 0 calc(12 * var(--dp));
+		border-radius: calc(12 * var(--dp));
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+	}
+
+	.row-icon {
+		display: grid;
+		flex: 0 0 calc(26 * var(--dp));
+		place-items: center;
+		color: color-mix(in srgb, var(--app-on-surface) 82%, transparent);
+	}
+
+	.row-icon svg {
+		width: calc(24 * var(--dp));
+		height: calc(24 * var(--dp));
+	}
+
+	.row-label {
+		color: color-mix(in srgb, var(--app-on-surface) 82%, transparent);
+	}
+
+	.overview-row .row-icon {
+		flex-basis: calc(24 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 55%, transparent);
+	}
+
+	.overview-row .row-icon svg {
+		width: calc(22 * var(--dp));
+		height: calc(22 * var(--dp));
+	}
+
+	.row-count {
+		margin-left: auto;
+		color: color-mix(in srgb, var(--app-on-surface) 45%, transparent);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.sidebar-separator {
+		height: calc(1 * var(--dp));
+		margin: calc(10 * var(--dp)) calc(12 * var(--dp)) 0;
+		background-color: color-mix(in srgb, var(--app-on-surface) 7%, transparent);
+	}
+
+	.space-name {
+		display: flex;
+		align-items: center;
+		height: calc(32 * var(--dp));
+		margin-top: calc(12 * var(--dp));
+		padding-left: calc(20 * var(--dp));
+		font-family: var(--app-default-font);
+		font-size: calc(14 * var(--dp));
+		font-weight: 700;
+		line-height: calc(20 * var(--dp));
+		letter-spacing: calc(0.1 * var(--dp));
+	}
+
+	.sidebar-row-active {
+		background-color: color-mix(in srgb, var(--app-on-surface) 11%, transparent);
+	}
+
+	.sidebar-row-active .row-label {
+		color: var(--app-on-surface);
+		font-weight: 500;
+	}
+
+	.row-emoji {
+		font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+		font-size: calc(18 * var(--dp));
+		line-height: calc(24 * var(--dp));
+	}
+
+	.row-star {
+		width: calc(14 * var(--dp));
+		height: calc(14 * var(--dp));
+		margin-left: auto;
+		margin-right: calc(6 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 40%, transparent);
+	}
+
+	.folder-row .row-icon,
+	.folder-row .row-label {
+		color: color-mix(in srgb, var(--app-on-surface) 92%, transparent);
+	}
+
+	.folder-row-child {
+		margin-left: calc(40 * var(--dp));
+	}
+
+	.folder-row-child::before {
+		content: '';
+		position: absolute;
+		top: calc(-10 * var(--dp));
+		left: calc(-7 * var(--dp));
+		width: calc(17 * var(--dp));
+		height: calc(30 * var(--dp));
+		border-bottom: calc(1.5 * var(--dp)) solid var(--app-outline);
+		border-left: calc(1.5 * var(--dp)) solid var(--app-outline);
+		border-bottom-left-radius: calc(6 * var(--dp));
+	}
+
+	.sidebar-ai-button {
+		position: absolute;
+		right: calc(21 * var(--dp));
+		bottom: calc(60 * var(--dp));
+	}
+
+	.space-bar {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: calc(44 * var(--dp));
+	}
+
+	.space-dot {
+		width: calc(22 * var(--dp));
+		height: calc(8 * var(--dp));
+		border-radius: calc(4 * var(--dp));
+		background-color: var(--app-on-surface);
+	}
+</style>

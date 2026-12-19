@@ -1,0 +1,38 @@
+---
+import { dayFromToday, englishShortWeekday } from '../../scripts/datesAroundToday';
+
+interface Props {
+	dayOffsets: number[];
+}
+
+const { dayOffsets } = Astro.props;
+const todayOffset = 0;
+const buildDate = new Date();
+
+function weekdayLabel(dayOffset: number): string {
+	return englishShortWeekday.format(dayFromToday(buildDate, dayOffset));
+}
+
+function dayNumberLabel(dayOffset: number): string {
+	return String(dayFromToday(buildDate, dayOffset).getDate());
+}
+---
+
+<div class="date-strip">
+	{
+		dayOffsets.map((dayOffset) =>
+			dayOffset === todayOffset ? (
+				<span class="date-chip date-chip-today" data-day-offset={dayOffset}>
+					Today
+				</span>
+			) : (
+				<span class="date-chip" data-day-offset={dayOffset}>
+					<span class="date-weekday" data-day-weekday>
+						{weekdayLabel(dayOffset)}
+					</span>
+					<span data-day-number>{dayNumberLabel(dayOffset)}</span>
+				</span>
+			)
+		)
+	}
+</div>

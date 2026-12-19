@@ -1,23 +1,24 @@
 ---
 import emberrIcon from '../assets/emberr-icon.png';
 import socialCard from '../assets/social-card.png';
-import AppFacts from '../components/AppFacts.astro';
-import BlockGallery from '../components/BlockGallery.astro';
+import Community from '../components/Community.astro';
 import Downloads from '../components/Downloads.astro';
 import EdgeStretch from '../components/EdgeStretch.astro';
 import Faq from '../components/Faq.astro';
-import FeatureTiles from '../components/FeatureTiles.astro';
+import FeatureBento from '../components/FeatureBento.astro';
 import Hero from '../components/Hero.astro';
+import OnePlace from '../components/OnePlace.astro';
 import Privacy from '../components/Privacy.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import Layout from '../layouts/Layout.astro';
-import { getHeadings as getReleaseHeadings } from '../documents/whats-new.md';
-import { faqQuestions } from '../faqQuestions';
+import { homeFaqQuestions } from '../data/faqQuestions';
+import { homeFeatureCards } from '../data/features';
+import { readLatestReleaseManifest } from '../latestReleaseManifest';
 import { siteLinks } from '../siteLinks';
 
 const alternateAppName = 'Emberr: Private Workspace';
-const latestVersion = getReleaseHeadings().find((heading) => heading.depth === 2)?.text;
+const latestRelease = await readLatestReleaseManifest();
 const homeUrl = new URL('/', Astro.site).href;
 const logoUrl = new URL(emberrIcon.src, Astro.site).href;
 const organizationId = `${homeUrl}#organization`;
@@ -32,7 +33,7 @@ const softwareApplicationData = {
 	alternateName: alternateAppName,
 	description: pageDescription,
 	url: homeUrl,
-	softwareVersion: latestVersion,
+	softwareVersion: latestRelease.version,
 	applicationCategory: 'ProductivityApplication',
 	applicationSubCategory: 'Note-taking',
 	operatingSystem: 'Android, Linux, Windows',
@@ -83,7 +84,7 @@ const websiteData = {
 const frequentlyAskedQuestionsData = {
 	'@context': 'https://schema.org',
 	'@type': 'FAQPage',
-	mainEntity: faqQuestions.map((item) => ({
+	mainEntity: homeFaqQuestions.map((item) => ({
 		'@type': 'Question',
 		name: item.question,
 		acceptedAnswer: { '@type': 'Answer', text: item.answer }
@@ -99,10 +100,10 @@ const frequentlyAskedQuestionsData = {
 	<SiteHeader />
 	<main>
 		<Hero />
-		<AppFacts />
-		<FeatureTiles />
-		<BlockGallery />
+		<OnePlace />
+		<FeatureBento cards={homeFeatureCards} allFeaturesHref="/features" />
 		<Privacy />
+		<Community />
 		<Faq />
 		<Downloads />
 	</main>

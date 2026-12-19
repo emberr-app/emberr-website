@@ -1,12 +1,18 @@
 ---
-import { Content as SecurityPolicy } from '../documents/security-policy.md';
+import SectionNavigation from '../components/SectionNavigation.astro';
+import { Content as SecurityPolicy, getHeadings } from '../documents/security-policy.md';
 import DocumentPage from '../layouts/DocumentPage.astro';
+import { sectionLinksFromHeadings } from '../sectionLinks';
 
 const pageTitle = 'Security · Emberr';
 const pageDescription =
 	'What Emberr encrypts today, how sync is protected, the known gaps, and how to report a security issue privately.';
+const sectionLinks = sectionLinksFromHeadings(getHeadings());
 ---
 
-<DocumentPage title={pageTitle} description={pageDescription} tint="red">
-	<SecurityPolicy />
+<DocumentPage title={pageTitle} description={pageDescription}>
+	<SectionNavigation slot="aside" label="On this page" groups={[{ title: 'On this page', links: sectionLinks }]} />
+	<div data-section-content>
+		<SecurityPolicy />
+	</div>
 </DocumentPage>

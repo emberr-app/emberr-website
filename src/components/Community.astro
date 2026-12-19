@@ -1,0 +1,81 @@
+---
+import type { ImageMetadata } from 'astro';
+import BackdropLinkCard from './BackdropLinkCard.astro';
+import sandBackdrop from '../assets/backdrops/feature-backdrop-sand.jpg';
+import skyBackdrop from '../assets/backdrops/feature-backdrop-sky.jpg';
+import pinkBackdrop from '../assets/backdrops/optional-ai-backdrop.jpg';
+import { communityPlaces } from '../data/communityPlaces';
+
+const backdropByPlaceName: Record<string, ImageMetadata> = {
+	GitHub: skyBackdrop,
+	Reddit: sandBackdrop,
+	X: skyBackdrop,
+	Donate: pinkBackdrop
+};
+
+const communityCards = communityPlaces.map((place) => ({
+	...place,
+	href: place.links[0].href,
+	backdrop: backdropByPlaceName[place.name]
+}));
+---
+
+<section id="community" class="page-width community" aria-labelledby="community-title">
+	<p class="section-label">Community</p>
+	<h2 class="section-heading community-title" id="community-title">
+		<span>We build in the open.</span>
+		<span>Come say hello.</span>
+	</h2>
+	<ul class="community-grid">
+		{
+			communityCards.map((card) => (
+				<li>
+					<BackdropLinkCard
+						href={card.href}
+						name={card.name}
+						handle={card.handle}
+						icon={card.icon}
+						backdrop={card.backdrop}
+						imageSizes="(min-width: 1200px) 25vw, (min-width: 810px) 50vw, 100vw"
+					/>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.community {
+		padding-block: var(--section-space);
+	}
+
+	.community-title {
+		margin-top: var(--section-label-gap);
+	}
+
+	.community-title span {
+		display: block;
+	}
+
+	.community-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+		margin: 40px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 810px) {
+		.community-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			margin-top: 56px;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.community-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+</style>

@@ -1,0 +1,116 @@
+---
+import '../../styles/app-preview.css';
+import CalendarScreen from './CalendarScreen.astro';
+import { calendarCategories, calendarHourHeightInDp, type CalendarDay } from './calendarScreen';
+
+const { work, personal, health, study } = calendarCategories;
+
+const firstVisibleHour = 9;
+const visibleHourCount = 3;
+const movedEventHourShift = 0.5;
+
+const weekDays: CalendarDay[] = [
+	{ items: [{ title: 'Call Mom', startHour: 11, endHour: 12, category: personal }] },
+	{
+		items: [
+			{ title: 'Standup', startHour: 9, endHour: 9.5, category: work },
+			{ title: 'Lunch with Sam', startHour: 12.5, endHour: 13.5, category: personal }
+		]
+	},
+	{
+		items: [
+			{ title: 'Gym', startHour: 8, endHour: 9, category: health },
+			{ title: 'Design review', startHour: 12.5, endHour: 14, category: work }
+		]
+	},
+	{
+		items: [
+			{ title: 'Dentist', startHour: 10, endHour: 11, category: personal, movesOnPlay: true },
+			{ title: 'Japanese class', startHour: 13, endHour: 14, category: study }
+		]
+	},
+	{
+		items: [
+			{ title: 'Standup', startHour: 9, endHour: 10, category: work, sideBySideIndex: 0, sideBySideCount: 2 },
+			{ title: '1:1 with Maya', startHour: 9.5, endHour: 10.5, category: work, sideBySideIndex: 1, sideBySideCount: 2 },
+			{ title: 'Q3 review', startHour: 13, endHour: 14.5, category: work }
+		]
+	},
+	{
+		items: [
+			{ title: 'Gym', startHour: 8, endHour: 9, category: health },
+			{ title: 'Plan the Japan trip', startHour: 12.5, endHour: 14, category: personal }
+		]
+	},
+	{
+		items: [{ title: 'Farmers market', startHour: 10, endHour: 12, category: personal }]
+	}
+];
+---
+
+<div
+	class="calendar-window card-preview-window app-theme app-theme-dark-grey app-desktop"
+	style={`--moved-hour-shift: ${movedEventHourShift * calendarHourHeightInDp}`}
+	role="img"
+	aria-label="The Emberr calendar on desktop in week view, with color-coded events like Standup, 1:1 with Maya and Farmers market. The Dentist appointment is dragged from Wednesday at 10:00 am to Thursday at 10:30 am."
+	data-calendar-preview
+>
+	<CalendarScreen
+		view="week"
+		days={weekDays}
+		firstVisibleHour={firstVisibleHour}
+		visibleHourCount={visibleHourCount}
+		movedHourShift={movedEventHourShift}
+	/>
+</div>
+
+<script>
+	import { onFeatureCardAction } from '../../scripts/featureCardActions';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const pauseBeforeLiftInMilliseconds = 250;
+	const liftInMilliseconds = 150;
+	const moveInMilliseconds = 600;
+
+	function prepareCalendarPreview(preview: HTMLElement) {
+		const movingEvent = preview.querySelector<HTMLElement>('[data-moving-event]');
+		const eventTime = movingEvent?.querySelector<HTMLElement>('[data-event-time]');
+		if (!movingEvent || !eventTime) return;
+
+		const moveEventToNextDay = async (isStillPlaying: () => boolean) => {
+			await waitMilliseconds(pauseBeforeLiftInMilliseconds);
+			if (!isStillPlaying()) return;
+			movingEvent.classList.add('is-lifted');
+			await waitMilliseconds(liftInMilliseconds);
+			if (!isStillPlaying()) return;
+			movingEvent.classList.add('is-moved');
+			await waitMilliseconds(moveInMilliseconds);
+			if (!isStillPlaying()) return;
+			movingEvent.classList.remove('is-lifted');
+			eventTime.textContent = movingEvent.dataset.movedTime ?? '';
+		};
+
+		const putEventBack = () => {
+			movingEvent.classList.remove('is-lifted', 'is-moved');
+			eventTime.textContent = movingEvent.dataset.firstTime ?? '';
+		};
+
+		onFeatureCardAction(preview, { play: moveEventToNextDay, reset: putEventBack });
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-calendar-preview]').forEach(prepareCalendarPreview);
+</script>
+
+<style>
+	.calendar-window {
+		--window-width: 600;
+		--window-height: 310;
+		--calendar-smallest-width: var(--window-width);
+	}
+
+	@container (min-width: 640px) {
+		.calendar-window {
+			--window-width: 900;
+		}
+	}
+</style>

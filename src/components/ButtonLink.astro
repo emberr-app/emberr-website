@@ -1,11 +1,11 @@
 ---
 interface Props {
 	href: string;
-	size?: 'small' | 'regular';
-	variant?: 'accent' | 'outline' | 'light';
+	size?: 'small' | 'large';
+	variant?: 'primary' | 'secondary';
 }
 
-const { href, size = 'regular', variant = 'accent' } = Astro.props;
+const { href, size = 'small', variant = 'primary' } = Astro.props;
 ---
 
 <a class:list={['button-link', `button-link-${size}`, `button-link-${variant}`]} href={href}>

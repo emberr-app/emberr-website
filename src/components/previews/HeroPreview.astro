@@ -1,0 +1,670 @@
+---
+// The hero's laptop: the desktop app with the "Japan trip" note, where a to-do is typed and another ticked.
+import { Image } from 'astro:assets';
+import mountFujiCover from '../../assets/covers/mount-fuji.jpg';
+import screenBackdrop from '../../assets/backdrops/feature-backdrop-sky.jpg';
+import '../../styles/app-preview.css';
+import { appScreenIcons } from '../appScreenIcons';
+import PreviewBackdrop from '../PreviewBackdrop.astro';
+import PreviewDesktopSidebar from './PreviewDesktopSidebar.astro';
+import PreviewCheckbox from './PreviewCheckbox.astro';
+import PreviewTable from './PreviewTable.astro';
+
+interface ChecklistItem {
+	text: string;
+	isChecked: boolean;
+	isTickedByCursor?: boolean;
+}
+
+const tripChecklist: ChecklistItem[] = [
+	{ text: 'Book flights', isChecked: true },
+	{ text: 'Order yen at the bank', isChecked: true },
+	{ text: 'Buy the JR Pass', isChecked: false, isTickedByCursor: true }
+];
+
+const typedTodoText = 'Book the Kyoto ryokan';
+const doneTodoCount = tripChecklist.filter((item) => item.isChecked).length;
+const pendingTodoCount = tripChecklist.length - doneTodoCount;
+
+const mustEatPlaces = ['Ramen in Shinjuku', 'Kaiseki dinner in Kyoto', 'Takoyaki in Dotonbori'];
+
+const routeTableRows = [
+	['City', 'Nights', 'Stay'],
+	['Tokyo', '5', 'Shinjuku'],
+	['Kyoto', '4', 'Gion'],
+	['Osaka', '3', 'Namba']
+];
+---
+
+<figure class="hero-preview" data-hero-preview>
+	<div class="laptop-lid">
+		<span class="laptop-camera" aria-hidden="true"></span>
+		<PreviewBackdrop image={screenBackdrop} imageSizes="100vw" loading="eager">
+			<div class="screen-desktop">
+				<div
+					class="preview-window app-theme app-theme-dark-grey app-desktop"
+					role="img"
+					aria-label="Emberr on a desktop computer: a note called Japan trip with a to-do list, where a new to-do, Book the Kyoto ryokan, is typed in and the pointer ticks off Buy the JR Pass."
+					data-preview-window
+				>
+					<div class="sidebar-slot">
+						<PreviewDesktopSidebar />
+					</div>
+					<div class="editor" aria-hidden="true">
+						<div class="cover">
+							<Image src={mountFujiCover} alt="" widths={[880, 1760]} sizes="760px" loading="eager" />
+							<span class="round-button blurred-button cover-back">
+								<svg viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
+							</span>
+							<span class="round-button blurred-button cover-more">
+								<svg viewBox="0 0 24 24" set:html={appScreenIcons.more} />
+							</span>
+						</div>
+						<div class="note-content">
+							<span class="note-emoji">🗻</span>
+							<p class="note-title">Japan trip</p>
+							<div class="task-pills">
+								<span class="task-pill">
+									<svg viewBox="0 0 24 24" set:html={appScreenIcons.pending} />
+									<span data-pending-count>{pendingTodoCount} Pending</span>
+								</span>
+								<span class="task-pill">
+									<svg viewBox="0 0 24 24" set:html={appScreenIcons.done} />
+									<span data-done-count>{doneTodoCount} Done</span>
+								</span>
+							</div>
+							<div class="note-blocks">
+								<p class="block heading-2 first-heading">Before we go</p>
+								{
+									tripChecklist.map((item) => (
+										<div
+											class:list={['block', 'list-row', { 'checked-row': item.isChecked }]}
+											data-trip-todo
+											data-cursor-todo={item.isTickedByCursor ? '' : undefined}
+										>
+											<span class="list-marker">
+												<PreviewCheckbox isChecked={item.isChecked} />
+											</span>
+											<span>{item.text}</span>
+										</div>
+									))
+								}
+								<div class="block list-row typed-row" data-trip-todo data-typed-todo={typedTodoText} hidden>
+									<span class="list-marker">
+										<PreviewCheckbox isChecked={false} />
+									</span>
+									<span><span data-typed-text></span><span class="typing-caret"></span></span>
+								</div>
+								<p class="block body-text">
+									Two weeks in April for the cherry blossoms. Everything to pack is in <span class="note-mention">@Packing list</span>.
+								</p>
+								<p class="block heading-2">Route</p>
+								<PreviewTable rows={routeTableRows} />
+								<p class="block heading-2">Must eat</p>
+								{
+									mustEatPlaces.map((place) => (
+										<div class="block list-row">
+											<span class="list-marker">
+												<span class="bullet" />
+											</span>
+											<span>{place}</span>
+										</div>
+									))
+								}
+							</div>
+						</div>
+						<span class="word-count blurred-button" data-word-count>84 words</span>
+					</div>
+					<svg class="preview-cursor" viewBox="0 0 20 22" aria-hidden="true" data-preview-cursor>
+						<path d="M2.5 1.5v16.2l4.1-3.9 2.7 6.1 2.9-1.3-2.7-6h5.9z" />
+					</svg>
+				</div>
+			</div>
+		</PreviewBackdrop>
+	</div>
+	<div class="laptop-base" aria-hidden="true"></div>
+</figure>
+
+<script>
+	import { showDatesAroundToday } from '../../scripts/datesAroundToday';
+	import { playWhileInView } from '../../scripts/playWhileInView';
+	import { prefersReducedMotion } from '../../scripts/prefersReducedMotion';
+	import { runOnScrollFrames } from '../../scripts/scrollFrames';
+	import { typeLetterByLetter } from '../../scripts/typeLetterByLetter';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const millisecondsBeforeAction = 700;
+	const cursorFadeMilliseconds = 200;
+	const cursorDriftMilliseconds = 600;
+	const cursorPauseMilliseconds = 150;
+	const cursorTravelMilliseconds = 600;
+	const cursorPressMilliseconds = 130;
+	const cursorReleaseMilliseconds = 150;
+	const cursorLingerMilliseconds = 600;
+	const countSwapMilliseconds = 200;
+	const rowRevealMilliseconds = 200;
+	const letterMilliseconds = 55;
+	const pauseAfterTypingMilliseconds = 400;
+	const pressedCursorScale = 0.86;
+	const cursorStartFromTarget = { x: 0.34, y: -0.16 };
+	const cursorDriftShare = 0.1;
+	const lidFullyOpenAtScreenShare = 0.2;
+
+	interface Point {
+		x: number;
+		y: number;
+	}
+
+	function layoutOffset(element: HTMLElement, ancestor: HTMLElement | null): Point {
+		let x = 0;
+		let y = 0;
+		let current: HTMLElement | null = element;
+		while (current && current !== ancestor) {
+			x += current.offsetLeft;
+			y += current.offsetTop;
+			current = current.offsetParent as HTMLElement | null;
+		}
+		return { x, y };
+	}
+
+	function cursorTransform(point: Point, scale = 1): string {
+		return `translate(${point.x}px, ${point.y}px) scale(${scale})`;
+	}
+
+	function easeOut(progress: number): number {
+		return 1 - Math.pow(1 - progress, 2);
+	}
+
+	function markShownOnceInView(preview: HTMLElement, previewWindow: HTMLElement) {
+		const shownObserver = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			preview.classList.add('is-shown');
+			shownObserver.disconnect();
+		});
+		shownObserver.observe(previewWindow);
+	}
+
+	/** Sets up the note's action: a new to-do is typed in, then the pointer ticks another one. */
+	function startNoteAction(preview: HTMLElement) {
+		const previewWindow = preview.querySelector<HTMLElement>('[data-preview-window]');
+		const cursor = preview.querySelector<SVGElement>('[data-preview-cursor]');
+		const todoRow = preview.querySelector<HTMLElement>('[data-cursor-todo]');
+		const checkbox = todoRow?.querySelector<HTMLElement>('.checkbox');
+		const typedRow = preview.querySelector<HTMLElement>('[data-typed-todo]');
+		const typedText = typedRow?.querySelector<HTMLElement>('[data-typed-text]');
+		const tripTodoRows = [...preview.querySelectorAll<HTMLElement>('[data-trip-todo]')];
+		const pendingLabel = preview.querySelector<HTMLElement>('[data-pending-count]');
+		const doneLabel = preview.querySelector<HTMLElement>('[data-done-count]');
+		const wordCountLabel = preview.querySelector<HTMLElement>('[data-word-count]');
+		if (!previewWindow || !cursor || !todoRow || !checkbox || !typedRow || !typedText || !pendingLabel || !doneLabel || !wordCountLabel) return;
+		const noteWordCount = Number.parseInt(wordCountLabel.textContent ?? '', 10);
+
+		const rootStyle = getComputedStyle(document.documentElement);
+		const flyEasing = rootStyle.getPropertyValue('--ease-fly').trim();
+		const settleEasing = rootStyle.getPropertyValue('--ease-settle').trim();
+
+		const updateTaskCounts = () => {
+			const shownRows = tripTodoRows.filter((row) => !row.hidden);
+			const doneCount = shownRows.filter((row) => row.classList.contains('checked-row')).length;
+			pendingLabel.textContent = `${shownRows.length - doneCount} Pending`;
+			doneLabel.textContent = `${doneCount} Done`;
+		};
+
+		const fadeInTaskCounts = () => {
+			for (const label of [pendingLabel, doneLabel]) {
+				label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: countSwapMilliseconds, easing: flyEasing });
+			}
+		};
+
+		const setTodoChecked = (isChecked: boolean) => {
+			todoRow.classList.toggle('checked-row', isChecked);
+			checkbox.classList.toggle('checkbox-checked', isChecked);
+			updateTaskCounts();
+		};
+
+		const showWordCount = (typedSoFar: string) => {
+			const typedWordCount = typedSoFar.split(' ').filter((word) => word !== '').length;
+			wordCountLabel.textContent = `${noteWordCount + typedWordCount} words`;
+		};
+
+		/** Shows the to-do text typed so far and counts its words into the note's word count. */
+		const showTypedTodoText = (typedSoFar: string) => {
+			typedText.textContent = typedSoFar;
+			showWordCount(typedSoFar);
+		};
+
+		const hideTypedTodo = () => {
+			typedRow.getAnimations().forEach((animation) => animation.cancel());
+			typedRow.hidden = true;
+			typedRow.classList.remove('is-typed');
+			typedText.textContent = '';
+			showWordCount('');
+		};
+
+		/** Opens the new to-do row and types its text, and returns false if playing stopped first. */
+		const typeNewTodo = async (isStillPlaying: () => boolean): Promise<boolean> => {
+			typedRow.hidden = false;
+			const rowHeight = typedRow.offsetHeight;
+			updateTaskCounts();
+			fadeInTaskCounts();
+			await typedRow.animate([{ height: '0px', opacity: 0 }, { height: `${rowHeight}px`, opacity: 1 }], {
+				duration: rowRevealMilliseconds,
+				easing: settleEasing
+			}).finished;
+			const fullText = typedRow.dataset.typedTodo ?? '';
+			const isTyped = await typeLetterByLetter(fullText, letterMilliseconds, isStillPlaying, showTypedTodoText);
+			if (!isTyped) return false;
+			typedRow.classList.add('is-typed');
+			return true;
+		};
+
+		const checkboxCenter = (): Point => {
+			const offset = layoutOffset(checkbox, previewWindow);
+			return { x: offset.x + checkbox.offsetWidth / 2, y: offset.y + checkbox.offsetHeight / 2 };
+		};
+
+		const moveCursor = (from: Point, to: Point, duration: number) => {
+			return cursor.animate([{ transform: cursorTransform(from) }, { transform: cursorTransform(to) }], {
+				duration,
+				easing: flyEasing,
+				fill: 'forwards'
+			}).finished;
+		};
+
+		const fadeCursor = (fromOpacity: number, toOpacity: number) => {
+			return cursor.animate([{ opacity: fromOpacity }, { opacity: toOpacity }], {
+				duration: cursorFadeMilliseconds,
+				easing: flyEasing,
+				fill: 'forwards'
+			}).finished;
+		};
+
+		const pressCursor = async (point: Point) => {
+			await cursor.animate([{ transform: cursorTransform(point) }, { transform: cursorTransform(point, pressedCursorScale) }], {
+				duration: cursorPressMilliseconds,
+				easing: settleEasing,
+				fill: 'forwards'
+			}).finished;
+			setTodoChecked(true);
+			fadeInTaskCounts();
+			await cursor.animate([{ transform: cursorTransform(point, pressedCursorScale) }, { transform: cursorTransform(point) }], {
+				duration: cursorReleaseMilliseconds,
+				easing: settleEasing,
+				fill: 'forwards'
+			}).finished;
+		};
+
+		const play = async (isStillPlaying: () => boolean) => {
+			await waitMilliseconds(millisecondsBeforeAction);
+			if (!isStillPlaying()) return;
+			const isTyped = await typeNewTodo(isStillPlaying);
+			if (!isTyped) return;
+			await waitMilliseconds(pauseAfterTypingMilliseconds);
+			if (!isStillPlaying()) return;
+			const target = checkboxCenter();
+			const windowWidth = previewWindow.clientWidth;
+			const windowHeight = previewWindow.clientHeight;
+			const start = {
+				x: target.x + windowWidth * cursorStartFromTarget.x,
+				y: target.y + windowHeight * cursorStartFromTarget.y
+			};
+			const rest = { x: start.x - windowWidth * cursorDriftShare, y: start.y };
+			fadeCursor(0, 1);
+			await moveCursor(start, rest, cursorDriftMilliseconds);
+			await waitMilliseconds(cursorPauseMilliseconds);
+			if (!isStillPlaying()) return;
+			await moveCursor(rest, target, cursorTravelMilliseconds);
+			await pressCursor(target);
+			await waitMilliseconds(cursorLingerMilliseconds);
+			if (!isStillPlaying()) return;
+			await fadeCursor(1, 0);
+		};
+
+		const reset = () => {
+			cursor.getAnimations().forEach((animation) => animation.cancel());
+			hideTypedTodo();
+			setTodoChecked(false);
+		};
+
+		markShownOnceInView(preview, previewWindow);
+		if (!prefersReducedMotion()) {
+			playWhileInView(previewWindow, { play, reset });
+		}
+	}
+
+	function openLidWhileScrolling(preview: HTMLElement) {
+		function updateLidOpening() {
+			const previewPageTop = layoutOffset(preview, null).y;
+			const fullyOpenScroll = previewPageTop - window.innerHeight * lidFullyOpenAtScreenShare;
+			const progress = fullyOpenScroll > 0 ? Math.min(window.scrollY / fullyOpenScroll, 1) : 1;
+			preview.style.setProperty('--lid-open', String(easeOut(progress)));
+		}
+
+		runOnScrollFrames(updateLidOpening);
+	}
+
+	const heroPreview = document.querySelector<HTMLElement>('[data-hero-preview]');
+	if (heroPreview) {
+		showDatesAroundToday(heroPreview);
+		startNoteAction(heroPreview);
+		openLidWhileScrolling(heroPreview);
+	}
+</script>
+
+<style>
+	.hero-preview {
+		display: grid;
+		justify-items: center;
+		margin: 0;
+	}
+
+	.preview-window {
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		border-radius: 3px;
+		box-shadow:
+			0 0 0 3px var(--color-window-rim),
+			var(--shadow-preview-notification);
+		user-select: none;
+		transition:
+			opacity 260ms var(--ease-fly) 100ms,
+			scale 260ms var(--ease-fly) 100ms,
+			filter 260ms var(--ease-fly) 100ms;
+	}
+
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		.hero-preview:not(.is-shown) .preview-window {
+			opacity: 0;
+			scale: 0.985;
+			filter: blur(2px);
+		}
+	}
+
+	.preview-cursor {
+		position: absolute;
+		top: -1px;
+		left: -2.5px;
+		z-index: 3;
+		width: 20px;
+		height: 22px;
+		opacity: 0;
+		transform-origin: 2.5px 1.5px;
+		filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+		pointer-events: none;
+	}
+
+	.preview-cursor path {
+		fill: #0d0d0d;
+		stroke: #ffffff;
+		stroke-width: 1.4;
+		stroke-linejoin: round;
+	}
+
+	.preview-window :global(.checkbox) {
+		transition:
+			background-color 150ms var(--ease-settle),
+			border-color 150ms var(--ease-settle);
+	}
+
+	.preview-window .list-row > span:last-child {
+		transition: color 150ms var(--ease-settle);
+	}
+
+	.typed-row {
+		overflow: hidden;
+	}
+
+	.typed-row[hidden] {
+		display: none;
+	}
+
+	.typing-caret {
+		display: inline-block;
+		width: calc(1.5 * var(--dp));
+		height: calc(18 * var(--dp));
+		margin-left: calc(1 * var(--dp));
+		background-color: currentColor;
+		vertical-align: calc(-3 * var(--dp));
+	}
+
+	.typed-row.is-typed .typing-caret {
+		display: none;
+	}
+
+	.editor {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		background-color: var(--app-background);
+	}
+
+	.cover {
+		position: relative;
+		height: calc(260 * var(--dp));
+	}
+
+	.cover :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.cover-back,
+	.cover-more {
+		position: absolute;
+		top: calc(16 * var(--dp));
+	}
+
+	.cover-back {
+		left: calc(16 * var(--dp));
+	}
+
+	.cover-back svg {
+		transform: rotate(90deg);
+	}
+
+	.cover-more {
+		right: calc(16 * var(--dp));
+	}
+
+	.note-content {
+		position: relative;
+		max-width: calc(700 * var(--dp));
+		margin: 0 auto;
+	}
+
+	.preview-window .note-emoji {
+		position: absolute;
+		top: calc(-44 * var(--dp));
+		left: calc(30 * var(--dp));
+		padding: 0;
+		line-height: calc(80 * var(--dp));
+	}
+
+	.app-desktop .first-heading {
+		margin-top: 0;
+	}
+
+	.word-count {
+		position: absolute;
+		right: calc(16 * var(--dp));
+		bottom: calc(14 * var(--dp));
+		padding: calc(8 * var(--dp)) calc(14 * var(--dp));
+		border: var(--app-border-width) solid var(--app-border);
+		border-radius: calc(20 * var(--dp));
+		color: var(--app-on-surface);
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.laptop-lid {
+		position: relative;
+		width: 92%;
+		padding: 6px 6px 10px;
+		border-radius: 9px 9px 4px 4px;
+		background-color: #0d0d0d;
+		box-shadow:
+			0 0 0 1px var(--color-laptop-rim),
+			var(--shadow-preview-window);
+	}
+
+	.laptop-lid > :global(.preview-backdrop) {
+		--dp: 0.7px;
+		grid-template-rows: minmax(0, 1fr);
+		aspect-ratio: 16 / 10;
+		padding: 0;
+		border-radius: 3px;
+	}
+
+	.screen-desktop {
+		display: grid;
+		min-height: 0;
+		padding: 3%;
+	}
+
+	.laptop-camera {
+		position: absolute;
+		top: 2px;
+		left: 50%;
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background-color: #2a2a2a;
+		translate: -50% 0;
+	}
+
+	.laptop-base {
+		position: relative;
+		width: 100%;
+		height: 8px;
+		border-radius: 1px 1px 6px 6px / 1px 1px 4px 4px;
+		background-image: linear-gradient(var(--color-laptop-body-top), var(--color-laptop-body-bottom));
+		box-shadow: var(--shadow-preview-notification);
+	}
+
+	.laptop-base::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 50%;
+		width: 12%;
+		height: 3px;
+		border-radius: 0 0 4px 4px;
+		background-color: var(--color-laptop-body-bottom);
+		translate: -50% 0;
+	}
+
+	.sidebar-slot {
+		display: contents;
+	}
+
+	@media (min-width: 810px) and (prefers-reduced-motion: no-preference) {
+		.hero-preview {
+			perspective: 3600px;
+			perspective-origin: 50% 0%;
+			translate: 0 calc((1 - var(--lid-open, 1)) * -40%);
+		}
+
+		.laptop-lid {
+			--lid-edge-thickness: 8px;
+			transform-origin: 50% 100%;
+			transform: rotateX(calc((1 - var(--lid-open, 1)) * -45deg));
+			transform-style: preserve-3d;
+		}
+
+		.laptop-lid::before {
+			content: '';
+			position: absolute;
+			inset: -1px;
+			border-radius: inherit;
+			background-image: linear-gradient(var(--color-laptop-body-top), var(--color-laptop-body-bottom));
+			transform: translateZ(calc(-1 * var(--lid-edge-thickness)));
+			pointer-events: none;
+		}
+
+		.laptop-lid::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			background-color: #000000;
+			opacity: calc((1 - var(--lid-open, 1)) * 0.5);
+			pointer-events: none;
+		}
+	}
+
+	@media (max-width: 809.98px) {
+		.laptop-lid > :global(.preview-backdrop),
+		.screen-desktop {
+			container-type: inline-size;
+		}
+
+		.laptop-lid > :global(.preview-backdrop) {
+			--dp: calc(100cqw / 1584);
+		}
+
+		.preview-cursor {
+			top: calc(-1.4 * var(--dp));
+			left: calc(-3.5 * var(--dp));
+			width: calc(28 * var(--dp));
+			height: calc(31 * var(--dp));
+			transform-origin: calc(3.5 * var(--dp)) calc(2.1 * var(--dp));
+		}
+	}
+
+	@media (min-width: 810px) {
+		.laptop-lid {
+			width: 88%;
+			padding: 14px 14px 22px;
+			border-radius: 26px 26px 10px 10px;
+		}
+
+		.laptop-camera {
+			top: 5px;
+			width: 5px;
+			height: 5px;
+		}
+
+		.laptop-lid > :global(.preview-backdrop) {
+			aspect-ratio: 3 / 2;
+			border-radius: 12px;
+		}
+
+		.preview-window {
+			border-radius: 8px;
+			box-shadow:
+				0 0 0 4px var(--color-window-rim),
+				var(--shadow-preview-notification);
+		}
+
+		.laptop-base {
+			height: 18px;
+			border-radius: 2px 2px 16px 16px / 2px 2px 12px 12px;
+		}
+
+		.laptop-base::before {
+			height: 6px;
+			border-radius: 0 0 8px 8px;
+		}
+
+		.sidebar-slot {
+			display: none;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.laptop-lid > :global(.preview-backdrop) {
+			aspect-ratio: 16 / 10;
+		}
+
+		.sidebar-slot {
+			display: contents;
+		}
+	}
+</style>

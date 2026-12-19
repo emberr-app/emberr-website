@@ -1,7 +1,6 @@
 ---
-import AppScreens from '../../components/AppScreens.astro';
 import EmberrLogo from '../../components/EmberrLogo.astro';
-import HeroLight from '../../components/HeroLight.astro';
+import HeroPreview from '../../components/previews/HeroPreview.astro';
 import Layout from '../../layouts/Layout.astro';
 import SocialCover from '../../components/SocialCover.astro';
 
@@ -37,17 +36,14 @@ const coverPage = coverPages[page as keyof typeof coverPages];
 	</script>
 	<main class="social-card-page">
 		<div class="social-card">
-			<HeroLight />
-			<div class="social-card-text">
-				<p class="social-card-brand">
-					<EmberrLogo size={30} />
-					<span>emberr</span>
-				</p>
-				<h1 class="social-card-title">Your private space to think and plan</h1>
-				<p class="social-card-summary">Notes, tasks and a calendar in one app. It works offline and needs no account.</p>
-			</div>
-			<div class="social-card-screens">
-				<AppScreens />
+			<p class="social-card-brand">
+				<EmberrLogo size={28} />
+				<span>emberr</span>
+			</p>
+			<h1 class="social-card-title">Your private space to think and plan</h1>
+			<p class="social-card-summary">Notes, tasks and a calendar in one app. It works offline and needs no account.</p>
+			<div class="social-card-window">
+				<HeroPreview />
 			</div>
 		</div>
 	</main>
@@ -60,51 +56,51 @@ const coverPage = coverPages[page as keyof typeof coverPages];
 	}
 
 	.social-card {
-		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		width: 1200px;
 		height: 630px;
+		padding-top: 48px;
 		overflow: hidden;
 		background-color: var(--color-canvas);
-	}
-
-	.social-card-text {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding-top: 44px;
 		text-align: center;
 	}
 
 	.social-card-brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 10px;
-		font-family: var(--font-main);
-		font-size: 1.75rem;
+		gap: 8px;
+		font-size: 28px;
+		font-weight: 700;
 		line-height: 1;
 	}
 
 	.social-card-title {
-		margin-top: 18px;
-		font-family: var(--font-main);
-		font-size: 3.5rem;
-		font-weight: 400;
-		line-height: 1.05;
+		margin-top: 24px;
+		font-size: 60px;
+		line-height: var(--text-hero-line-height);
 	}
 
 	.social-card-summary {
-		margin-top: 14px;
+		margin-top: 16px;
 		color: var(--color-text-secondary);
-		font-size: 1.375rem;
+		font-size: 24px;
+		font-weight: 500;
+		line-height: 1.35;
 	}
 
-	.social-card-screens {
-		position: relative;
-		width: 1080px;
-		margin-top: 36px;
+	.social-card-window {
+		width: 1290px;
+		margin-top: 32px;
+		text-align: start;
+	}
+
+	.social-card-window :global([data-hero-preview]) {
+		--lid-open: 1 !important;
+	}
+
+	.social-card-window :global(.laptop-lid > .preview-backdrop) {
+		--dp: 0.75px;
 	}
 </style>

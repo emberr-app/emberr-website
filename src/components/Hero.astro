@@ -1,101 +1,272 @@
 ---
-import AppScreens from './AppScreens.astro';
+// The home page hero: the rotating title, download buttons, platform icons and the laptop preview.
 import ButtonLink from './ButtonLink.astro';
-import HeroLight from './HeroLight.astro';
-import Marker from './Marker.astro';
-import TextLink from './TextLink.astro';
+import HeroPreview from './previews/HeroPreview.astro';
+import { outlineIconMarkup } from './icons';
+import { platforms } from './platformIcons';
 import { siteLinks } from '../siteLinks';
+
+const rotatingPhrases = ['to think and plan', 'to write and remember', 'to organize your week'];
 ---
 
-<section class="hero-band" aria-labelledby="hero-title">
-	<HeroLight />
-	<div class="page-width hero">
-		<p class="eyebrow hero-badge rise-in" style="animation-delay: 0.05s">Beta · Free and open source</p>
-		<h1 id="hero-title" class="hero-title rise-in" style="animation-delay: 0.16s">Your private space to think and plan</h1>
-		<p class="hero-summary rise-in" style="animation-delay: 0.24s">
-			Block-based notes, tasks and a calendar in one app. It works offline and needs <Marker color="green">no account</Marker>.
-		</p>
-		<div class="hero-actions rise-in" style="animation-delay: 0.3s">
-			<ButtonLink href="#download">Download</ButtonLink>
-			<TextLink href={siteLinks.github}>View on GitHub</TextLink>
+<section class="hero" aria-labelledby="hero-title">
+	<div class="page-width hero-intro">
+		<p class="section-label hero-badge"><span class="hero-badge-tag">Beta</span>Free and open source</p>
+		<h1 id="hero-title" class="hero-title">
+			Your private space
+			<span class="rotating-phrases" data-rotating-phrases>
+				{
+					rotatingPhrases.map((phrase, index) => (
+						<span class:list={['rotating-phrase', { 'is-current': index === 0 }]} aria-hidden={index === 0 ? undefined : 'true'}>
+							{phrase}
+						</span>
+					))
+				}
+			</span>
+		</h1>
+		<div class="hero-actions">
+			<div class="hero-buttons">
+				<ButtonLink href="#download" size="large">
+					<svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('download')} />
+					Download
+				</ButtonLink>
+				<ButtonLink href={siteLinks.github} size="large" variant="secondary">
+					<svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" set:html={outlineIconMarkup('github')} />
+					View on GitHub
+				</ButtonLink>
+			</div>
+			<p class="hero-promise"><strong>No account.</strong> No ads. Works offline.</p>
+			<ul class="platform-list" aria-label="Available for">
+				{
+					platforms.map((platform) => (
+						<li>
+							<a class="platform-link touch-target" href="#download" title={platform.label}>
+								<svg viewBox="0 0 24 24" width={platform.iconSize} height={platform.iconSize} aria-hidden="true">
+									<path d={platform.iconPath} />
+								</svg>
+								<span class="visually-hidden">Download for {platform.label}</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
 		</div>
-		<div class="hero-screens rise-in" style="animation-delay: 0.4s">
-			<AppScreens />
-		</div>
+	</div>
+	<div class="page-width">
+		<HeroPreview />
 	</div>
 </section>
 
 <style>
-	.hero-band {
-		position: relative;
-		margin-top: calc(-1 * var(--header-height));
-		padding-top: var(--header-height);
-		overflow: hidden;
+	.hero {
+		padding-bottom: 48px;
 	}
 
-	.hero {
+	.hero-intro {
 		position: relative;
+		z-index: 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding-block: 48px var(--section-space);
+		padding-block: 112px 96px;
 		text-align: center;
 	}
 
 	.hero-badge {
-		margin-bottom: 24px;
-		color: var(--color-text-secondary);
+		gap: 8px;
+		margin-bottom: 20px;
+		padding-left: 3px;
+	}
+
+	.hero-badge-tag {
+		display: inline-flex;
+		align-items: center;
+		height: 24px;
+		padding-inline: 8px;
+		border-radius: 4px;
+		background-color: var(--color-label-tag);
+		font-size: 11px;
+		line-height: 1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 
 	.hero-title {
+		max-width: 980px;
 		font-family: var(--font-main);
-		font-size: clamp(2.75rem, 9vw, 5rem);
-		font-weight: 400;
-		line-height: 1.05;
+		font-size: var(--text-hero-size);
+		line-height: var(--text-hero-line-height);
 		text-wrap: balance;
 	}
 
-	.hero-summary {
-		max-width: 34rem;
-		margin-top: 28px;
-		color: var(--color-text-secondary);
-		text-wrap: pretty;
+	.rotating-phrases {
+		display: grid;
+		justify-items: center;
+	}
+
+	.rotating-phrase {
+		grid-area: 1 / 1;
+		opacity: 0;
+		translate: 0 0.3em;
+		text-wrap: balance;
+		transition:
+			opacity 500ms var(--ease-fly),
+			translate 500ms var(--ease-fly);
+	}
+
+	.rotating-phrase.is-current {
+		opacity: 1;
+		translate: 0 0;
+		transition-delay: 150ms;
+	}
+
+	.rotating-phrase.is-leaving {
+		translate: 0 -0.3em;
 	}
 
 	.hero-actions {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 12px 24px;
+		width: 100%;
+		max-width: 640px;
+		flex-direction: column;
+		gap: 16px;
 		margin-top: 32px;
 	}
 
-	.hero-screens {
-		width: 100%;
-		max-width: 1100px;
-		margin-top: 40px;
+	.hero-buttons {
+		display: flex;
+		gap: 16px;
 	}
 
-	@media (min-width: 960px) {
-		.hero {
-			padding-block: 96px var(--section-space);
-		}
+	.hero-buttons :global(.button-link-large) {
+		flex: 1;
+	}
 
-		.hero-screens {
-			width: min(1400px, calc(100vw - 2 * var(--page-gutter)));
-			max-width: none;
-			margin-top: 56px;
-		}
+	.button-icon {
+		width: 20px;
+		height: 20px;
+		margin-inline: -2px;
+	}
 
-		.hero-summary {
-			font-size: 1.25rem;
+	.hero-promise {
+		color: var(--color-text-secondary);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	.hero-promise strong {
+		color: var(--color-text);
+		font-weight: 500;
+	}
+
+	.platform-list {
+		display: flex;
+		justify-content: center;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.platform-link {
+		display: inline-grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-base);
+		color: var(--color-text);
+		transition: background-color 150ms var(--ease-settle);
+	}
+
+	.platform-link svg {
+		fill: currentColor;
+	}
+
+	@media (hover: hover) {
+		.platform-link:hover {
+			background-color: var(--color-hover-wash);
 		}
 	}
 
-	@media (max-width: 639px) {
-		.hero-summary {
-			max-width: 20rem;
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rotating-phrase {
+			transition: none;
+		}
+	}
+
+	@media (max-width: 809.98px) {
+		.hero-title {
+			font-size: min(var(--text-hero-size), 12cqw);
+		}
+
+		.rotating-phrase {
+			max-width: 7em;
+		}
+
+		.hero-intro {
+			container-type: inline-size;
+			padding-block: 24px 40px;
+		}
+
+		.hero-buttons {
+			display: none;
+		}
+	}
+
+	@media (min-width: 810px) {
+		.hero-intro {
+			padding-block: 104px 128px;
+		}
+
+		.hero-badge {
+			margin-bottom: 28px;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.hero-intro {
+			padding-top: 136px;
 		}
 	}
 </style>
+
+<script>
+	import { prefersReducedMotion } from '../scripts/prefersReducedMotion';
+
+	const phraseRotationMilliseconds = 3200;
+
+	function rotatePhrasesWhileInView(container: HTMLElement) {
+		const phrases = [...container.querySelectorAll<HTMLElement>('.rotating-phrase')];
+		let currentIndex = 0;
+		let rotationTimer: number | undefined;
+
+		function showNextPhrase() {
+			const nextIndex = (currentIndex + 1) % phrases.length;
+			phrases.forEach((phrase) => phrase.classList.remove('is-leaving'));
+			phrases[currentIndex].classList.replace('is-current', 'is-leaving');
+			phrases[nextIndex].classList.add('is-current');
+			currentIndex = nextIndex;
+		}
+
+		new IntersectionObserver(([entry]) => {
+			window.clearInterval(rotationTimer);
+			if (entry.isIntersecting) {
+				rotationTimer = window.setInterval(showNextPhrase, phraseRotationMilliseconds);
+			}
+		}).observe(container);
+	}
+
+	const rotatingPhrases = document.querySelector<HTMLElement>('[data-rotating-phrases]');
+	if (rotatingPhrases && !prefersReducedMotion()) {
+		rotatePhrasesWhileInView(rotatingPhrases);
+	}
+</script>

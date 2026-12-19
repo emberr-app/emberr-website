@@ -1,0 +1,59 @@
+---
+import OptionalAiPreview from './previews/OptionalAiPreview.astro';
+import PreviewBackdrop from './PreviewBackdrop.astro';
+import optionalAiBackdrop from '../assets/backdrops/optional-ai-backdrop.jpg';
+import { optionalAiFeature } from '../data/features';
+---
+
+<section class="page-width optional-ai" aria-labelledby="optional-ai-title">
+	<div class="optional-ai-intro">
+		<div class="optional-ai-heading">
+			<p class="section-label">Optional AI</p>
+			<h2 class="section-heading optional-ai-title" id="optional-ai-title">
+				<span>Ask your notes,</span>
+				<span>only if you want to.</span>
+			</h2>
+		</div>
+		<p class="section-lead optional-ai-lead">{optionalAiFeature.description}</p>
+	</div>
+	<div class="optional-ai-picture">
+		<PreviewBackdrop image={optionalAiBackdrop} imageSizes="100vw">
+			<OptionalAiPreview />
+		</PreviewBackdrop>
+	</div>
+</section>
+
+<style>
+	.optional-ai {
+		display: grid;
+		gap: max(40px, var(--section-heading-gap));
+		padding-block: var(--section-space);
+	}
+
+	.optional-ai-intro {
+		display: grid;
+		align-items: start;
+		gap: 24px;
+	}
+
+	.optional-ai-heading {
+		display: grid;
+		justify-items: start;
+		gap: var(--section-label-gap);
+	}
+
+	.optional-ai-title span {
+		display: block;
+	}
+
+	@media (min-width: 1200px) {
+		.optional-ai-intro {
+			grid-template-columns: 1fr 1fr;
+			gap: 64px;
+		}
+
+		.optional-ai-lead {
+			text-box: trim-start cap alphabetic;
+		}
+	}
+</style>

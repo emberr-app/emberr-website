@@ -1,0 +1,359 @@
+---
+// The block editor card's preview: typing "/" and "to" in a note adds a to-do from the block menu.
+import '../../styles/app-preview.css';
+import { appScreenIcons, type AppScreenIconName } from '../appScreenIcons';
+import PreviewCheckbox from './PreviewCheckbox.astro';
+
+interface SlashMenuItem {
+	label: string;
+	icon?: AppScreenIconName;
+	iconSize?: number;
+	headingLabel?: string;
+}
+
+interface SlashMenuSection {
+	title: string;
+	items: SlashMenuItem[];
+}
+
+const slashMenuSections: SlashMenuSection[] = [
+	{
+		title: 'Basic Blocks',
+		items: [
+			{ label: 'Text', icon: 'textBlock', iconSize: 18 },
+			{ label: 'Heading 1', headingLabel: 'H1' },
+			{ label: 'Heading 2', headingLabel: 'H2' },
+			{ label: 'Heading 3', headingLabel: 'H3' },
+			{ label: 'Heading 4', headingLabel: 'H4' },
+			{ label: 'To-do List', icon: 'tasks' },
+			{ label: 'Bulleted List', icon: 'bulletedList', iconSize: 15 },
+			{ label: 'Numbered List', icon: 'numberedList', iconSize: 14 },
+			{ label: 'Toggle List', icon: 'toggleList' },
+			{ label: 'Quote', icon: 'quoteBlock', iconSize: 14 },
+			{ label: 'Callout', icon: 'calloutBlock' },
+			{ label: 'Code Block', icon: 'codeBlock' }
+		]
+	},
+	{
+		title: 'Media & Links',
+		items: [
+			{ label: 'Link to Note', icon: 'linkNote' },
+			{ label: 'Link to Canvas', icon: 'canvas' },
+			{ label: 'Link to Database', icon: 'databaseBlock' }
+		]
+	},
+	{
+		title: 'Advanced Blocks',
+		items: [
+			{ label: 'Simple Table', icon: 'tableBlock' },
+			{ label: 'Database', icon: 'databaseBlock' }
+		]
+	}
+];
+
+const slashQuery = 'to';
+const insertedTaskText = 'Order the desk lamp';
+const existingTasks = [
+	{ text: 'Buy a monitor arm', isChecked: true },
+	{ text: 'Find a quieter keyboard', isChecked: false }
+];
+---
+
+<div
+	class="slash-window card-preview-window app-theme app-theme-dark-grey app-desktop"
+	role="img"
+	aria-label={`An Emberr note called Home office on desktop. Typing a slash opens the block menu, "${slashQuery}" narrows it to To-do List, and Enter adds the to-do "${insertedTaskText}".`}
+	data-slash-preview
+>
+	<div class="slash-note" aria-hidden="true">
+		<p class="note-title">Home office</p>
+		<div class="note-blocks">
+			<p class="block body-text">Small upgrades before the new job starts in March.</p>
+			{
+				existingTasks.map((task) => (
+					<div class:list={['block', 'list-row', { 'checked-row': task.isChecked }]}>
+						<span class="list-marker"><PreviewCheckbox isChecked={task.isChecked} /></span>
+						<span>{task.text}</span>
+					</div>
+				))
+			}
+			<div class="block list-row inserted-block" hidden data-inserted-block>
+				<span class="list-marker"><PreviewCheckbox isChecked={false} /></span>
+				<span>{insertedTaskText}</span>
+			</div>
+			<p class="block body-text typing-line" data-typing-line>
+				<span data-typed-text></span><span class="typing-caret"></span>
+			</p>
+		</div>
+		<div class="slash-menu" data-slash-menu data-query={slashQuery}>
+			{
+				slashMenuSections.map((section) => (
+					<div class="slash-section" data-slash-section>
+						<p class="slash-section-title">{section.title}</p>
+						{section.items.map((item) => (
+							<div class="slash-row" data-slash-row data-label={item.label.toLowerCase()}>
+								<span class="slash-icon">
+									{item.headingLabel ? (
+										<span class="slash-heading-label">{item.headingLabel}</span>
+									) : (
+										<svg
+											viewBox="0 0 24 24"
+											style={`--icon-size: ${item.iconSize ?? 16}`}
+											set:html={appScreenIcons[item.icon ?? 'textBlock']}
+										/>
+									)}
+								</span>
+								<span class="slash-label">{item.label}</span>
+							</div>
+						))}
+					</div>
+				))
+			}
+		</div>
+	</div>
+</div>
+
+<script>
+	import { onFeatureCardAction } from '../../scripts/featureCardActions';
+	import { typeLetterByLetter } from '../../scripts/typeLetterByLetter';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const typingDelayInMilliseconds = 180;
+	const pauseBeforeSlashInMilliseconds = 300;
+	const pauseAfterSlashInMilliseconds = 700;
+	const pauseAfterQueryInMilliseconds = 700;
+	const menuGapToLineInDp = 4;
+	const menuGapToWindowEdgeInDp = 8;
+	const windowWidthInDp = 480;
+
+	function prepareSlashPreview(preview: HTMLElement) {
+		const typingLine = preview.querySelector<HTMLElement>('[data-typing-line]');
+		const typedText = preview.querySelector<HTMLElement>('[data-typed-text]');
+		const menu = preview.querySelector<HTMLElement>('[data-slash-menu]');
+		const insertedBlock = preview.querySelector<HTMLElement>('[data-inserted-block]');
+		const menuSections = Array.from(preview.querySelectorAll<HTMLElement>('[data-slash-section]'));
+		if (!typingLine || !typedText || !menu || !insertedBlock) return;
+		const slashQuery = menu.dataset.query ?? '';
+
+		const showMenuFor = (query: string) => {
+			let firstVisibleRowFound = false;
+			menuSections.forEach((section) => {
+				let sectionHasVisibleRow = false;
+				section.querySelectorAll<HTMLElement>('[data-slash-row]').forEach((row) => {
+					const matches = (row.dataset.label ?? '').includes(query);
+					row.hidden = !matches;
+					row.classList.toggle('slash-row-selected', matches && !firstVisibleRowFound);
+					if (matches) {
+						firstVisibleRowFound = true;
+						sectionHasVisibleRow = true;
+					}
+				});
+				section.hidden = !sectionHasVisibleRow;
+			});
+			placeMenuNextToTypingLine();
+			menu.classList.add('slash-menu-open');
+		};
+
+		const placeMenuNextToTypingLine = () => {
+			const pixelsPerDp = preview.clientWidth / windowWidthInDp;
+			const gapToLine = menuGapToLineInDp * pixelsPerDp;
+			const gapToWindowEdge = menuGapToWindowEdgeInDp * pixelsPerDp;
+			const lineTop = typingLine.offsetTop;
+			const lineBottom = lineTop + typingLine.offsetHeight;
+			menu.style.maxHeight = '';
+			const fullMenuHeight = menu.offsetHeight;
+			const spaceBelow = preview.clientHeight - lineBottom - gapToLine - gapToWindowEdge;
+			const spaceAbove = lineTop - gapToLine - gapToWindowEdge;
+			const opensBelow = fullMenuHeight <= spaceBelow || spaceBelow >= spaceAbove;
+			const shownMenuHeight = Math.min(fullMenuHeight, opensBelow ? spaceBelow : spaceAbove);
+			menu.style.maxHeight = `${shownMenuHeight}px`;
+			menu.style.top = `${opensBelow ? lineBottom + gapToLine : lineTop - gapToLine - shownMenuHeight}px`;
+			menu.style.left = `${typedText.offsetLeft}px`;
+			menu.style.transformOrigin = opensBelow ? 'top left' : 'bottom left';
+		};
+
+		const resetNote = () => {
+			insertedBlock.hidden = true;
+			typedText.textContent = '';
+			menu.classList.remove('slash-menu-open');
+		};
+
+		/** Shows the query typed so far after the slash and filters the block menu by it. */
+		const showTypedQuery = (query: string) => {
+			typedText.textContent = `/${query}`;
+			showMenuFor(query);
+		};
+
+		/** Types "/" and the query, then picks the to-do block from the menu. */
+		const addTaskThroughSlashMenu = async (isStillPlaying: () => boolean) => {
+			resetNote();
+			await waitMilliseconds(pauseBeforeSlashInMilliseconds);
+			if (!isStillPlaying()) return;
+			showTypedQuery('');
+			await waitMilliseconds(pauseAfterSlashInMilliseconds);
+			const isTyped = await typeLetterByLetter(slashQuery, typingDelayInMilliseconds, isStillPlaying, showTypedQuery);
+			if (!isTyped) return;
+			await waitMilliseconds(pauseAfterQueryInMilliseconds);
+			if (!isStillPlaying()) return;
+			menu.classList.remove('slash-menu-open');
+			typedText.textContent = '';
+			insertedBlock.hidden = false;
+		};
+
+		onFeatureCardAction(preview, { play: addTaskThroughSlashMenu, reset: resetNote });
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-slash-preview]').forEach(prepareSlashPreview);
+</script>
+
+<style>
+	.slash-window {
+		--window-width: 480;
+		--window-height: 290;
+	}
+
+	.slash-note {
+		position: relative;
+		height: 100%;
+		padding: calc(8 * var(--dp)) 0;
+	}
+
+	.slash-note .note-title {
+		padding-top: calc(36 * var(--dp));
+	}
+
+	.inserted-block {
+		animation: block-appear 200ms ease-out both;
+	}
+
+	.inserted-block[hidden] {
+		display: none;
+	}
+
+	@keyframes block-appear {
+		from {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+
+	.typing-line {
+		display: flex;
+		align-items: center;
+		min-height: calc(32 * var(--dp));
+	}
+
+	.typing-caret {
+		width: calc(1.5 * var(--dp));
+		height: calc(22 * var(--dp));
+		margin-left: calc(1 * var(--dp));
+		background-color: var(--app-on-background);
+		animation: caret-blink 1s step-end infinite;
+	}
+
+	@keyframes caret-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.slash-menu {
+		position: absolute;
+		top: 0;
+		left: calc(36 * var(--dp));
+		width: calc(290 * var(--dp));
+		padding: calc(12 * var(--dp)) calc(6 * var(--dp));
+		overflow: hidden;
+		border: var(--app-border-width) solid var(--app-soft-border);
+		border-radius: calc(18 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-surface) 82%, transparent);
+		-webkit-backdrop-filter: blur(calc(40 * var(--dp)));
+		backdrop-filter: blur(calc(40 * var(--dp)));
+		opacity: 0;
+		visibility: hidden;
+		transform: scale(0.96);
+		transition:
+			opacity 120ms var(--ease-fly),
+			transform 120ms var(--ease-fly),
+			visibility 0ms 120ms;
+	}
+
+	.slash-menu-open {
+		opacity: 1;
+		visibility: visible;
+		transform: scale(1);
+		transition:
+			opacity 120ms var(--ease-fly),
+			transform 120ms var(--ease-fly);
+	}
+
+	.slash-section + .slash-section {
+		margin-top: calc(12 * var(--dp));
+	}
+
+	.slash-section-title {
+		padding: calc(6 * var(--dp)) calc(20 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 50%, transparent);
+		font-size: calc(14 * var(--dp));
+		font-weight: 600;
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.slash-row {
+		display: flex;
+		align-items: center;
+		gap: calc(12 * var(--dp));
+		margin: calc(2 * var(--dp)) calc(8 * var(--dp));
+		padding: calc(7 * var(--dp)) calc(12 * var(--dp));
+		border-radius: calc(10 * var(--dp));
+		color: var(--app-on-surface);
+	}
+
+	.slash-row[hidden],
+	.slash-section[hidden] {
+		display: none;
+	}
+
+	.slash-row-selected {
+		background-color: color-mix(in srgb, var(--app-on-surface) 8%, transparent);
+	}
+
+	.slash-icon {
+		display: grid;
+		flex: 0 0 calc(18 * var(--dp));
+		place-items: center;
+		height: calc(18 * var(--dp));
+	}
+
+	.slash-icon svg {
+		width: calc(var(--icon-size) * var(--dp));
+		height: calc(var(--icon-size) * var(--dp));
+	}
+
+	.slash-heading-label {
+		font-size: calc(14 * var(--dp));
+		line-height: calc(21 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	.slash-label {
+		font-size: calc(16 * var(--dp));
+		line-height: calc(24 * var(--dp));
+		letter-spacing: calc(0.5 * var(--dp));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.inserted-block,
+		.typing-caret {
+			animation: none;
+		}
+
+		.slash-menu {
+			transition: none;
+		}
+	}
+</style>

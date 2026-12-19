@@ -9,36 +9,46 @@ const pageDescription =
 ---
 
 <DocumentPage title={pageTitle} description={pageDescription}>
+	<h1 slot="heading">What’s New</h1>
+	<p slot="heading">
+		On Linux and Windows, Emberr updates itself from inside the app. On Android, get the newest version through
+		Obtainium, Google Play or the latest APK in the <a href="/#download">download section</a>.
+	</p>
 	<ReleaseNavigation slot="aside" />
-	<div class="release-notes" data-release-notes>
+	<div class="release-notes" data-section-content>
 		<ReleaseNotes />
 	</div>
 </DocumentPage>
 
 <style>
 	:global(.document) .release-notes :global(h2) {
-		margin-top: 56px;
-		padding-top: 48px;
-		border-top: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
-		font-size: 2rem;
-		font-weight: 700;
-		line-height: 1.1;
+		margin-top: var(--section-space);
+		font-size: 32px;
+		line-height: 1.05;
+		font-variant-numeric: tabular-nums;
+	}
+
+	:global(.document) .release-notes :global(h2:first-child) {
+		margin-top: 0;
 	}
 
 	:global(.document) .release-notes :global(h2 + p) {
-		margin-top: 6px;
+		margin-top: 12px;
+		font-size: 15px;
+		line-height: 1.4;
 	}
 
-	:global(.document) .release-notes :global(h3) {
+	:global(.document) .release-notes :global(h2 + p em) {
+		font-style: normal;
+	}
+
+	:global(.document) .release-notes :global(h2 + p + p) {
 		margin-top: 28px;
-		color: var(--color-text-secondary);
-		font-size: 0.8125rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
 	}
 
-	:global(.document) .release-notes :global(h3 + ul) {
-		margin-top: 10px;
+	@media (min-width: 768px) {
+		:global(.document) .release-notes :global(h2) {
+			font-size: 40px;
+		}
 	}
 </style>
