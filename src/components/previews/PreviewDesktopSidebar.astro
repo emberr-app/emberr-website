@@ -64,7 +64,7 @@ const folderRows: FolderRow[] = [
 		))
 	}
 	<div class="sidebar-separator"></div>
-	<p class="space-name">Personal</p>
+	<p class="sidebar-space-name">Personal</p>
 	<div class="sidebar-section-header">
 		<span>Favorites</span>
 		<svg class="sidebar-section-chevron" viewBox="0 0 24 24" set:html={appScreenIcons.chevronDown} />
@@ -233,19 +233,6 @@ const folderRows: FolderRow[] = [
 		height: calc(1 * var(--dp));
 		margin: calc(10 * var(--dp)) calc(12 * var(--dp)) 0;
 		background-color: color-mix(in srgb, var(--app-on-surface) 7%, transparent);
-	}
-
-	.space-name {
-		display: flex;
-		align-items: center;
-		height: calc(32 * var(--dp));
-		margin-top: calc(12 * var(--dp));
-		padding-left: calc(20 * var(--dp));
-		font-family: var(--app-default-font);
-		font-size: calc(14 * var(--dp));
-		font-weight: 700;
-		line-height: calc(20 * var(--dp));
-		letter-spacing: calc(0.1 * var(--dp));
 	}
 
 	.sidebar-row-active {
