@@ -1,0 +1,383 @@
+---
+// The sync card's preview: a to-do typed on the phone shows up on the laptop and a tick on the laptop shows up on the phone, with the app's sync status row showing each sync.
+import '../../styles/app-preview.css';
+import { appScreenIcons } from '../appScreenIcons';
+import PhoneFrame from './PhoneFrame.astro';
+import SyncedNote, { type SyncedTodo } from './SyncedNote.astro';
+
+const noteTitle = 'Weekend';
+
+const todos: SyncedTodo[] = [
+	{ text: 'Book the campsite', isChecked: true },
+	{ text: 'Pack the tent', isChecked: true, changeOnPlay: 'tickedOnLaptop' },
+	{ text: 'Buy firewood', isChecked: false, changeOnPlay: 'typedOnPhone' }
+];
+
+const syncRowTitle = 'Sync';
+const syncingText = 'Syncing...';
+const earlierSyncTime = '9:24';
+const latestSyncTime = '9:30';
+---
+
+<div class="sync-preview-frame" data-sync-preview>
+	<div
+		class="sync-stage"
+		role="img"
+		aria-label={`The note ${noteTitle} open in Emberr on a laptop and on a phone. Buy firewood is typed on the phone, the ${syncRowTitle} row says ${syncingText}, and the to-do shows up on the laptop. Pack the tent is then ticked on the laptop and shows up ticked on the phone.`}
+	>
+		<div class="sync-devices" aria-hidden="true">
+			<div class="sync-laptop" data-sync-device="laptop">
+				<div class="sync-laptop-lid">
+					<span class="sync-laptop-camera"></span>
+					<div class="sync-laptop-screen app-theme app-theme-dark-grey app-desktop">
+						<SyncedNote noteTitle={noteTitle} todos={todos} />
+					</div>
+				</div>
+				<div class="sync-laptop-base"></div>
+			</div>
+			<div class="sync-phone" data-sync-device="phone">
+				<PhoneFrame>
+					<div class="sync-phone-screen">
+						<SyncedNote noteTitle={noteTitle} todos={todos} />
+					</div>
+				</PhoneFrame>
+			</div>
+			<div
+				class="sync-status-card app-theme app-theme-dark-grey"
+				data-sync-status
+				data-sync-state="upToDate"
+				data-syncing-text={syncingText}
+				data-earlier-sync-time={earlierSyncTime}
+				data-latest-sync-time={latestSyncTime}
+			>
+				<svg class="sync-status-icon" viewBox="0 0 24 24" set:html={appScreenIcons.router} />
+				<span class="sync-status-title">{syncRowTitle}</span>
+				<span class="sync-status-dot"></span>
+				<span class="sync-status-time" data-sync-status-time>{latestSyncTime}</span>
+				<svg class="sync-now-icon" viewBox="0 0 24 24" set:html={appScreenIcons.refreshCircle} />
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { playWhileInView } from '../../scripts/playWhileInView';
+	import { prefersReducedMotion } from '../../scripts/prefersReducedMotion';
+	import { typeLetterByLetter } from '../../scripts/typeLetterByLetter';
+	import { waitMilliseconds } from '../../scripts/waitMilliseconds';
+
+	const pauseBeforeTypingInMilliseconds = 700;
+	const millisecondsPerLetter = 70;
+	const pauseWithChangesWaitingInMilliseconds = 600;
+	const syncingInMilliseconds = 1200;
+	const pauseBeforeLaptopTickInMilliseconds = 1200;
+
+	type SyncState = 'upToDate' | 'changesWaiting' | 'syncing';
+	type SyncDevice = 'laptop' | 'phone';
+	type RowChange = 'typedOnPhone' | 'tickedOnLaptop';
+
+	interface SyncPreviewParts {
+		phoneTypedRow: HTMLElement;
+		phoneTypedText: HTMLElement;
+		typedTodoText: string;
+		laptopTypedRow: HTMLElement;
+		laptopTickedRow: HTMLElement;
+		phoneTickedRow: HTMLElement;
+		statusCard: HTMLElement;
+		statusTime: HTMLElement;
+		syncingText: string;
+		earlierSyncTime: string;
+		latestSyncTime: string;
+	}
+
+	/** Finds one marked to-do row inside the laptop or the phone copy of the note. */
+	function findRow(preview: HTMLElement, device: SyncDevice, change: RowChange) {
+		return preview.querySelector<HTMLElement>(`[data-sync-device="${device}"] [data-synced-row="${change}"]`);
+	}
+
+	/** Collects the rows, the status row and its texts that the sync action changes, or null if any is missing. */
+	function findSyncPreviewParts(preview: HTMLElement): SyncPreviewParts | null {
+		const phoneTypedRow = findRow(preview, 'phone', 'typedOnPhone');
+		const phoneTypedText = phoneTypedRow?.querySelector<HTMLElement>('[data-synced-row-text]');
+		const laptopTypedRow = findRow(preview, 'laptop', 'typedOnPhone');
+		const laptopTickedRow = findRow(preview, 'laptop', 'tickedOnLaptop');
+		const phoneTickedRow = findRow(preview, 'phone', 'tickedOnLaptop');
+		const statusCard = preview.querySelector<HTMLElement>('[data-sync-status]');
+		const statusTime = statusCard?.querySelector<HTMLElement>('[data-sync-status-time]');
+		if (!phoneTypedRow || !phoneTypedText || !laptopTypedRow || !laptopTickedRow || !phoneTickedRow || !statusCard || !statusTime) {
+			return null;
+		}
+		const { syncingText, earlierSyncTime, latestSyncTime } = statusCard.dataset;
+		const typedTodoText = phoneTypedText.textContent;
+		if (!syncingText || !earlierSyncTime || !latestSyncTime || !typedTodoText) {
+			return null;
+		}
+		return {
+			phoneTypedRow,
+			phoneTypedText,
+			typedTodoText,
+			laptopTypedRow,
+			laptopTickedRow,
+			phoneTickedRow,
+			statusCard,
+			statusTime,
+			syncingText,
+			earlierSyncTime,
+			latestSyncTime
+		};
+	}
+
+	/** Shows a to-do row and its checkbox as ticked or not. */
+	function showRowTicked(row: HTMLElement, isTicked: boolean) {
+		row.classList.toggle('checked-row', isTicked);
+		row.querySelector('.checkbox')?.classList.toggle('checkbox-checked', isTicked);
+	}
+
+	/** Sets the status row's dot color, spinning icon and the text beside the dot. */
+	function showSyncState(parts: SyncPreviewParts, state: SyncState, text: string) {
+		parts.statusCard.dataset.syncState = state;
+		parts.statusTime.textContent = text;
+	}
+
+	/** Shows Syncing... with the spinning icon for a moment, then the change on the other device, and returns false if playing stopped first. */
+	async function syncChange(parts: SyncPreviewParts, isStillPlaying: () => boolean, showChangeOnOtherDevice: () => void) {
+		showSyncState(parts, 'syncing', parts.syncingText);
+		await waitMilliseconds(syncingInMilliseconds);
+		if (!isStillPlaying()) return false;
+		showChangeOnOtherDevice();
+		showSyncState(parts, 'upToDate', parts.latestSyncTime);
+		return true;
+	}
+
+	/** Types the to-do on the phone, and returns false if playing stopped first. */
+	async function typeTodoOnPhone(parts: SyncPreviewParts, isStillPlaying: () => boolean) {
+		parts.phoneTypedText.textContent = '';
+		parts.phoneTypedRow.hidden = false;
+		parts.phoneTypedRow.classList.add('is-typing');
+		const isTyped = await typeLetterByLetter(parts.typedTodoText, millisecondsPerLetter, isStillPlaying, (typedSoFar) => {
+			parts.phoneTypedText.textContent = typedSoFar;
+		});
+		parts.phoneTypedRow.classList.remove('is-typing');
+		return isTyped;
+	}
+
+	/** Plays both syncs: the typed to-do from phone to laptop, then the tick from laptop to phone. */
+	async function playSyncBothWays(parts: SyncPreviewParts, isStillPlaying: () => boolean) {
+		await waitMilliseconds(pauseBeforeTypingInMilliseconds);
+		if (!isStillPlaying()) return;
+		const isTyped = await typeTodoOnPhone(parts, isStillPlaying);
+		if (!isTyped) return;
+
+		showSyncState(parts, 'changesWaiting', parts.earlierSyncTime);
+		await waitMilliseconds(pauseWithChangesWaitingInMilliseconds);
+		if (!isStillPlaying()) return;
+		const isTodoSynced = await syncChange(parts, isStillPlaying, () => {
+			parts.laptopTypedRow.hidden = false;
+		});
+		if (!isTodoSynced) return;
+
+		await waitMilliseconds(pauseBeforeLaptopTickInMilliseconds);
+		if (!isStillPlaying()) return;
+		showRowTicked(parts.laptopTickedRow, true);
+		await syncChange(parts, isStillPlaying, () => showRowTicked(parts.phoneTickedRow, true));
+	}
+
+	/** Puts the preview back to before the to-do was typed and ticked. */
+	function resetSyncPreview(parts: SyncPreviewParts) {
+		parts.phoneTypedRow.hidden = true;
+		parts.phoneTypedRow.classList.remove('is-typing');
+		parts.laptopTypedRow.hidden = true;
+		showRowTicked(parts.laptopTickedRow, false);
+		showRowTicked(parts.phoneTickedRow, false);
+		showSyncState(parts, 'upToDate', parts.earlierSyncTime);
+	}
+
+	const syncPreview = document.querySelector<HTMLElement>('[data-sync-preview]');
+	const syncPreviewParts = syncPreview ? findSyncPreviewParts(syncPreview) : null;
+	if (syncPreview && syncPreviewParts && !prefersReducedMotion()) {
+		resetSyncPreview(syncPreviewParts);
+		playWhileInView(syncPreview, {
+			play: (isStillPlaying) => playSyncBothWays(syncPreviewParts, isStillPlaying),
+			reset: () => resetSyncPreview(syncPreviewParts)
+		});
+	}
+</script>
+
+<style>
+	.sync-preview-frame {
+		--stage-width-in-dp: 600;
+		--stage-height-in-dp: 400;
+		--largest-dp: 0.8px;
+		container-type: inline-size;
+		height: 100%;
+	}
+
+	.sync-stage {
+		--dp: min(var(--largest-dp), calc(100cqw / var(--stage-width-in-dp)));
+		position: relative;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.sync-devices {
+		position: absolute;
+		top: calc(24 * var(--dp));
+		left: 50%;
+		width: calc(570 * var(--dp));
+		height: 100%;
+		translate: -50% 0;
+	}
+
+	.sync-laptop {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: grid;
+		justify-items: center;
+		width: calc(420 * var(--dp));
+	}
+
+	.sync-laptop-lid {
+		position: relative;
+		width: calc(380 * var(--dp));
+		padding: calc(8 * var(--dp)) calc(8 * var(--dp)) calc(12 * var(--dp));
+		border-radius: calc(14 * var(--dp)) calc(14 * var(--dp)) calc(6 * var(--dp)) calc(6 * var(--dp));
+		background-color: var(--color-laptop-bezel);
+		box-shadow:
+			0 0 0 1px var(--color-laptop-rim),
+			var(--shadow-preview-notification);
+	}
+
+	.sync-laptop-camera {
+		position: absolute;
+		top: calc(2.5 * var(--dp));
+		left: 50%;
+		width: calc(3 * var(--dp));
+		height: calc(3 * var(--dp));
+		border-radius: 50%;
+		background-color: var(--color-laptop-camera);
+		translate: -50% 0;
+	}
+
+	.sync-laptop-screen {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border-radius: calc(4 * var(--dp));
+	}
+
+	.sync-laptop-base {
+		position: relative;
+		width: 100%;
+		height: calc(12 * var(--dp));
+		border-radius: calc(2 * var(--dp)) calc(2 * var(--dp)) calc(12 * var(--dp)) calc(12 * var(--dp)) / calc(2 * var(--dp)) calc(2 * var(--dp)) calc(8 * var(--dp)) calc(8 * var(--dp));
+		background-image: linear-gradient(var(--color-laptop-body-top), var(--color-laptop-body-bottom));
+		box-shadow: var(--shadow-preview-notification);
+	}
+
+	.sync-laptop-base::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 50%;
+		width: 12%;
+		height: calc(4 * var(--dp));
+		border-radius: 0 0 calc(4 * var(--dp)) calc(4 * var(--dp));
+		background-color: var(--color-laptop-body-bottom);
+		translate: -50% 0;
+	}
+
+	.sync-phone {
+		--phone-frame-shadow: var(--shadow-preview-notification);
+		position: absolute;
+		top: calc(48 * var(--dp));
+		left: calc(290 * var(--dp));
+		width: calc(280 * var(--dp));
+	}
+
+	.sync-phone-screen {
+		grid-area: 2 / 1;
+		background-color: var(--app-background);
+	}
+
+	.sync-status-card {
+		position: absolute;
+		top: calc(296 * var(--dp));
+		left: calc(70 * var(--dp));
+		display: flex;
+		align-items: center;
+		width: calc(310 * var(--dp));
+		padding: calc(16 * var(--dp));
+		border: var(--app-border-width) solid var(--app-border);
+		border-radius: var(--radius-preview);
+		box-shadow: var(--shadow-preview-notification);
+	}
+
+	.sync-status-icon {
+		flex: none;
+		width: calc(20 * var(--dp));
+		height: calc(20 * var(--dp));
+		margin-right: calc(12 * var(--dp));
+		color: var(--app-primary);
+	}
+
+	.sync-status-title {
+		flex: 1;
+		margin-right: calc(16 * var(--dp));
+		color: var(--app-primary);
+		font-size: calc(15 * var(--dp));
+		line-height: calc(22.5 * var(--dp));
+	}
+
+	.sync-status-dot {
+		flex: none;
+		width: calc(7 * var(--dp));
+		height: calc(7 * var(--dp));
+		margin-right: calc(6 * var(--dp));
+		border-radius: 50%;
+		background-color: var(--app-sync-up-to-date);
+	}
+
+	.sync-status-card:not([data-sync-state='upToDate']) .sync-status-dot {
+		background-color: var(--app-sync-changes-waiting);
+	}
+
+	.sync-status-time {
+		margin-right: calc(8 * var(--dp));
+		color: color-mix(in srgb, var(--app-on-surface) 60%, transparent);
+		font-size: calc(13 * var(--dp));
+		line-height: calc(18 * var(--dp));
+		white-space: nowrap;
+	}
+
+	.sync-now-icon {
+		flex: none;
+		width: calc(18 * var(--dp));
+		height: calc(18 * var(--dp));
+		margin: calc(5 * var(--dp));
+		color: var(--app-primary);
+	}
+
+	.sync-status-card[data-sync-state='syncing'] .sync-now-icon {
+		animation: sync-icon-spin 1s linear infinite;
+	}
+
+	@keyframes sync-icon-spin {
+		to {
+			rotate: 360deg;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.sync-status-card[data-sync-state='syncing'] .sync-now-icon {
+			animation: none;
+		}
+	}
+
+	@media (max-width: 809.98px) {
+		.sync-preview-frame {
+			height: auto;
+			aspect-ratio: var(--stage-width-in-dp) / var(--stage-height-in-dp);
+			max-height: calc(var(--stage-height-in-dp) * var(--largest-dp));
+		}
+	}
+</style>

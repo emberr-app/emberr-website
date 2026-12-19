@@ -27,6 +27,8 @@
   --app-watching: #cb912f;
   --app-watched: #448361;
   --app-error: #b3261e;
+  --app-sync-up-to-date: #34c759;
+  --app-sync-changes-waiting: #f5b400;
   --app-default-font: Roboto, system-ui, sans-serif;
   --app-shadow: 0 calc(3 * var(--dp)) calc(12 * var(--dp)) rgba(0, 0, 0, 0.035);
   --app-border-width: calc(0.5 * var(--dp));

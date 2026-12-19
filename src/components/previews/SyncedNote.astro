@@ -1,0 +1,71 @@
+---
+// One copy of the note in the sync preview: its title and to-dos, with the rows the sync preview changes marked for its script.
+import PreviewCheckbox from './PreviewCheckbox.astro';
+
+export interface SyncedTodo {
+	text: string;
+	isChecked: boolean;
+	changeOnPlay?: 'typedOnPhone' | 'tickedOnLaptop';
+}
+
+interface Props {
+	noteTitle: string;
+	todos: SyncedTodo[];
+}
+
+const { noteTitle, todos } = Astro.props;
+---
+
+<p class="note-title">{noteTitle}</p>
+{
+	todos.map((todo) => (
+		<div class:list={['block', 'list-row', 'synced-row', { 'checked-row': todo.isChecked }]} data-synced-row={todo.changeOnPlay}>
+			<span class="list-marker">
+				<PreviewCheckbox isChecked={todo.isChecked} />
+			</span>
+			<span>
+				<span data-synced-row-text>{todo.text}</span>
+				{todo.changeOnPlay === 'typedOnPhone' && <span class="typing-caret" aria-hidden="true" />}
+			</span>
+		</div>
+	))
+}
+
+<style>
+	.synced-row[data-synced-row='typedOnPhone'] {
+		animation: synced-row-appear 300ms ease-out both;
+	}
+
+	.synced-row[hidden] {
+		display: none;
+	}
+
+	.typing-caret {
+		display: none;
+		width: calc(1.5 * var(--dp));
+		height: calc(18 * var(--dp));
+		margin-left: calc(1 * var(--dp));
+		background-color: currentColor;
+		vertical-align: calc(-3 * var(--dp));
+	}
+
+	.synced-row.is-typing .typing-caret {
+		display: inline-block;
+	}
+
+	@keyframes synced-row-appear {
+		from {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.synced-row[data-synced-row='typedOnPhone'] {
+			animation: none;
+		}
+	}
+</style>

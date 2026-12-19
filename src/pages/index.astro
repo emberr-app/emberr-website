@@ -2,6 +2,7 @@
 // The home page, with its JSON-LD for the app, the FAQ, the organization and the website.
 import emberrIcon from '../assets/emberr-icon.png';
 import socialCard from '../assets/social-card.png';
+import CanvasAndSync from '../components/CanvasAndSync.astro';
 import Community from '../components/Community.astro';
 import Downloads from '../components/Downloads.astro';
 import Faq from '../components/Faq.astro';
@@ -102,7 +103,9 @@ const frequentlyAskedQuestionsData = {
 	<main>
 		<Hero />
 		<OnePlace />
-		<FeatureBento cards={homeFeatureCards} allFeaturesHref="/features" />
+		<FeatureBento cards={homeFeatureCards} allFeaturesHref="/features">
+			<CanvasAndSync />
+		</FeatureBento>
 		<Privacy />
 		<Community />
 		<Faq />

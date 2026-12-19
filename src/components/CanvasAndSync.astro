@@ -1,0 +1,33 @@
+---
+// Two large cards side by side under the home feature grid: the canvas and sync, each with a playing preview and one line.
+import LargeFeatureCard from './LargeFeatureCard.astro';
+import CanvasBoardPreview from './previews/CanvasBoardPreview.astro';
+import SyncPreview from './previews/SyncPreview.astro';
+import sandBackdrop from '../assets/backdrops/feature-backdrop-sand.jpg';
+import skyBackdrop from '../assets/backdrops/feature-backdrop-sky.jpg';
+import { canvasFeature, syncFeature } from '../data/features';
+---
+
+<div class="canvas-and-sync-grid">
+	<LargeFeatureCard feature={canvasFeature} backdrop={sandBackdrop}>
+		<CanvasBoardPreview />
+	</LargeFeatureCard>
+	<LargeFeatureCard feature={syncFeature} backdrop={skyBackdrop} isPreviewOpenAtBottom>
+		<SyncPreview />
+	</LargeFeatureCard>
+</div>
+
+<style>
+	.canvas-and-sync-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+		margin-top: 16px;
+	}
+
+	@media (min-width: 810px) {
+		.canvas-and-sync-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

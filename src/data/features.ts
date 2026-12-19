@@ -18,6 +18,12 @@ export interface SyncPathway {
 	detail: string;
 }
 
+export const canvasFeature: FeatureCard = {
+	title: 'Canvas',
+	description: 'Write, draw and map out ideas on an endless board. Imports and exports Obsidian canvases.',
+	preview: 'canvas'
+};
+
 export const featureCards: FeatureCard[] = [
 	{
 		title: 'Block editor',
@@ -25,11 +31,7 @@ export const featureCards: FeatureCard[] = [
 		preview: 'blockEditor',
 		isWide: true
 	},
-	{
-		title: 'Canvas',
-		description: 'An endless board for ideas, with cards, labeled arrows and a pen.',
-		preview: 'canvas'
-	},
+	canvasFeature,
 	{
 		title: 'Themes and languages',
 		description: `${colorThemeCount} color themes, each with a light and a dark side, and the app in ${languageCount} languages.`,
@@ -58,7 +60,7 @@ export const featureCards: FeatureCard[] = [
 	}
 ];
 
-const homeFeaturePreviews: FeatureCardPreview[] = ['blockEditor', 'canvas', 'widgets', 'calendar'];
+const homeFeaturePreviews: FeatureCardPreview[] = ['blockEditor', 'spaces', 'widgets', 'calendar'];
 
 export const homeFeatureCards: FeatureCard[] = homeFeaturePreviews.flatMap((preview) =>
 	featureCards.filter((card) => card.preview === preview)
@@ -70,13 +72,12 @@ export const optionalAiFeature: FeatureSummary = {
 		'It stays off until you turn it on. Then it answers from your notes, with a model that runs on your device or with your own API key.'
 };
 
-export const featuresOutsideTheGrid: FeatureSummary[] = [
-	{
-		title: 'Sync',
-		description: 'Sync your phone and computer over your own Wi-Fi or your own WebDAV server, encrypted on your device first. No account.'
-	},
-	optionalAiFeature
-];
+export const syncFeature: FeatureSummary = {
+	title: 'Sync',
+	description: 'End-to-end encrypted sync between your phone and computer, over your own Wi-Fi or a WebDAV server like Nextcloud. No account needed.'
+};
+
+export const featuresOutsideTheGrid: FeatureSummary[] = [syncFeature, optionalAiFeature];
 
 export const syncPathways: SyncPathway[] = [
 	{ title: 'Your own network', detail: 'Your phone syncs straight with your computer over your Wi-Fi, encrypted and signed' },
