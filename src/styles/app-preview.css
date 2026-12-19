@@ -120,6 +120,18 @@
   height: calc(22 * var(--dp));
 }
 
+.app-theme .sidebar-space-name {
+  display: flex;
+  align-items: center;
+  height: calc(32 * var(--dp));
+  margin-top: calc(12 * var(--dp));
+  padding-left: calc(20 * var(--dp));
+  font-size: calc(14 * var(--dp));
+  font-weight: 700;
+  line-height: calc(21 * var(--dp));
+  letter-spacing: calc(0.5 * var(--dp));
+}
+
 .app-theme .sidebar-section-header {
   display: flex;
   align-items: center;
