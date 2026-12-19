@@ -51,6 +51,7 @@ import { onePlaceSteps } from '../data/onePlaceSteps';
 
 <script>
 	import { showDatesAroundToday } from '../scripts/datesAroundToday';
+	import { ignoreCancelledAnimation } from '../scripts/ignoreCancelledAnimation';
 	import { prefersReducedMotion } from '../scripts/prefersReducedMotion';
 
 	const stepMilliseconds = 6500;
@@ -187,7 +188,7 @@ import { onePlaceSteps } from '../data/onePlaceSteps';
 					fill: 'forwards'
 				})
 			);
-			ringAnimations[0].finished.then(() => playStep((index + 1) % steps.length)).catch(() => {});
+			ringAnimations[0].finished.then(() => playStep((index + 1) % steps.length)).catch(ignoreCancelledAnimation);
 			updatePlayState();
 		}
 
