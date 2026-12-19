@@ -17,6 +17,10 @@ interface FolderRow {
 
 const dateStripDayOffsets = [-1, 0, 1, 2];
 
+const spaceCount = 3;
+const openSpaceIndex = 0;
+const spaceIndexes = Array.from({ length: spaceCount }, (_, index) => index);
+
 const overviewRows: OverviewRow[] = [
 	{ label: 'Tasks', count: '3 left', icon: 'tasks' },
 	{ label: 'Bookmarks', count: '3 saved', icon: 'bookmark' },
@@ -102,7 +106,15 @@ const folderRows: FolderRow[] = [
 		<svg viewBox="0 0 24 24" set:html={appScreenIcons.sparkle} />
 	</span>
 	<div class="space-bar">
-		<span class="space-dot"></span>
+		<div class="space-dots">
+			{
+				spaceIndexes.map((spaceIndex) => (
+					<span class="space-dot-slot">
+						<span class:list={['space-dot', { 'space-dot-open': spaceIndex === openSpaceIndex }]} />
+					</span>
+				))
+			}
+		</div>
 		<span class="sidebar-space-plus"><svg viewBox="0 0 24 24" set:html={appScreenIcons.plus} /></span>
 	</div>
 </div>
@@ -296,10 +308,27 @@ const folderRows: FolderRow[] = [
 		height: calc(44 * var(--dp));
 	}
 
+	.space-dots {
+		display: flex;
+		gap: calc(4 * var(--dp));
+	}
+
+	.space-dot-slot {
+		display: grid;
+		place-items: center;
+		width: calc(24 * var(--dp));
+		height: calc(44 * var(--dp));
+	}
+
 	.space-dot {
-		width: calc(22 * var(--dp));
+		width: calc(8 * var(--dp));
 		height: calc(8 * var(--dp));
 		border-radius: calc(4 * var(--dp));
+		background-color: color-mix(in srgb, var(--app-on-surface) 28%, transparent);
+	}
+
+	.space-dot-open {
+		width: calc(22 * var(--dp));
 		background-color: var(--app-on-surface);
 	}
 </style>
