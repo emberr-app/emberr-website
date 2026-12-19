@@ -1,4 +1,5 @@
 ---
+// The shell for pages other than home, features and about: header, one text column with optional heading and side list, and footer.
 import EdgeStretch from '../components/EdgeStretch.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -16,6 +17,7 @@ const hasHeading = Astro.slots.has('heading');
 ---
 
 <Layout title={title} description={description}>
+	<slot name="head" slot="head" />
 	<SiteHeader />
 	<main class="page-width document-page">
 		{

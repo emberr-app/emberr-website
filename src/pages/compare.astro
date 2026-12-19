@@ -1,4 +1,5 @@
 ---
+// The hidden /compare page: Emberr beside Notion, Obsidian, Anytype, Joplin and Google Keep, one app at a time.
 import ButtonLink from '../components/ButtonLink.astro';
 import { comparisons, comparisonsCheckedOn } from '../data/comparisons';
 import DocumentPage from '../layouts/DocumentPage.astro';
@@ -10,6 +11,7 @@ const pageDescription =
 ---
 
 <DocumentPage title={pageTitle} description={pageDescription}>
+	<meta slot="head" name="robots" content="noindex" />
 	<h1>How Emberr compares</h1>
 	<p>
 		Blocks like Notion, local like Obsidian, with a calendar and free sync built in.
