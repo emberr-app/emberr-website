@@ -147,12 +147,6 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  html {
-    overscroll-behavior-y: none;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
