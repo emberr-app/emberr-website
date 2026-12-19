@@ -20,6 +20,8 @@
   --color-laptop-rim: #c4c5c9;
   --color-laptop-body-top: #e6e7e9;
   --color-laptop-body-bottom: #b7b8bc;
+  --color-laptop-bezel: #0d0d0d;
+  --color-laptop-camera: #2a2a2a;
   --grain-opacity: 0.3;
   --grain-invert: 0;
   --color-window-rim: rgba(255, 255, 255, 0.45);
@@ -30,6 +32,7 @@
   --color-button-secondary-hover: rgba(232, 232, 232, 0.72);
   --color-button-secondary-border: #e5e7eb;
   --color-hover-wash: color-mix(in srgb, var(--color-text) 6%, transparent);
+  --color-heart: #e0457b;
   --color-footer-background: #111111;
   --color-footer-text: #ffffff;
   --color-footer-muted: rgba(255, 255, 255, 0.6);
@@ -100,6 +103,7 @@
   --color-laptop-rim: #4a4b4f;
   --color-laptop-body-top: #4b4c50;
   --color-laptop-body-bottom: #2b2c2f;
+  --color-heart: #f0709c;
   --grain-opacity: 0.2;
   --grain-invert: 1;
   --color-window-rim: rgba(255, 255, 255, 0.1);
@@ -268,6 +272,21 @@ img {
   padding: 8px 8px 22px;
   border-radius: var(--radius-card);
   background-color: var(--color-card);
+}
+
+.grid-card-title {
+  padding: 0 12px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.grid-card-text {
+  margin-top: 6px;
+  padding: 0 12px;
+  color: var(--color-text-card);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .hover-wash::after {

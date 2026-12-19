@@ -1,7 +1,8 @@
 ---
-// The home page hero: the rotating title, download buttons, platform icons and the laptop preview.
+// The home page hero: the donation message, the rotating title, download buttons, platform icons and the laptop preview.
 import ButtonLink from './ButtonLink.astro';
 import HeroPreview from './previews/HeroPreview.astro';
+import { filledCommunityIconMarkup } from './communityIcons';
 import { outlineIconMarkup } from './icons';
 import { platforms } from './platformIcons';
 import { siteLinks } from '../siteLinks';
@@ -11,6 +12,11 @@ const rotatingPhrases = ['to think and plan', 'to write and remember', 'to organ
 
 <section class="hero" aria-labelledby="hero-title">
 	<div class="page-width hero-intro">
+		<a class="hero-donate-message" href="/donate">
+			<svg class="hero-donate-icon" viewBox="0 0 24 24" aria-hidden="true" set:html={filledCommunityIconMarkup('heart')} />
+			Every donation helps us make Emberr better and more secure.
+			<span class="hero-donate-link">Donate</span>
+		</a>
 		<p class="section-label hero-badge"><span class="hero-badge-tag">Beta</span>Free and open source</p>
 		<h1 id="hero-title" class="hero-title">
 			Your private space
@@ -68,8 +74,37 @@ const rotatingPhrases = ['to think and plan', 'to write and remember', 'to organ
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding-block: 112px 96px;
+		--hero-intro-top-space: 112px;
+		padding-block: var(--hero-intro-top-space) 96px;
 		text-align: center;
+	}
+
+	.hero-donate-message {
+		position: absolute;
+		top: calc(var(--hero-intro-top-space) / 2);
+		left: 50%;
+		translate: -50% -50%;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--color-text);
+		font-size: 0.9375rem;
+		line-height: 1.4;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.hero-donate-icon {
+		flex-shrink: 0;
+		width: 18px;
+		height: 18px;
+		color: var(--color-heart);
+	}
+
+	.hero-donate-link {
+		font-weight: 500;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.hero-badge {
@@ -217,6 +252,26 @@ const rotatingPhrases = ['to think and plan', 'to write and remember', 'to organ
 			padding-block: 24px 40px;
 		}
 
+		.hero-donate-message {
+			position: static;
+			display: block;
+			margin-bottom: 28px;
+			font-size: 0.875rem;
+			white-space: normal;
+			text-wrap: balance;
+			translate: none;
+		}
+
+		.hero-donate-icon {
+			display: inline;
+			margin-right: 6px;
+			vertical-align: -3px;
+		}
+
+		.hero-donate-link {
+			margin-left: 6px;
+		}
+
 		.hero-buttons {
 			display: none;
 		}
@@ -224,7 +279,8 @@ const rotatingPhrases = ['to think and plan', 'to write and remember', 'to organ
 
 	@media (min-width: 810px) {
 		.hero-intro {
-			padding-block: 104px 128px;
+			--hero-intro-top-space: 104px;
+			padding-block: var(--hero-intro-top-space) 128px;
 		}
 
 		.hero-badge {
@@ -234,7 +290,7 @@ const rotatingPhrases = ['to think and plan', 'to write and remember', 'to organ
 
 	@media (min-width: 1200px) {
 		.hero-intro {
-			padding-top: 136px;
+			--hero-intro-top-space: 136px;
 		}
 	}
 </style>
