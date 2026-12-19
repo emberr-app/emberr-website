@@ -1,4 +1,5 @@
 ---
+// The footer on every page: brand, link columns, license line and the giant "emberr." cut from a backdrop photo.
 import { getImage } from 'astro:assets';
 import EmberrLogo from './EmberrLogo.astro';
 import { siteLinks } from '../siteLinks';
@@ -191,12 +192,11 @@ const wordmarkImage = await getImage({ src: wordmarkBackdrop, width: 1600, forma
 	.giant-wordmark {
 		container-type: inline-size;
 		margin-top: 48px;
+		padding-bottom: 32px;
 	}
 
 	.giant-wordmark-text {
 		display: block;
-		height: 0.66em;
-		overflow: hidden;
 		background: var(--wordmark-image) center / cover;
 		background-clip: text;
 		color: transparent;
@@ -241,6 +241,7 @@ const wordmarkImage = await getImage({ src: wordmarkBackdrop, width: 1600, forma
 
 		.giant-wordmark {
 			margin-top: 64px;
+			padding-bottom: 48px;
 		}
 	}
 
