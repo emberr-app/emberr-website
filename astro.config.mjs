@@ -1,4 +1,4 @@
-// Astro settings for the site: the address, the sitemap and the three local fonts.
+// Astro settings for the site: the address, the sitemap and the four local fonts.
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -41,6 +41,17 @@ export default defineConfig({
       options: {
         variants: [
           { src: ['./src/assets/fonts/jetbrainsmono_regular.woff2'], weight: 400, style: 'normal', display: 'swap' }
+        ]
+      }
+    },
+    {
+      provider: fontProviders.local(),
+      name: 'Fuzzy Bubbles',
+      cssVariable: '--font-fuzzy-bubbles',
+      fallbacks: ['cursive'],
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/fuzzybubbles_regular.woff2'], weight: 400, style: 'normal', display: 'swap' }
         ]
       }
     }
