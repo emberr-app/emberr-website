@@ -1,3 +1,4 @@
+// Astro settings for the site: the address, the sitemap and the three local fonts.
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -26,9 +27,9 @@ export default defineConfig({
       fallbacks: ['sans-serif'],
       options: {
         variants: [
-          { src: ['./src/assets/fonts/poppins_regular.ttf'], weight: 400, style: 'normal', display: 'swap' },
-          { src: ['./src/assets/fonts/poppins_medium.ttf'], weight: 500, style: 'normal', display: 'swap' },
-          { src: ['./src/assets/fonts/poppins_bold.ttf'], weight: 700, style: 'normal', display: 'swap' }
+          { src: ['./src/assets/fonts/poppins_regular.woff2'], weight: 400, style: 'normal', display: 'swap' },
+          { src: ['./src/assets/fonts/poppins_medium.woff2'], weight: 500, style: 'normal', display: 'swap' },
+          { src: ['./src/assets/fonts/poppins_bold.woff2'], weight: 700, style: 'normal', display: 'swap' }
         ]
       }
     },
@@ -39,7 +40,7 @@ export default defineConfig({
       fallbacks: ['monospace'],
       options: {
         variants: [
-          { src: ['./src/assets/fonts/jetbrainsmono_regular.ttf'], weight: 400, style: 'normal', display: 'swap' }
+          { src: ['./src/assets/fonts/jetbrainsmono_regular.woff2'], weight: 400, style: 'normal', display: 'swap' }
         ]
       }
     }
