@@ -1,3 +1,38 @@
+## 1.3.3
+
+*December 21, 2026*
+
+**Update every device you sync.** Sync works differently again in this version, so devices still on 1.3.2 can't sync with 1.3.3. Update Emberr on every phone and computer you use, and they'll carry on from where they left off. Linux and Windows copies on 1.3.2 find this update by themselves.
+
+### New
+
+- **More database views.** Add a List, Calendar or Timeline view next to a database's view tabs. Drag rows to a new place, date or group, and they glide into place. Timeline zooms out to Quarter and Year and keeps bar titles in view while you scroll. You can select rows in every list view, and one row menu opens with a right-click on desktop or a hold on your phone.
+- **Move and duplicate notes.** Duplicate makes a copy of a note or canvas right next to it. Move to puts a note in a folder, inside another note as a page, or into a database as a row, with Suggested places at the top. Moving to another space makes a copy after asking first.
+- **Callout boxes.** Type /callout and pick Callout box for a box that holds any blocks: text, lists, to-dos, images and more. Give it an icon and a background color.
+- **Subtasks.** Indent a to-do under another to-do to make it a subtask. Subtasks show under their parent in the Tasks overview, with a count like 2/5. Ticking a parent with open subtasks asks whether to tick them all or only that one.
+- **Events and to-dos.** Events live in the calendar. To-dos live in your notes and daily pages, with a checkbox. Turn a to-do into an event with Convert to Event, and give a to-do a Repeat.
+- **To-do priorities.** Pick high, medium or low from the flag below a to-do. Priorities show as colored marks, group the Tasks overview, and appear in the calendar and widgets.
+- **Inbox.** Reminders and sync status in one place. Open it from the inbox button at the top of the sidebar on desktop, or at the top of Daily or Home on your phone. Read marks and birthday reminder settings sync to your other devices.
+- **Plugins.** Settings → Plugins holds extra features you can turn on when you want them, and each switch syncs. In-Progress To-dos: right-click a to-do's checkbox on desktop, or hold it on your phone, to mark it in progress. Width per Note: on desktop, each note keeps its own width on that computer.
+
+### Improved
+
+- Android: Emberr opens faster, with the logo zooming in. The bottom bar highlight slides between tabs, and you can drag it between Daily and Home.
+- Desktop: menus save as you type, without Save and Cancel, and Settings opens in a full-window panel.
+- Folder trees open and close smoothly, and deep folders take less room.
+- Desktop: resize a database table column from the right edge of any cell in it.
+- The daily page moves to the new day at midnight, and shows only the to-dos added on daily pages.
+- Links and mentions to notes in the trash turn gray and are struck through.
+- Selecting, indenting and moving blocks keeps a callout's contents together.
+- Color pickers stay open while you try colors.
+
+### Fixed
+
+- Screens no longer flash when they open.
+- Clicking a button or card in the sidebar no longer makes its row drift while you scroll.
+- Linux: a two-finger sideways swipe no longer leaves Settings by accident.
+- Plenty of small fixes.
+
 ## 1.3.2
 
 *December 12, 2026*
