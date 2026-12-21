@@ -14,7 +14,7 @@ export const siteLinks = {
 	x: 'https://x.com/emberr_app',
 	developerProfile: 'https://github.com/benny10ben',
 	developerX: 'https://x.com/benbytee',
-	githubSponsors: 'https://github.com/sponsors/benny10ben',
+	githubSponsors: 'https://github.com/sponsors/emberr-app',
 	kofi: 'https://ko-fi.com/emberrapp'
 };
 

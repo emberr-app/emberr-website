@@ -14,7 +14,7 @@ export const supportOptions: SupportOption[] = [
 		description: 'Sponsor monthly or just once, with your GitHub account.',
 		linkLabel: 'Sponsor on GitHub',
 		href: siteLinks.githubSponsors,
-		isAvailable: true
+		isAvailable: false
 	},
 	{
 		name: 'Ko-fi',
