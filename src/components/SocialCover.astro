@@ -1,6 +1,7 @@
 ---
-import paperGrain from '../assets/social-cover/paper-grain.png';
-import HeroLight from './HeroLight.astro';
+// Draws a social profile cover: the tagline on the Sky photo backdrop with grain, sized for capturing.
+import { Image } from 'astro:assets';
+import skyBackdrop from '../assets/backdrops/feature-backdrop-sky.jpg';
 
 interface Props {
 	width: number;
@@ -13,10 +14,10 @@ const { width, height, showAddress, isDark } = Astro.props;
 ---
 
 <div class:list={['social-cover', { 'social-cover-dark': isDark }]} style={`width: ${width}px; height: ${height}px;`}>
-	<HeroLight />
+	<Image class="social-cover-backdrop" src={skyBackdrop} alt="" loading="eager" />
+	<span class="grain-layer"></span>
 	<h1 class="social-cover-tagline">Quiet corners<br />and <em>clear</em> thoughts</h1>
 	{showAddress && <p class="social-cover-address">emberr.app</p>}
-	<div class="social-cover-grain" style={`background-image: url(${paperGrain.src});`}></div>
 </div>
 
 <style>
@@ -32,10 +33,13 @@ const { width, height, showAddress, isDark } = Astro.props;
 		--social-cover-text: #ffffff;
 	}
 
-	.social-cover :global(.hero-light) {
+	.social-cover-backdrop {
+		position: absolute;
+		inset: 0;
+		width: 100%;
 		height: 100%;
-		-webkit-mask-image: none;
-		mask-image: none;
+		object-fit: cover;
+		filter: brightness(var(--backdrop-brightness));
 	}
 
 	.social-cover-tagline {
@@ -64,13 +68,5 @@ const { width, height, showAddress, isDark } = Astro.props;
 		text-align: center;
 		font-size: 4.4cqh;
 		color: color-mix(in srgb, var(--social-cover-text) 88%, transparent);
-	}
-
-	.social-cover-grain {
-		position: absolute;
-		inset: 0;
-		background-size: 256px 256px;
-		image-rendering: pixelated;
-		pointer-events: none;
 	}
 </style>
