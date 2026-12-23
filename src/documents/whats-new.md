@@ -1,3 +1,12 @@
+## 1.3.4
+
+*December 23, 2026*
+
+### Fixed
+
+- Android: Emberr no longer closes during or soon after a backup.
+- Android: a backup that can't finish no longer leaves an empty or half-written file in your backup folder.
+
 ## 1.3.3
 
 *December 21, 2026*
