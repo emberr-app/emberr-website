@@ -1,4 +1,5 @@
 ---
+// The Donate page with one card for each way to support Emberr.
 import TextLink from '../components/TextLink.astro';
 import DocumentPage from '../layouts/DocumentPage.astro';
 import { supportOptions } from '../data/supportOptions';
@@ -21,16 +22,7 @@ const pageDescription = 'Emberr is free with no ads. Support its development wit
 					<div class="donate-card page-card">
 						<h2>{option.name}</h2>
 						<p>{option.description}</p>
-						{option.isAvailable ? (
-							<TextLink href={option.href}>{option.linkLabel}</TextLink>
-						) : (
-							<>
-								<span class="donate-link-unavailable">
-									{option.linkLabel}
-								</span>
-								<span class="donate-unavailable-note">Currently unavailable</span>
-							</>
-						)}
+						<TextLink href={option.href}>{option.linkLabel}</TextLink>
 					</div>
 				))
 			}
@@ -51,24 +43,8 @@ const pageDescription = 'Emberr is free with no ads. Support its development wit
 		align-items: flex-start;
 	}
 
-	.donate-card :global(.text-link),
-	.donate-link-unavailable {
+	.donate-card :global(.text-link) {
 		margin-top: auto;
-	}
-
-	.donate-link-unavailable {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		color: var(--color-text-quiet);
-		font-size: 0.9375rem;
-		font-weight: 500;
-		cursor: default;
-	}
-
-	.donate-unavailable-note {
-		color: var(--color-text-secondary);
-		font-size: var(--text-card-size);
 	}
 
 	@media (min-width: 640px) {
