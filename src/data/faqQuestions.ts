@@ -13,7 +13,7 @@ export const faqQuestions: FaqQuestion[] = [
 	{
 		question: 'Does Emberr work offline?',
 		answer:
-			'Yes. Notes, tasks, the calendar and reminders all work without an internet connection. Apart from a check for updates when it opens, which you can turn off in Settings, Emberr only goes online for things you turn on or use, like sync, AI with your own key or searching for a movie.',
+			'Yes. Notes, tasks, the calendar and reminders all work without an internet connection. Apart from a check for updates when it opens, which you can turn off in Settings, Emberr only goes online for things you turn on or use, like sync, AI with your own key or searching for a movie or book.',
 		isOnHomePage: true
 	},
 	{

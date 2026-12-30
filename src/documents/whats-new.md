@@ -1,3 +1,33 @@
+## 1.3.5
+
+*December 31, 2026*
+
+**Update every device you sync.** LAN sync works differently again in this version, so devices still on 1.3.4 can't use it with 1.3.5. Update Emberr on every phone and computer you use, and they'll carry on from where they left off. Linux and Windows copies on 1.3.4 find this update by themselves.
+
+### New
+
+- **Reading list.** Type /reading list to keep the books you want to read, are reading or have finished. Search by title, author or ISBN, and each book comes with its cover, page count and rating from Open Library. Open a book for its description, its author and the other books in its series, and give it your own stars. For a single book, type /book.
+- **Tabs.** On desktop, every note and screen you open gets its own tab at the top of the window. Middle-click or Ctrl+click a note link to open it in a new tab. Every space remembers its own tabs. Prefer one page at a time? Turn Tabs off in Settings → Plugins.
+- **More reminders.** Give an event or to-do up to five reminders, from the moment it starts to days before. In the calendar settings, pick the reminders and duration that new events start with.
+- **Done and Snooze.** On Android and Linux, tick off a to-do right from its reminder, or snooze it for 10 minutes. Events can be snoozed too.
+- **Smart Math.** Type a calculation like 20 + 15 and the answer shows up beside it. Press Tab or click the answer to keep it, or tap it on your phone. It works in text and in simple tables, and you can turn it off in Settings → Plugins.
+- **Open Markdown files.** On desktop, open .md and .txt files straight from your computer and edit them without importing them. Markdown shows as a preview while you type, changes save to the file itself, and you can export it as a PDF.
+
+### Improved
+
+- Upload is now in the new note menu, so turning .md, .txt and .canvas files into notes is easier to reach. It can bring along the attachments and notes they link to.
+- The event and to-do sheet has a new layout, with large start and end times you can tap.
+- Delete sits next to Cut in the menu for selected blocks, so you don't have to scroll to it.
+- Android: the canvas toolbar is slimmer.
+- Windows: the window buttons sit in the same row as your tabs, and Emberr starts faster after its first run.
+- What's New has a new look, with one page for each big feature.
+
+### Fixed
+
+- Editing the same paragraph on two devices no longer repeats text after a sync.
+- A note's title no longer changes back while you type it when a sync comes in.
+- Plenty of small fixes.
+
 ## 1.3.4
 
 *December 23, 2026*

@@ -108,8 +108,8 @@ export const blockTypes: BlockType[] = [
 		previewWidthInDp: 420
 	},
 	{
-		name: 'Movies and shows',
-		summary: 'a watchlist with posters, cast and where to watch.',
+		name: 'Movies, shows and books',
+		summary: 'a watchlist for movies and shows, and a reading list for books.',
 		icon: 'film',
 		preview: 'movie',
 		previewWidthInDp: 600
